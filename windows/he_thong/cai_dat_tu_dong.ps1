@@ -74,14 +74,16 @@ try {
   Set-ItemProperty -Path $k -Name 'IconUri' -Value $png
   if (-not (Test-Path $cfg)) { Set-Content -Path $cfg -Value 'toast' -Encoding ASCII }
 
-  # 3. Nhac hoc moi ngay (giu gio cu neu da cai truoc do, mac dinh 18:00)
-  $taskName = 'OnTiengTrung_NhacHoc'
-  $old = Get-ScheduledTask -TaskName $taskName -ErrorAction SilentlyContinue
-  $tr = if ($old) { $old.Triggers } else { New-ScheduledTaskTrigger -Daily -At ((Get-Date).Date.AddHours(18)) }
-  $a = New-ScheduledTaskAction -Execute 'wscript.exe' -Argument ('"' + $vbs + '"')
-  $set = New-ScheduledTaskSettingsSet -StartWhenAvailable -AllowStartIfOnBatteries -DontStopIfGoingOnBatteries -ExecutionTimeLimit (New-TimeSpan -Hours 2)
-  Register-ScheduledTask -TaskName $taskName -Action $a -Trigger $tr -Settings $set -Description 'Nhac hoc tieng Trung moi ngay' -Force | Out-Null
-  $times = @((Get-ScheduledTask -TaskName $taskName).Triggers | ForEach-Object { ([datetime]$_.StartBoundary).ToString('HH:mm') }) -join ' và '
+  # 3. Nhac trong ngay (chao sang/trua/chieu + nhac hoc toi) theo nhac_gio.json. Giu gio/loi nhan da chinh neu da co file.
+  $times = ''; $nhacLoi = ''
+  try {
+    . (Join-Path $PSScriptRoot 'nhac_chung.ps1')
+    $heThong = Join-Path $dest 'he_thong'
+    $nhac = @(Read-NhacGio $heThong)
+    if (-not (Test-Path -LiteralPath (Join-Path $heThong 'nhac_gio.json'))) { Save-NhacGio $heThong $nhac }
+    [void](Register-NhacTask $heThong $nhac)
+    $times = (@($nhac | Where-Object { $_.on } | ForEach-Object { $_.t }) -join ', ')
+  } catch { $nhacLoi = $_.Exception.Message }
 
   # 4. Tu cap nhat app (chi khi co dia chi cap nhat): chay ngam moi 2 gio, bo lo thi chay bu khi bat may.
   #    Loi o buoc nay KHONG duoc lam hong ca bo cai.
@@ -99,7 +101,8 @@ try {
   $msg = "Cài xong rồi nè ♥`n`n" +
          "•  Biểu tượng nằm ở: $desk`n   (chưa thấy thì bấm chuột phải ngoài màn hình → Làm mới / Refresh)`n`n" +
          "•  Ngoài màn hình có biểu tượng hồng 'Babie học tiếng Trung' — bấm đúp vào là học.`n`n" +
-         "•  Mỗi ngày lúc $times máy sẽ nhắc học tiếng Trung.`n`n" +
+         "•  Máy sẽ chào bé trong ngày (T2–T6: sáng, trưa, chiều, lúc về) và nhắc học tiếng Trung buổi tối. Các mốc: $times.`n   Đổi giờ/lời nhắn: bấm Start → gõ 'đổi giờ' → 'Đổi giờ nhắc học'.`n`n" +
+         $(if ($nhacLoi) { "•  ⚠ Chưa bật được nhắc trong ngày ($nhacLoi). Bấm Start → 'Đổi giờ nhắc học' để bật lại.`n`n" } else { '' }) +
          $(if ($coCapNhat) { "•  App tự cập nhật khi có bản mới (cần có mạng), tiến độ học vẫn giữ nguyên.`n`n" } else { '' }) +
          "Bấm OK để mở luôn nha!"
   [void][System.Windows.Forms.MessageBox]::Show($msg, 'Halken nhắc Babie học tiếng Trung ♥', 'OK', 'Information')

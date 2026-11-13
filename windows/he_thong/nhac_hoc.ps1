@@ -1,22 +1,20 @@
-﻿# Nhac hoc tieng Trung - Task Scheduler goi luc 18:00, hien thong bao roi thoat ngay (rat nhe)
-param([switch]$Bang)
+﻿# Nhac trong ngay: chao sang/trua/chieu (im lang) + nhac hoc tieng Trung toi. Task Scheduler goi theo nhac_gio.json, hien thong bao roi thoat ngay.
+# KHONG con "nhac lai sau 10 phut": moi moc chi hien 1 lan.   -Thu <id>: hien thu 1 muc bat ke gio.
+param([switch]$Bang, [string]$Thu)
 
 $appId   = 'OnTiengTrung.NhacHoc'
 $root    = Split-Path -Parent $PSScriptRoot
 $html    = Join-Path $root 'On_Tieng_Trung.html'
 $icon    = Join-Path $PSScriptRoot 'icon.png'
 $cfg     = Join-Path $PSScriptRoot 'che_do.txt'
-$tieuDe  = 'Anh người yêu nhắc em học tiếng Trung nè ♥'
-$loi = @(
-  'Học 15 phút thôi là giỏi lắm rồi nè ♥',
-  'Mỗi ngày một chút, sang Đài Loan nói tiếng Trung như gió!',
-  '加油！Cố lên nha bé ♥',
-  'Ôn lại mấy từ hôm qua cho nhớ nha ♥',
-  'Học xong anh thưởng một ly 珍珠奶茶 nè!',
-  'Giữ chuỗi ngày học liên tiếp nha, đừng để đứt ♥',
-  '今天也要努力喔！Hôm nay cũng cố gắng nha!'
-)
-$phu = $loi | Get-Random
+. (Join-Path $PSScriptRoot 'nhac_chung.ps1')
+
+$items = @(Read-NhacGio $PSScriptRoot)
+if ($Thu) { $sel = $items | Where-Object { $_.id -eq $Thu } | Select-Object -First 1 }
+else { $sel = Select-NhacHienTai $items (Get-Date) }
+if (-not $sel) { exit 0 }
+$tieuDe = [string]$sel.title
+$phu    = [string]$sel.msg
 
 function Register-App {
   # Dang ky ten + icon hien tren thong bao Windows
@@ -34,8 +32,19 @@ function Show-Toast {
   $esc  = { param($t) [System.Security.SecurityElement]::Escape($t) }
   $uri  = & $esc ([System.Uri]::new($html).AbsoluteUri)
   $img  = & $esc ([System.Uri]::new($icon).AbsoluteUri)
+  if ($sel.study) {
+    # Nhac hoc: nut "Hoc ngay" mo app; co tieng; hien lau hon (khong ghim lai, khong nhac lai)
+    $head = "<toast duration=`"long`" activationType=`"protocol`" launch=`"$uri`">"
+    $audio = '<audio src="ms-winsoundevent:Notification.Default"/>'
+    $actions = "<actions><action activationType=`"protocol`" arguments=`"$uri`" content=`"Học ngay ♥`"/></actions>"
+  } else {
+    # Chao theo gio: chi la loi chao, im lang (dang o cong ty), khong co nut
+    $head = '<toast>'
+    $audio = '<audio silent="true"/>'
+    $actions = ''
+  }
   $xmlText = @"
-<toast scenario="reminder" activationType="protocol" launch="$uri">
+$head
   <visual>
     <binding template="ToastGeneric">
       <text>$(& $esc $tieuDe)</text>
@@ -43,16 +52,8 @@ function Show-Toast {
       <image placement="appLogoOverride" hint-crop="circle" src="$img"/>
     </binding>
   </visual>
-  <audio src="ms-winsoundevent:Notification.Reminder"/>
-  <actions>
-    <input id="snoozeTime" type="selection" defaultInput="10">
-      <selection id="10" content="10 phút nữa"/>
-      <selection id="30" content="30 phút nữa"/>
-      <selection id="60" content="1 tiếng nữa"/>
-    </input>
-    <action activationType="protocol" arguments="$uri" content="Học ngay ♥"/>
-    <action activationType="system" arguments="snooze" hint-inputId="snoozeTime" content="Nhắc lại sau"/>
-  </actions>
+  $audio
+  $actions
 </toast>
 "@
   $xml = New-Object Windows.Data.Xml.Dom.XmlDocument
@@ -61,7 +62,7 @@ function Show-Toast {
   [Windows.UI.Notifications.ToastNotificationManager]::CreateToastNotifier($appId).Show($toast)
 }
 
-# ---------- Bang nhac to (du phong neu may khong hien thong bao) ----------
+# ---------- Bang nhac to (du phong cho muc "nhac hoc" neu may khong hien thong bao) ----------
 function Show-Bang {
   Add-Type -AssemblyName System.Windows.Forms
   Add-Type -AssemblyName System.Drawing
@@ -109,13 +110,11 @@ function Show-Bang {
     else { $b.BackColor = $white; $b.ForeColor = $pink; $b.FlatAppearance.BorderColor = [System.Drawing.Color]::FromArgb(247, 182, 214) }
     $b
   }
-  $b1 = & $mk 'Học ngay ♥' 20 160 $true
-  $b2 = & $mk '10 phút nữa' 190 140 $false
-  $b3 = & $mk 'Để sau' 340 140 $false
+  $b1 = & $mk 'Học ngay ♥' 20 220 $true
+  $b3 = & $mk 'Để sau' 260 220 $false
   $b1.Add_Click({ $f.Tag = 'hoc'; $f.Close() })
-  $b2.Add_Click({ $f.Tag = 'snooze'; $f.Close() })
   $b3.Add_Click({ $f.Tag = 'skip'; $f.Close() })
-  $f.Controls.AddRange(@($b1, $b2, $b3))
+  $f.Controls.AddRange(@($b1, $b3))
   $f.Add_Shown({ $f.Activate() })
   [System.Media.SystemSounds]::Asterisk.Play()
   [void]$f.ShowDialog()
@@ -126,12 +125,10 @@ $cheDo = 'toast'
 if (Test-Path $cfg) { $cheDo = (Get-Content $cfg -Raw).Trim() }
 if ($Bang) { $cheDo = 'bang' }
 
+# Loi chao theo gio: chi thong bao (khong bao gio hien bang to giua man hinh khi dang lam viec)
+if (-not $sel.study) { try { Show-Toast } catch {}; exit 0 }
 if ($cheDo -ne 'bang') {
   try { Show-Toast; exit 0 } catch { $cheDo = 'bang' }
 }
-while ($true) {
-  $r = Show-Bang
-  if ($r -eq 'hoc') { if (Test-Path $html) { Start-Process -FilePath $html }; break }
-  elseif ($r -eq 'snooze') { Start-Sleep -Seconds 600 }
-  else { break }
-}
+$r = Show-Bang
+if ($r -eq 'hoc' -and (Test-Path $html)) { Start-Process -FilePath $html }
