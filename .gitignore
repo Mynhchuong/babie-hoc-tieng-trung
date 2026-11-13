@@ -8,3 +8,13 @@ windows/he_thong/che_do.txt
 audio/
 # Ảnh bìa sách (bản quyền nhà xuất bản) — chỉ nằm trên máy, build nhúng vào dist
 bia/
+# Cấu hình bí mật chỉ nằm trên máy (duel_room…): ghi đè config.json khi build
+config.local.json
+# Bản sao tiến độ học của bồ (dữ liệu cá nhân) — tuyệt đối không commit
+tien_do*.json
+/[0-9]*_[0-9]*_[0-9]*.json
+# Bộ thẻ Anki/Quizlet cá nhân của Ken (xuất từ bên ngoài)
+Chinese traditional.txt
+*.apkg
+# Bộ nhớ đệm của Firebase CLI (chứa đường dẫn bí mật của bản cập nhật) — không commit
+.firebase/

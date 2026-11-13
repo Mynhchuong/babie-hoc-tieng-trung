@@ -1,6 +1,10 @@
 // Test tự động toàn bộ app: npm test  (cần: npm install, chạy python3 build.py trước)
 const {chromium}=require('playwright');
-const url='file://'+require('path').resolve(__dirname,'dist/On_Tieng_Trung.html');
+// Test chạy trên BẢN SAO của dist đã tắt cấu hình thật (thi đua Firebase, địa chỉ tự cập nhật) để không gọi mạng thật / không hiện bảng "Bạn là ai?"
+const _html=require('fs').readFileSync(require('path').resolve(__dirname,'dist/On_Tieng_Trung.html'),'utf8')
+  .replace(/const DUEL = \{[^}]*\};/,"const DUEL = {url:'',room:''};").replace(/let UPDATE_URL = "[^"]*";/,'let UPDATE_URL = "";');
+require('fs').writeFileSync(require('path').resolve(__dirname,'dist/_test.html'),_html);
+const url='file://'+require('path').resolve(__dirname,'dist/_test.html');
 const results=[];const ok=(name,cond,info='')=>results.push(`${cond?'✅':'❌'} ${name}${info?' — '+info:''}`);
 (async()=>{
 const b=await chromium.launch();
@@ -271,9 +275,14 @@ ok('Trang app trong gói cập nhật = trang app trong dist, mang đúng phiên
 ok('Manifest không có BOM; có _headers cho phép app hỏi phiên bản',fs.readFileSync(path.join(root,'dist/update/manifest.json'))[0]!==0xEF&&fs.readFileSync(path.join(root,'dist/update/_headers'),'utf8').includes('Access-Control-Allow-Origin'));
 const ps=['cap_nhat.ps1','cai_dat_tu_dong.ps1'].map(n=>fs.readFileSync(path.join(root,'windows/he_thong',n)));
 ok('Script Windows mới: .ps1 có BOM + CRLF',ps.every(b=>b[0]===0xEF&&b[1]===0xBB&&b[2]===0xBF&&!/[^\r]\n/.test(b.toString('latin1'))));
+const nh=['nhac_chung.ps1','nhac_hoc.ps1','cai_dat.ps1'].map(n=>fs.readFileSync(path.join(root,'windows/he_thong',n),'utf8'));
+ok('Nhắc trong ngày: 5 mốc (10:30 sáng, 12:00 trưa, 13:40 chiều, 18:00 về, 22:00 học), mặc định đúng giờ bồ muốn',['10:30','12:00','13:40','18:00','22:00'].every(h=>nh[0].includes(`t = '${h}'`))&&(nh[0].match(/days = 'work'/g)||[]).length===4);
+ok('Hết nhắc dồn: không còn nút "Nhắc lại sau", không còn lựa chọn 10 phút, không còn vòng chờ 600 giây',!/snooze|10 phút nữa|Start-Sleep|scenario="reminder"/.test(nh[1])&&!/snooze|10 phút/.test(nh[2]));
+ok('Lời chào theo giờ im lặng, chỉ nhắc học buổi tối mới có tiếng + nút Học ngay',nh[1].includes('<audio silent="true"/>')&&nh[1].includes('Học ngay'));
 const vb=['chay_cap_nhat.vbs','mo_cap_nhat.vbs'].map(n=>fs.readFileSync(path.join(root,'windows/he_thong',n)));
 ok('Script Windows mới: .vbs thuần ASCII + CRLF',vb.every(b=>![...b].some(x=>x>127)&&!/[^\r]\n/.test(b.toString('latin1'))));
 const zipTxt=require('child_process').execSync(`python3 -c "import zipfile,sys;z=zipfile.ZipFile('${path.join(root,'dist/Babie_hoc_tieng_Trung.zip')}');b=z.read('BAM_DUP_VAO_DAY_DE_CAI.bat').decode('ascii').split('\\n::PAYLOAD::')[-1];import base64,io;p=zipfile.ZipFile(io.BytesIO(base64.b64decode(''.join(b.split()))));print('\\n'.join(p.namelist()))"`).toString();
+ok('Bộ cài không đóng gói nhac_gio.json (để giữ giờ bồ đã chỉnh khi cài đè)',!zipTxt.includes('nhac_gio.json')&&zipTxt.includes('he_thong/nhac_chung.ps1'));
 ok('Bộ cài chứa bộ cập nhật + cấu hình địa chỉ',['he_thong/cap_nhat.ps1','he_thong/chay_cap_nhat.vbs','he_thong/mo_cap_nhat.vbs','he_thong/cap_nhat.json'].every(n=>zipTxt.includes(n)));
 // trong app
 const uc=await b.newContext({viewport:{width:1200,height:850}});const u=await uc.newPage();const uerrs=[];u.on('pageerror',e=>uerrs.push(e.message));
@@ -349,6 +358,82 @@ ok('Mở lại không có ?theme: vẫn nhớ giao diện làm việc',await t.e
 await t.screenshot({path:require('path').join(__dirname,'dist','test_work.png')});
 ok('Bìa + giao diện làm việc: không lỗi JS',terrs.length===0,terrs.join(' | '));
 await tc.close();
+}
+// --- thi đua 1–1 (Firebase giả lập)
+{
+const dc=await b.newContext({viewport:{width:1200,height:900}});const d=await dc.newPage();const derrs=[];d.on('pageerror',e=>derrs.push(e.message));
+await d.route('https://script.google.com/**',x=>x.fulfill({status:200,body:'ok'}));
+const CORS={'access-control-allow-origin':'*','access-control-allow-methods':'GET,PUT,OPTIONS','access-control-allow-headers':'*'};
+const db={};const puts=[];let offline=false;
+await d.route('https://duel.test/**',route=>{const rq=route.request(),u=new URL(rq.url()),m=u.pathname.match(/^\/duel\/([^/]+)\/([^/.]+)\.json$/);
+  if(offline)return route.abort();
+  if(rq.method()==='OPTIONS')return route.fulfill({status:204,headers:CORS});
+  if(!m)return route.fulfill({status:404,headers:CORS,body:'x'});
+  if(m[1]!=='room123')return route.fulfill({status:401,headers:CORS,body:'{"error":"Permission denied"}'});
+  const who=m[2];
+  if(rq.method()==='PUT'){const o=JSON.parse(rq.postData());if(o.at&&o.at['.sv'])o.at=Date.now();db[who]=o;puts.push(who);return route.fulfill({status:200,headers:{...CORS,'content-type':'application/json'},body:JSON.stringify(o)})}
+  if((rq.headers().accept||'').includes('text/event-stream'))return route.fulfill({status:200,headers:{...CORS,'content-type':'text/event-stream','cache-control':'no-cache'},body:'event: put\ndata: '+JSON.stringify({path:'/',data:db[who]||null})+'\n\n'});
+  return route.fulfill({status:200,headers:{...CORS,'content-type':'application/json'},body:JSON.stringify(db[who]||null)})});
+await d.goto(url);await d.waitForTimeout(500);
+ok('Chưa cấu hình Firebase: không có thẻ thi đua, không có mục trong Cài đặt',!await d.$('#duel'));
+// cấu hình + điểm
+const pts=await d.evaluate(()=>{const t=today();ALL.slice(0,3).forEach(w=>{const c=P(w.id);c.k=1;c.kd=t});LOG[t]={s:600,a:10,rg:[0,0,4,3],m:{quiz:[8,2]}};return duelDay(t)});
+ok('Điểm = phút + 2×từ mới thuộc + ôn đúng (10 + 6 + 7 = 23)',pts.m===10&&pts.w===3&&pts.r===7&&pts.pts===23,JSON.stringify(pts));
+await d.evaluate(()=>{DUEL.url='https://duel.test';DUEL.room='room123';delete S.who;save();home()});await d.waitForTimeout(300);
+ok('Đã cấu hình nhưng chưa chọn "mình là ai": có nút Chọn',!!await d.$('#duelWho'));
+await d.click('#duelWho');await d.waitForTimeout(200);await d.click('[data-who=ken]');await d.waitForTimeout(1500);
+ok('Chọn Halken → vào thẻ đấu, hiện 2 cột Halken / Babie',(await d.$$('.duel-col')).length===2&&(await d.textContent('#duel')).includes('Halken')&&(await d.textContent('#duel')).includes('Babie'));
+ok('Số của mình được gửi lên Firebase (đúng đường dẫn /duel/phòng/ken, chỉ số tổng hợp)',puts.includes('ken')&&db.ken&&db.ken.p===23&&db.ken.n==='Halken'&&db.ken.w===3&&typeof db.ken.at==='number'&&!JSON.stringify(db.ken).includes('1-1-'),JSON.stringify(db.ken||{}).slice(0,160));
+ok('Chưa có số của Babie: báo "chưa có số liệu"',(await d.textContent('#duel')).includes('chưa có số liệu của Babie'));
+// Babie đang học → hiện trực tiếp
+db.babie={v:1,n:'Babie',d:await d.evaluate(()=>today()),m:5,w:2,r:1,p:10,k:4,a:80,at:Date.now(),on:1,t:'當代中文1 · Bài 6 · Trắc nghiệm',days:{}};
+await d.evaluate(()=>{duelStop();home()});await d.waitForTimeout(1500);
+const txt=await d.textContent('#duel');
+ok('Hiện số của Babie + đang học gì (có chấm xanh trực tiếp)',txt.includes('10')&&txt.includes('Bài 6')&&!!await d.$('.duel-doing .live'));
+ok('Halken 23 điểm dẫn Babie 10: cột Halken được tô nổi bật',await d.$$eval('.duel-col',c=>c[0].classList.contains('win')&&!c[1].classList.contains('win')));
+// Babie vượt lên → toast
+await d.evaluate(()=>{duelLead='me';});
+await d.evaluate(()=>{const e={data:JSON.stringify({path:'/',data:Object.assign({},duelRival,{p:60,at:Date.now()})})};duelES.dispatchEvent(Object.assign(new Event('put'),e))});await d.waitForTimeout(300);
+ok('Babie vượt lên → báo 1 dòng "vừa vượt lên dẫn đầu"',(await d.textContent('#toast')).includes('vừa vượt lên dẫn đầu')&&await d.$$eval('.duel-col',c=>c[1].classList.contains('win')));
+// học xong 1 từ → số của mình tự đẩy lên
+puts.length=0;await d.click('.lesson >> nth=0');await d.waitForTimeout(300);await d.keyboard.press('2');await d.waitForTimeout(4200);
+ok('Đang học: tự gửi số mới + trạng thái "đang học" lên Firebase',puts.includes('ken')&&db.ken.on===1&&db.ken.t.includes('Thẻ ghi nhớ'),JSON.stringify(db.ken).slice(0,120));
+await d.click('#bBack');await d.waitForTimeout(300);
+// kiểm tra kết nối + lỗi quyền
+const t1=await d.evaluate(()=>duelTest());ok('Nút "Thử kết nối": báo kết nối tốt',t1.includes('Kết nối tốt'),t1);
+const t2=await d.evaluate(()=>{DUEL.room='sai';return duelTest()});ok('Sai phòng/quyền: báo lỗi quyền bằng tiếng Việt',t2.includes('lỗi quyền'),t2);
+await d.evaluate(()=>{DUEL.room='room123'});
+// mất mạng
+offline=true;const t3=await d.evaluate(()=>duelTest());ok('Mất mạng: báo không kết nối được, không văng lỗi',t3.includes('Không kết nối được'),t3);
+await d.evaluate(()=>{duelPush()});await d.waitForTimeout(400);
+ok('Mất mạng: thẻ đấu báo "không kết nối được", app vẫn dùng bình thường',(await d.textContent('#duel')).includes('không kết nối được')&&!!await d.$('.lesson'));
+offline=false;
+// tắt thi đua
+await d.click('#bSet');await d.waitForTimeout(250);ok('Cài đặt có công tắc thi đua + chọn mình là ai + thử kết nối',!!await d.$('#duelChk')&&!!await d.$('#duelTest')&&(await d.$$('.modal [data-who]')).length===2);
+await d.click('#duelChk');await d.waitForTimeout(200);puts.length=0;await d.evaluate(()=>{document.querySelector('.modal').remove();home()});await d.waitForTimeout(400);
+ok('Tắt thi đua: không còn gửi số, thẻ chuyển sang "đang tắt" + nút bật lại',await d.$eval('#duel',e=>e.classList.contains('off'))&&!!await d.$('#duelTurn')&&puts.length===0);
+ok('Thi đua: không lỗi JS',derrs.length===0,derrs.join(' | '));
+await dc.close();
+}
+// --- "Đã học sẵn tới bài N"
+{
+const mc=await b.newContext({viewport:{width:1200,height:900}});const m=await mc.newPage();const merrs=[];m.on('pageerror',e=>merrs.push(e.message));
+await m.route('https://script.google.com/**',x=>x.fulfill({status:200,body:'ok'}));m.on('dialog',d=>d.accept());
+await m.goto(url);await m.waitForTimeout(400);
+await m.evaluate(()=>{const w=DATA.books[1].lessons[2]._w[0];Object.assign(P(w.id),{k:1,w:3,kd:'2026-11-01'});save()});   // 1 từ bài 3 đã thuộc sẵn, phải giữ nguyên
+await m.click('#bSet');await m.waitForTimeout(300);
+ok('Cài đặt có mục "Đã học sẵn" (chọn sách + bài)',!!await m.$('#preBk')&&(await m.$$('#preLs option')).length>=1);
+await m.selectOption('#preBk','1');await m.waitForTimeout(100);await m.selectOption('#preLs','9');await m.click('#preGo');await m.waitForTimeout(500);
+const r=await m.evaluate(()=>{const ws=DATA.books[1].lessons.filter(l=>l.n<=9).flatMap(l=>l._w),w10=DATA.books[1].lessons[9]._w;const t=today();
+  return {n:ws.length,known:ws.filter(w=>P(w.id).k).length,l10:w10.filter(w=>(store.p[w.id]||{}).k).length,inSrs:ws.filter(w=>inSrs(store.p[w.id])).length,
+   keep:P(DATA.books[1].lessons[2]._w[0].id).kd,old:ws.filter(w=>P(w.id).kd==='2000-01-01').length,duel:duelDay(t),dueNow:srsDueList(true).length,spread:new Set(ws.map(w=>Math.round((store.p[w.id].due-dayStart(0))/864e5))).size}});
+ok('Đánh dấu tới bài 9 sách 當代中文 1: đủ 339 từ bài 1–9 thành "đã thuộc", bài 10 không bị đụng',r.n===339&&r.known===339&&r.l10===0,JSON.stringify(r));
+ok('Từ đã có tiến độ sẵn được giữ nguyên (ngày thuộc cũ không bị ghi đè)',r.keep==='2026-11-01'&&r.old===338);
+ok('Không tính vào "từ mới hôm nay"/điểm thi đua (ngày giả xa xưa)',r.duel.w===0&&r.duel.pts===0);
+ok('Đưa vào sổ ôn, rải đều nhiều ngày (không dồn cả 339 từ vào một ngày)',r.inSrs===339&&r.spread>=4&&r.dueNow<20,'số ngày rải: '+r.spread+', đến hạn ngay: '+r.dueNow);
+ok('Đánh dấu lần 2: báo đã thuộc rồi, không làm gì thêm',await m.evaluate(()=>{const n=Object.keys(store.p).length;return markLearnedUpTo(1,9)===0&&Object.keys(store.p).length===n}));
+ok('Đã học sẵn: không lỗi JS',merrs.length===0,merrs.join(' | '));
+await mc.close();
 }
 // --- mobile
 const m=await b.newPage({viewport:{width:390,height:800},deviceScaleFactor:2,hasTouch:true});

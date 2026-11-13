@@ -1,2 +1,2 @@
 # Dòng đầu tiên (không bắt đầu bằng #) = 'có gì mới' hiện sau khi app tự cập nhật. Sửa trước mỗi lần đẩy bản mới.
-Thêm sách 當代中文課程 1 + file nghe, bìa sách để chọn sách, giao diện làm việc
+Thêm thi đua 1–1 giữa hai người (cần cấu hình), sách 當代中文 1, bìa sách, giao diện làm việc

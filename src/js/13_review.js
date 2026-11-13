@@ -47,6 +47,16 @@ if(!S.srs1){let j=0;ALL.forEach(w=>{const p=store.p[w.id];if(!p||inSrs(p))return
   if(p.k)Object.assign(p,{s:'r',iv:3,ef:2.5,ls:0,rp:0,lp:0,due:dayStart(1+(j++%5))});
   else if(p.w>0)Object.assign(p,{s:'l',iv:1,ef:2.5,ls:0,rp:0,lp:0,due:Date.now()})});S.srs1=1;save()}
 
+// Đã tự học ở ngoài app tới bài n của sách bi → đánh dấu "đã thuộc" + đưa dần vào sổ ôn (rải 1–5 ngày tới).
+// kd = ngày giả xa xưa để KHÔNG tính vào "từ mới hôm nay" / điểm thi đua / biểu đồ tuần. Từ đã có tiến độ giữ nguyên.
+function markLearnedUpTo(bi,n){
+  const b=DATA.books[bi];let cnt=0,j=0;if(!b)return 0;
+  b.lessons.forEach(l=>{if(l.n>n)return;(l._w||[]).forEach(w=>{const p=P(w.id);
+    if(!p.k){p.k=1;cnt++}
+    if(!p.kd)p.kd='2000-01-01';
+    if(!inSrs(p))Object.assign(p,{s:'r',iv:3,ef:2.5,ls:0,rp:0,lp:0,due:dayStart(1+(j++%5))})})});
+  save();return cnt;
+}
 function srsStats(){
   const l=srsList(),fc=Array(7).fill(0),t0=dayStart(0);let due=0,learn=0,young=0,mature=0;
   l.forEach(w=>{const c=store.p[w.id];if(isDue(c)){due++;fc[0]++}else{const off=Math.floor((c.due-t0)/DAY_MS);if(off>=0&&off<7)fc[off]++}

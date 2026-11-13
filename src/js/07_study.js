@@ -2,7 +2,7 @@
 const deckReads=()=>deckLessons.flatMap(l=>(l.readings||[]).map(r=>({r,l})));
 function openDeck(words,name,lessons){deck=words.slice();deckLessons=lessons||[];deckName=name;combo=0;{const d=day(today());d.l=d.l||[];if(!d.l.includes(name))d.l.push(name);}mode='flash';search='';study()}
 function study(){
-  view='study';gen++;
+  view='study';gen++;if(typeof duelPushSoon==='function')duelPushSoon();
   const modes=[['flash','Thẻ ghi nhớ','heart'],['quiz','Trắc nghiệm','star'],['write','Viết pinyin','lipstick'],['list','Danh sách','envelope']];combo=0;
   if(deckReads().length)modes.push(['read','Bài đọc','glasses']);
   if(!modes.some(m=>m[0]==mode))mode='flash';

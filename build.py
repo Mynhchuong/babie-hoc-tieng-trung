@@ -75,6 +75,10 @@ html = html.replace('/*__JS__*/\n', read_all('js', 'js'))
 html = html.replace('/*__DATA__*/null', json.dumps(data, ensure_ascii=False))
 cfg_path = os.path.join(ROOT, 'config.json')
 cfg = json.load(open(cfg_path, encoding='utf8')) if os.path.exists(cfg_path) else {}
+# config.local.json (nằm trong .gitignore) ghi đè config.json: để giá trị bí mật (duel_room…) chỉ nằm trên máy, không lên repo công khai
+_loc = os.path.join(ROOT, 'config.local.json')
+if os.path.exists(_loc):
+    cfg.update({k: v for k, v in json.load(open(_loc, encoding='utf8')).items() if v not in ('', None)})
 VER = time.strftime('%Y%m%d-%H%M%S')
 html = html.replace("/*__VER__*/'dev'", json.dumps(VER))
 # Địa chỉ nơi đặt bản cập nhật (config.json "update_url"); để trống = chưa bật tự cập nhật
@@ -87,7 +91,11 @@ if os.path.exists(os.path.join(ROOT, 'thay_doi.txt')):
 html = html.replace("/*__NOTES__*/''", json.dumps(notes, ensure_ascii=False))
 report_url = cfg.get('report_url', '').strip()
 html = html.replace("/*__REPORT__*/''", json.dumps(report_url))
+# Thi đua 1–1 (Firebase Realtime Database): config.json duel_url + duel_room; để trống = tắt tính năng
+duel = {'url': cfg.get('duel_url', '').strip(), 'room': cfg.get('duel_room', '').strip()}
+html = html.replace("/*__DUEL__*/{url:'',room:''}", json.dumps(duel))
 print('Tự cập nhật:', 'BẬT -> ' + update_url if update_url else 'TẮT (chưa điền update_url trong config.json)')
+print('Thi đua 1–1:', 'BẬT' if duel['url'] and duel['room'] else 'TẮT (chưa điền duel_url / duel_room trong config.json)')
 print('Báo cáo email:', 'BẬT -> ' + report_url[:60] + '...' if report_url else 'TẮT (chưa điền report_url trong config.json)')
 
 # ---- 3. Gói payload ----

@@ -35,6 +35,7 @@ function home(){
     </div>
     ${calendar()}
   </div>
+  ${duelCard()}
   ${srsCard()}
   <div class="row">
     <div class="books">${DATA.books.map((x,i)=>{const t=ALL.filter(w=>w.book===i),k=t.filter(w=>P(w.id).k).length;
@@ -71,7 +72,7 @@ function home(){
   const bh=$('#bHard');if(bh)bh.onclick=()=>openDeck(ALL.filter(w=>P(w.id).w>0&&!P(w.id).k),'💔 Từ hay sai');
   $('#cP').onclick=()=>{calM.setMonth(calM.getMonth()-1);home()};
   $('#cN').onclick=()=>{calM.setMonth(calM.getMonth()+1);home()};
-  $('#bRep').onclick=()=>showReport();$('#bLog').onclick=showLog;checkBadges();$('#bSet').onclick=showSettings;bindBanner();bindSrs();showFileStatus();
+  $('#bRep').onclick=()=>showReport();$('#bLog').onclick=showLog;checkBadges();$('#bSet').onclick=showSettings;bindBanner();bindSrs();bindDuel();duelConnect();renderDuel();showFileStatus();
   const bt=$('#bTheme');if(bt)bt.onclick=()=>{setTheme(isWork()?'pink':'work');home()};
   const hd=$('#homeDoll');if(hd)hd.onclick=()=>{sfx('pop');burst(hd,12);const b=hd.querySelector('.bubble');b.textContent=pick(MSG.hi.concat(MSG.good));hd.classList.remove('bounce');void hd.offsetWidth;hd.classList.add('bounce')};
   const rg=$('.ring');if(rg){const p=rg.style.getPropertyValue('--p');rg.style.setProperty('--p',0);requestAnimationFrame(()=>requestAnimationFrame(()=>rg.style.setProperty('--p',p)))}
@@ -102,14 +103,18 @@ function dl(name,text,type='text/plain'){const a=document.createElement('a');a.h
 function showSettings(){
   const m=modal(`<h3>${ic('bow','',"width:36px;height:36px;vertical-align:-9px")} Cài đặt</h3>
   <div class="field">Mục tiêu mỗi ngày: <input type="number" id="goal" min="1" max="240" value="${S.goal}"> phút</div>
+  <div class="field" style="margin-top:10px">📚 Đã học sẵn: sách <select id="preBk">${DATA.books.map((x,i)=>`<option value="${i}">${esc(x.name)}</option>`).join('')}</select> tới bài <select id="preLs"></select> <button class="btn" id="preGo">Đánh dấu</button></div>
+  <div class="muted small">Dùng khi đã tự học ngoài app: từ trong các bài đó được đánh dấu "đã thuộc" và đưa dần vào lịch ôn. Không tính vào điểm thi đua.</div>
   <div class="field" style="margin-top:10px">🔁 Mỗi lượt ôn tập tối đa: <input type="number" id="srsMax" min="5" max="200" value="${S.srsMax}"> từ</div>
   <div class="field" style="margin-top:12px">🔊 Giọng đọc: <select id="vSel"></select> <button class="btn" id="vTry">▶ Nghe thử</button></div>
   <div class="muted small">Mặc định tự chọn giọng nam tiếng Đài Loan nếu máy có (Windows: Zhiwei · Edge: YunJhe · Mac: Eddy, Reed…).</div>
   <div class="field" style="margin-top:12px">🎨 Giao diện: <span class="seg"><button data-th="pink" class="${isWork()?'':'on'}">Hồng</button><button data-th="work" class="${isWork()?'on':''}">Làm việc (trung tính, im lặng)</button></span></div>
   <div class="muted small">Giao diện làm việc: màu xám xanh, không búp bê, không tiếng hiệu ứng, không tự đọc to (chỉ đọc khi bấm 🔊). Mẹo: mở trang bằng đường link có đuôi <b>?theme=work</b> để vào thẳng giao diện này.</div>
+  ${DUEL.url&&DUEL.room?`<div class="field" style="margin-top:12px">⚔ Thi đua 1–1: <label><input type="checkbox" id="duelChk" ${S.duelOn!==false?'checked':''}> Bật</label> · Mình là: <span class="seg"><button data-who="ken" class="${S.who==='ken'?'on':''}">Halken</button><button data-who="babie" class="${S.who==='babie'?'on':''}">Babie</button></span> <button class="btn" id="duelTest">Thử kết nối</button> <span id="duelRes" class="muted small"></span></div>
+  <div class="muted small">Chỉ gửi số tổng hợp của hôm nay (phút, từ mới thuộc, điểm), không gửi nội dung học. Tắt bất cứ lúc nào.</div>`:''}
   <h3 style="margin-top:18px">⏰ Nhắc học trên máy tính</h3>
-  <div class="note">Khi cài, máy đã tự bật nhắc lúc <b>6 giờ tối</b> mỗi ngày. Tới giờ Windows hiện thông báo <i>"Anh người yêu nhắc em học tiếng Trung nè ♥"</i>, bấm <b>"Học ngay"</b> là mở trang này 🎀<br>
-  Muốn <b>đổi giờ</b> hoặc <b>tắt nhắc</b>: bấm nút <b>Start</b> (cửa sổ Windows) → gõ <b>đổi giờ</b> → mở <b>"Đổi giờ nhắc học"</b>.<br>
+  <div class="note">Máy tự chào trong ngày (T2–T6: <b>10:30</b> sáng, <b>12:00</b> trưa, <b>13:40</b> chiều, <b>18:00</b> lúc về — im lặng, chỉ hiện chữ) và <b>22:00</b> nhắc học tiếng Trung (nút <b>"Học ngay"</b> mở trang này 🎀). Mỗi mốc chỉ hiện <b>1 lần</b>, không nhắc đi nhắc lại.<br>
+  Muốn <b>đổi giờ / lời nhắn</b> hoặc <b>tắt nhắc</b>: bấm nút <b>Start</b> (cửa sổ Windows) → gõ <b>đổi giờ</b> → mở <b>"Đổi giờ nhắc học"</b>.<br>
   <span class="muted small">Nếu không thấy thông báo: kiểm tra Windows đã bật Thông báo và không ở chế độ Không làm phiền.</span></div>
   <h3 style="margin-top:18px">💾 Tự lưu tiến độ ra file</h3>
   ${FS_OK?`<div class="note">${fileState==='on'?`✅ Đang tự lưu vào file <b>${esc(fh.name)}</b> mỗi khi học.`:fileState==='need'?`Đã có file <b>${esc(fh.name)}</b>, cần bấm cho phép lại.`:'Chưa bật.'}<br>
@@ -132,11 +137,20 @@ function showSettings(){
     el.querySelectorAll('[data-bk]').forEach(b=>b.onclick=async()=>{if(confirm('Khôi phục tiến độ về bản này? (Tiến độ hiện tại vẫn được cất lại để quay về nếu cần)')){toast('Đang khôi phục…');await bkRestore(b.dataset.bk)}})});
   const uc=$('#upChk');if(uc)uc.onclick=async()=>{const o=$('#upRes');o.textContent='Đang hỏi…';const r=await checkUpdate();
     o.textContent=r.err?'Không kiểm tra được (máy có mạng chưa?)':r.newer?`Có bản mới (${fmtVer(r.ver)}) — máy sẽ tự cập nhật trong vài giờ, hoặc bấm "Cập nhật app ngay" ở menu Start rồi mở lại app.`:'Đang là bản mới nhất rồi ♥'};
+  const dc=$('#duelChk');if(dc)dc.onchange=()=>{S.duelOn=dc.checked;save();if(dc.checked)duelStart();else duelStop()};
+  m.querySelectorAll('[data-who]').forEach(b=>b.onclick=()=>{S.who=b.dataset.who;save();duelStop();m.querySelectorAll('[data-who]').forEach(x=>x.classList.toggle('on',x===b));duelStart()});
+  const dt=$('#duelTest');if(dt)dt.onclick=async()=>{$('#duelRes').textContent='Đang thử…';$('#duelRes').textContent=await duelTest()};
   m.querySelectorAll('[data-th]').forEach(b=>b.onclick=()=>{setTheme(b.dataset.th);m.remove();home()});
   const vs=$('#vSel'),fillV=()=>{const l=zhVoices();vs.innerHTML=`<option value="">Tự động (ưu tiên giọng nam)</option>`+l.map(v=>`<option value="${esc(v.name)}" ${S.voice===v.name?'selected':''}>${esc(v.name)} · ${esc(v.lang)}</option>`).join('')};
   fillV();if(!zhVoices().length)vs.insertAdjacentHTML('afterend',' <span class="muted small">(máy chưa có giọng tiếng Trung)</span>');
   vs.onchange=()=>{S.voice=vs.value;save();pickVoice();speak('你好，我是你的中文老師。',true)};
   $('#vTry').onclick=()=>speak('你好，我是你的中文老師。',true);
+  const pb=$('#preBk'),pl=$('#preLs'),fillPre=()=>{const b=DATA.books[+pb.value];pl.innerHTML=b.lessons.map(l=>`<option value="${l.n}">Bài ${l.n}</option>`).join('')};
+  pb.onchange=fillPre;fillPre();
+  $('#preGo').onclick=()=>{const bi=+pb.value,n=+pl.value,b=DATA.books[bi];
+    const todo=b.lessons.filter(l=>l.n<=n).reduce((a,l)=>a+(l._w||[]).filter(w=>!P(w.id).k).length,0);
+    if(!todo){toast('Các từ đó đã được đánh dấu thuộc rồi');return}
+    if(confirm(`Đánh dấu ${todo} từ (bài 1–${n} của ${b.name}) là ĐÃ THUỘC và đưa vào lịch ôn?\n(Từ đã có tiến độ vẫn giữ nguyên.)`)){const c=markLearnedUpTo(bi,n);toast(`Đã đánh dấu ${c} từ là đã thuộc ♥`);m.remove();home()}};
   $('#srsMax').onchange=e=>{S.srsMax=Math.max(5,Math.min(200,+e.target.value||30));save();toast('Mỗi lượt ôn '+S.srsMax+' từ')};
   $('#goal').onchange=e=>{S.goal=Math.max(1,Math.min(240,+e.target.value||15));save();toast('Đã lưu mục tiêu '+S.goal+' phút')};
   $('#bk').onclick=()=>dl(`Sao_luu_tieng_Trung_${today()}.json`,JSON.stringify(store),'application/json');
