@@ -151,3 +151,9 @@ html[data-theme=work] .duel-av{background:#2f5d8c} html[data-theme=work] .duel-c
 html[data-theme=work] .duel-pts{color:var(--ink);font-family:var(--ui)}
 html[data-theme=work] .duel-bar{background:#c9d3de} html[data-theme=work] .duel-bar i{background:#2f5d8c}
 html[data-theme=work] .duel-h{font-family:var(--ui);color:var(--ink)}
+html[data-theme=work] .ex-no{background:#2f5d8c}
+html[data-theme=work] .ex-b{border:1px solid var(--line);border-radius:8px;font-weight:500}
+html[data-theme=work] .ex-b.ok{background:#e6f4ec;border-color:#2e8b57} html[data-theme=work] .ex-b.bad{background:#fbeaea;border-color:#c0392b}
+html[data-theme=work] .ex-q{border-bottom:1px solid #e3e8ef} html[data-theme=work] .ex-h{font-family:var(--ui)}
+html[data-theme=work] .so-ans{border:1px dashed #8aa4c2}
+html[data-theme=work] .lesson .exbadge{background:#eef2f7;color:#2f5d8c;font-family:var(--ui);font-weight:600}

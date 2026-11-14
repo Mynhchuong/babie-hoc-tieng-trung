@@ -57,9 +57,49 @@ for k, bk in books.items():
     p = os.path.join(ROOT, 'bia', f'bia_{k}.jpg')
     if os.path.exists(p):
         bk['cover'] = 'data:image/jpeg;base64,' + base64.b64encode(open(p, 'rb').read()).decode()
+# ---- 1c. Bài tập (sách bài tập): data/bai_tap/*.txt ----
+# "@<sách>|<bài>|<mã nghe hoặc ->|<loại: tone|chon|sapxep|theo>|<tiêu đề Việt>|<hướng dẫn Việt>" rồi các dòng của bài tập:
+#   tone:   chữ Hán|pinyin đúng                     chon: câu hỏi|lựa chọn1;lựa chọn2;..|đáp án (số, từ 1)   (lựa chọn trống = dùng dòng #opts)
+#   sapxep: các mảnh (cách nhau bởi dấu cách, đã xáo)|câu đúng      theo: chữ Hán|pinyin|nghĩa Việt (nghe và đọc theo)
+#   "#opts|A;B;C" lựa chọn chung · "#text|nội dung" đoạn văn/khung đọc · "~|chữ Hán|nghĩa Việt" lời thoại của bài nghe (hiện sau khi làm xong)
+n_ex = 0
+for path in sorted(glob.glob(os.path.join(ROOT, 'data', 'bai_tap', '*.txt'))):
+    cur = None
+    for line in open(path, encoding='utf8'):
+        line = line.rstrip('\n')
+        if not line.strip() or line.startswith('//'):
+            continue
+        if line.startswith('@'):
+            b, n, code, kind, t, hp = line[1:].split('|')
+            assert kind in ('tone', 'chon', 'sapxep', 'theo'), f'Loại bài tập lạ: {kind}'
+            lesson = next((l for l in books[int(b)]['lessons'] if l['n'] == int(n)), None)
+            assert lesson, f'Bài tập: không có bài {n} trong sách {b}'
+            cur = {'id': f'{b}-{n}-{len(lesson.get("exercises", [])) + 1}', 'audio': '' if code == '-' else code, 'kind': kind, 'title': t, 'help': hp,
+                   'opts': [], 'text': [], 'script': [], 'items': []}
+            lesson.setdefault('exercises', []).append(cur)
+            n_ex += 1
+        elif line.startswith('#opts|'):
+            cur['opts'] = line.split('|', 1)[1].split(';')
+        elif line.startswith('#text|'):
+            cur['text'].append(line.split('|', 1)[1])
+        elif line.startswith('~|'):
+            cur['script'].append(line.split('|')[1:])
+        else:
+            parts = line.split('|')
+            if cur['kind'] == 'chon':
+                assert len(parts) == 3 and parts[2].isdigit(), f'Sai định dạng chon ({path}): {line}'
+                opts = parts[1].split(';') if parts[1] else cur['opts']
+                assert 1 <= int(parts[2]) <= len(opts), f'Đáp án ngoài khoảng ({path}): {line}'
+                cur['items'].append([parts[0], parts[1].split(';') if parts[1] else [], int(parts[2])])
+            elif cur['kind'] == 'theo':
+                assert len(parts) == 3, f'Sai định dạng theo ({path}): {line}'
+                cur['items'].append(parts)
+            else:
+                assert len(parts) == 2, f'Sai định dạng ({path}): {line}'
+                cur['items'].append(parts)
 data = {'books': [books[k] for k in sorted(books, key=lambda k: BOOK_ORDER.index(k) if k in BOOK_ORDER else 99 + k)]}
 total = sum(len(l['words']) for b in data['books'] for l in b['lessons'])
-print(f'{len(data["books"])} cuốn, {total} từ, {n_read} bài đọc')
+print(f'{len(data["books"])} cuốn, {total} từ, {n_read} bài đọc, {n_ex} bài tập')
 
 # ---- 2. Tạo trang HTML ----
 # src/template.html chỉ là khung; CSS/JS/icon nằm file riêng, build nhúng lại thành 1 file chạy offline.
@@ -101,7 +141,9 @@ print('Báo cáo email:', 'BẬT -> ' + report_url[:60] + '...' if report_url el
 # ---- 3. Gói payload ----
 # File nghe của bài đọc: audio/01-1-1.mp3 ... (mp3/m4a/wav/ogg) -> chép vào bộ cài và dist/audio
 AUDIO = sorted(f for f in glob.glob(os.path.join(ROOT, 'audio', '*')) if f.lower().endswith(('.mp3', '.m4a', '.wav', '.ogg')))
-print(f'File nghe: {len(AUDIO)}')
+AUDIO_ALL = AUDIO
+AUDIO = [f for f in AUDIO if not os.path.basename(f).startswith('d1b-')]   # file nghe sách bài tập (d1b-…): chỉ qua kênh cập nhật/web, không đóng vào bộ cài
+print(f'File nghe: {len(AUDIO_ALL)} (đóng vào bộ cài: {len(AUDIO)}; còn lại tải qua bộ cập nhật)')
 buf = io.BytesIO()
 with zipfile.ZipFile(buf, 'w', zipfile.ZIP_DEFLATED) as z:
     z.writestr('On_Tieng_Trung/On_Tieng_Trung.html', html)
@@ -126,9 +168,9 @@ os.makedirs(DIST, exist_ok=True)
 with open(os.path.join(DIST, 'On_Tieng_Trung.html'), 'w', encoding='utf8') as f:
     f.write(html)
 shutil.rmtree(os.path.join(DIST, 'audio'), ignore_errors=True)
-if AUDIO:
+if AUDIO_ALL:
     os.makedirs(os.path.join(DIST, 'audio'))
-    for f in AUDIO:
+    for f in AUDIO_ALL:
         shutil.copy(f, os.path.join(DIST, 'audio'))
 # Gói cập nhật: đẩy NGUYÊN thư mục dist/update lên nơi đặt update_url (GitHub Pages / Cloudflare Pages…)
 UPD = os.path.join(DIST, 'update')
@@ -143,7 +185,7 @@ def _sha(path):
 with open(os.path.join(UPD, 'On_Tieng_Trung.html'), 'w', encoding='utf8') as f:
     f.write(html)
 man_files = [{'p': 'On_Tieng_Trung.html', 'h': _sha(os.path.join(UPD, 'On_Tieng_Trung.html')), 's': os.path.getsize(os.path.join(UPD, 'On_Tieng_Trung.html'))}]
-for f in AUDIO:
+for f in AUDIO_ALL:
     shutil.copy(f, os.path.join(UPD, 'audio'))
     q = os.path.join(UPD, 'audio', os.path.basename(f))
     man_files.append({'p': 'audio/' + os.path.basename(f), 'h': _sha(q), 's': os.path.getsize(q)})

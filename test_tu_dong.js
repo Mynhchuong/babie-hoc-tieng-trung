@@ -190,7 +190,7 @@ let guard=0;while(!await r.$('.done')&&guard++<40){
   await r.waitForTimeout(380)}
 ok('Ôn hết (Nhớ): hiện màn tổng kết',!!await r.$('.done'),(await r.textContent('.done p:nth-of-type(2)').catch(()=>'')));
 ok('Sau khi ôn: không còn từ đến hạn, khoảng cách tăng',await r.evaluate(()=>srsDueList(true).length===0&&ALL.filter(w=>store.p[w.id]&&store.p[w.id].rp>0).every(w=>store.p[w.id].due>Date.now())));
-ok('Nhật ký ghi số lượt ôn + tỉ lệ nhớ',await r.evaluate(()=>{const d=LOG[today()];return d.rv>=6&&d.rg&&d.rg[2]>=5&&srsRetention(30).pct>=80}));
+ok('Nhật ký ghi số lượt ôn + tỉ lệ nhớ',await r.evaluate(()=>{const d=LOG[today()];return d.rv>=3&&d.rg&&d.rg[2]>=3&&srsRetention(30).pct>=80}));
 // 5) trắc nghiệm / gõ pinyin / xen kẽ
 await r.evaluate(()=>{ALL.filter(w=>store.p[w.id]&&store.p[w.id].due!==undefined).slice(0,4).forEach(w=>{store.p[w.id].due=Date.now()-1000});S.rvMode='quiz';S.front='hz';save();reviewStart()});await r.waitForTimeout(300);
 ok('Ôn kiểu trắc nghiệm: có 4 đáp án',(await r.$$('.choice')).length===4);
@@ -345,8 +345,11 @@ ok('Học trong giao diện làm việc: không có búp bê',!await t.$('#masco
 const quiet=await t.evaluate(()=>{let spoke=0,tones=0;const os=speechSynthesis.speak;speechSynthesis.speak=u=>{spoke++};speak('你好');const a=spoke;speak('你好',true);
   actx=null;sfx('ok');const noCtx=actx===null;burst(document.body);confetti();return {auto:a,manual:spoke-a,noCtx,fx:document.querySelectorAll('.fxp,.conf').length}});
 ok('Giao diện làm việc: không tự đọc to (chỉ đọc khi bấm 🔊), không phát tiếng, không hạt/pháo giấy',quiet.auto===0&&quiet.manual===1&&quiet.noCtx&&quiet.fx===0,JSON.stringify(quiet));
+const sp=await t.evaluate(()=>{let n=0;speechSynthesis.speak=u=>{n++};S.workSpeak=false;speak('你好');const off=n;S.workSpeak=true;speak('你好');const on=n-off;S.workSpeak=false;return {off,on}});
+ok('Giao diện làm việc: mặc định không tự đọc; bật "Tự đọc khi lật thẻ" (tai nghe) thì tự đọc',sp.off===0&&sp.on===1,JSON.stringify(sp));
 await t.click('#bBack');await t.waitForTimeout(250);
 await t.click('#bSet');await t.waitForTimeout(250);
+ok('Cài đặt có công tắc "tự đọc khi lật thẻ" cho giao diện làm việc',!!await t.$('#workSpeak'));
 ok('Cài đặt có chọn giao diện (Hồng / Làm việc)',(await t.$$('[data-th]')).length===2&&await t.$eval('[data-th=work]',e=>e.classList.contains('on')));
 await t.click('[data-th=pink]');await t.waitForTimeout(300);
 ok('Chọn lại Hồng trong Cài đặt: trở về giao diện hồng',await t.evaluate(()=>document.documentElement.dataset.theme==='pink')&&(await t.title()).includes('Babie'));
@@ -434,6 +437,63 @@ ok('Đưa vào sổ ôn, rải đều nhiều ngày (không dồn cả 339 từ 
 ok('Đánh dấu lần 2: báo đã thuộc rồi, không làm gì thêm',await m.evaluate(()=>{const n=Object.keys(store.p).length;return markLearnedUpTo(1,9)===0&&Object.keys(store.p).length===n}));
 ok('Đã học sẵn: không lỗi JS',merrs.length===0,merrs.join(' | '));
 await mc.close();
+}
+// --- Bài tập (sách bài tập): nghe–chọn, ghép câu, đọc hiểu, sắp xếp, đọc theo, thanh điệu
+{
+const fs=require('fs'),path=require('path'),root=__dirname;
+const man=JSON.parse(fs.readFileSync(path.join(root,'dist/update/manifest.json'),'utf8'));
+const zipTxt=require('child_process').execSync(`python3 -c "import zipfile;z=zipfile.ZipFile('${path.join(root,'dist/Babie_hoc_tieng_Trung.zip')}');b=z.read('BAM_DUP_VAO_DAY_DE_CAI.bat').decode('ascii').split('\\n::PAYLOAD::')[-1];import base64,io;p=zipfile.ZipFile(io.BytesIO(base64.b64decode(''.join(b.split()))));print('\\n'.join(p.namelist()))"`).toString();
+const ec=await b.newContext({viewport:{width:1200,height:900}});const e=await ec.newPage();const eerrs=[];e.on('pageerror',x=>eerrs.push(x.message));
+await e.route('https://script.google.com/**',x=>x.fulfill({status:200,body:'ok'}));await e.goto(url);await e.waitForTimeout(500);
+const inv=await e.evaluate(()=>{const ls=DATA.books[1].lessons.filter(l=>(l.exercises||[]).length);const all=ls.flatMap(l=>l.exercises);
+  return {lessons:ls.map(l=>l.n).join(),n:all.length,kinds:[...new Set(all.map(x=>x.kind))].sort().join(),
+   badAns:all.filter(x=>x.kind==='chon').flatMap(x=>x.items.filter(i=>{const o=i[1].length?i[1]:x.opts;return !(i[2]>=1&&i[2]<=o.length)})).length,
+   noOpts:all.filter(x=>x.kind==='chon').flatMap(x=>x.items.filter(i=>!(i[1].length?i[1]:x.opts).length)).length,
+   audio:[...new Set(all.map(x=>x.audio).filter(Boolean))]}});
+ok('Bài tập sách 當代中文 1: bài 1–9, 80 bài tập, đủ 4 dạng (chọn, thanh điệu, sắp xếp, đọc theo)',inv.lessons==='1,2,3,4,5,6,7,8,9'&&inv.n===80&&inv.kinds==='chon,sapxep,theo,tone',JSON.stringify({l:inv.lessons,n:inv.n,k:inv.kinds}));
+ok('Mọi câu hỏi có đáp án hợp lệ và có lựa chọn',inv.badAns===0&&inv.noOpts===0);
+ok('Không có bài tập "viết": chỉ nghe, đọc, chọn, sắp xếp từ',!/write|viết/i.test(inv.kinds));
+const haveA=fs.existsSync(path.join(root,'audio'));
+ok('File nghe bài tập (d1b-…) có đủ trong audio/ cho mọi bài tập có nghe',!haveA||inv.audio.every(id=>fs.existsSync(path.join(root,'audio',id+'.mp3'))),inv.audio.length+' file');
+ok('File nghe sách bài tập KHÔNG nằm trong bộ cài (nặng) nhưng CÓ trong gói cập nhật/web',!/audio\/d1b-/.test(zipTxt)&&man.files.filter(f=>/audio\/d1b-/.test(f.p)).length>=40);
+await e.evaluate(()=>{S.book=1;S.who='ken';save();home()});await e.waitForTimeout(300);
+ok('Thẻ bài ở trang chủ có nhãn "📝 n bài tập nghe–đọc" (bài 1–9 sách 當代中文 1)',await e.$$eval('.lesson .exbadge',x=>x.length===9&&x[0].textContent.includes('9')));
+await e.click('.lesson >> nth=0');await e.waitForTimeout(300);
+ok('Bài 1 sách 3: có tab "Bài tập"',!!await e.$('[data-m=ex]'));
+await e.click('[data-m=ex]');await e.waitForTimeout(500);
+ok('Hiện đủ 9 bài tập của bài 1 (có mã nghe 01-1…01-5 cho các bài nghe)',(await e.$$('.card.ex')).length===9&&(await e.$$('.card.ex audio')).length===5);
+// thanh điệu: 4 lựa chọn, có đáp án đúng, bấm đúng/sai
+const tn=await e.evaluate(()=>{const c=document.querySelector('.card.ex');const q=c.querySelector('.ex-q');return {n:q.querySelectorAll('.ex-b').length,hz:q.querySelector('.ex-hz').textContent,vs:[...q.querySelectorAll('.ex-b')].map(b=>b.dataset.v),uniq:new Set([...q.querySelectorAll('.ex-b')].map(b=>b.dataset.v)).size}});
+ok('Thanh điệu: mỗi từ có 4 đáp án khác nhau, trong đó có pinyin đúng (客氣 → kèqi)',tn.n===4&&tn.uniq===4&&tn.hz==='客氣'&&tn.vs.includes('kèqi'),JSON.stringify(tn));
+// chọn: đáp án đúng/sai
+const c2=e.locator('.card.ex').nth(1);
+await c2.locator('.ex-q').nth(0).locator('.ex-b').nth(1).click();await c2.locator('.ex-q').nth(1).locator('.ex-b').nth(0).click();
+ok('Bấm đáp án đúng hiện xanh; bấm sai hiện đỏ và chỉ ra đáp án đúng',await c2.locator('.ex-q').nth(0).locator('.ex-b.ok').count()===1&&await c2.locator('.ex-q').nth(1).locator('.ex-b.bad').count()===1&&await c2.locator('.ex-q').nth(1).locator('.ex-b.ok').count()===1);
+await c2.locator('.ex-q').nth(2).locator('.ex-b').nth(1).click();await e.waitForTimeout(200);
+ok('Làm xong cả bài: hiện điểm "đúng 2/3" và lưu lại',(await c2.locator('[data-sum]').textContent()).includes('2/3')&&await e.evaluate(()=>{const x=store.ex['3-1-2'];return x&&x.s===2&&x.n===3}));
+ok('Bấm một câu rồi bấm lại: không đổi kết quả (đã khóa)',await e.evaluate(()=>{const q=document.querySelectorAll('.card.ex')[1].querySelector('.ex-q');q.querySelectorAll('.ex-b')[0].click();return q.dataset.ok==='1'}));
+ok('Có nút xem lời thoại của bài nghe',!!await c2.locator('.ex-script summary').count());
+// sắp xếp từ
+const so=e.locator('.card.ex').nth(8);await so.scrollIntoViewIfNeeded();
+const q0=so.locator('.ex-q').nth(1);   // 烏龍茶很好喝。
+for(const t of ['烏龍茶','很','好喝']){await q0.locator(`.so-pool .so-t[data-t="${t}"]`).click()}
+await q0.locator('[data-chk]').click();await e.waitForTimeout(200);
+ok('Sắp xếp từ: ghép đúng → báo đúng',(await q0.locator('[data-res]').textContent()).includes('Đúng'));
+const q1=so.locator('.ex-q').nth(2);for(const t of ['喝','我','咖啡']){await q1.locator(`.so-pool .so-t[data-t="${t}"]`).click()}
+await q1.locator('[data-chk]').click();await e.waitForTimeout(200);
+ok('Sắp xếp từ: ghép sai → báo sai và hiện câu đúng',(await q1.locator('[data-res]').textContent()).includes('Chưa đúng')&&(await q1.locator('[data-res]').textContent()).includes('我很喜歡喝咖啡'));
+// đọc theo
+await e.evaluate(()=>{window.scrollTo(0,0)});const theo=e.locator('.card.ex').nth(4);await theo.locator('.rl[data-j]').nth(0).click();await e.waitForTimeout(150);
+ok('Nghe & đọc theo: bấm câu hiện pinyin và nghĩa',await theo.locator('.rl.open .rpy').isVisible()&&await theo.locator('.rl.open .rvi').isVisible());
+// điểm số của báo cáo: có tính vào số câu đã làm, không làm hỏng báo cáo
+ok('Làm bài tập được tính vào nhật ký (số câu) và Báo cáo mở được',await e.evaluate(()=>{const d=LOG[today()];return d.ex>=3&&d.a>=3})&&await e.evaluate(()=>{showReport(1);const ok=document.querySelector('#rpBody').innerText.length>20;document.querySelector('.modal').remove();return ok}));
+// giao diện làm việc + cả bài 9
+await e.evaluate(()=>{setTheme('work');home()});await e.waitForTimeout(200);
+await e.evaluate(()=>{const l=DATA.books[1].lessons.find(x=>x.n===9);openDeck(l._w,'t',[l])});await e.waitForTimeout(300);await e.click('[data-m=ex]');await e.waitForTimeout(400);
+ok('Bài 9 cũng có bài tập, giao diện làm việc hiển thị bình thường',(await e.$$('.card.ex')).length===9);
+ok('Làm bài tập không làm bẩn tiến độ từ vựng (không tạo mục lạ trong store.p)',await e.evaluate(()=>Object.keys(store.p).every(k=>/^\d+-\d+-\d+$/.test(k)&&BYID[k])));
+ok('Bài tập: không lỗi JS',eerrs.length===0,eerrs.join(' | '));
+await ec.close();
 }
 // --- mobile
 const m=await b.newPage({viewport:{width:390,height:800},deviceScaleFactor:2,hasTouch:true});

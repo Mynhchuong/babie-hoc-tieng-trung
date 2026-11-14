@@ -1,6 +1,6 @@
 /* ---- Bài đọc / đối thoại (file nghe: audio/<mã>.mp3, thiếu thì dùng giọng đọc của máy) ---- */
 const KIND_VI={'對話一':'Đối thoại 1','對話二':'Đối thoại 2','短文':'Bài đọc','生詞一':'Đọc từ vựng 1','生詞二':'Đọc từ vựng 2'};
-const codeOf=id=>id.replace(/^d\d+-/,'');   // d1-01-02 → 01-02 (đúng mã in trong sách)
+const codeOf=id=>id.replace(/^d\d+b?-/,'');   // d1-01-02 → 01-02 (đúng mã in trong sách)
 const AUDIO_EXT=['mp3','m4a','wav','ogg'];
 const speakable=t=>t.replace(/[（(][^）)]*[）)]/g,'').replace(/[…]+/g,'，');
 function speakAll(texts){

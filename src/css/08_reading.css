@@ -27,3 +27,27 @@
   .rdb{padding:8px 14px 10px}
   .rl:not([data-r]) .rhz{padding-left:0}
 }
+
+/* ---------- bài tập (sách bài tập) ---------- */
+.ex{padding:14px 18px 16px;margin-bottom:18px}
+.ex-h{display:flex;align-items:center;gap:10px;flex-wrap:wrap;font-family:var(--fun);color:var(--deep);margin-bottom:4px}
+.ex-h b{font-size:18px;color:var(--ink)}
+.ex-no{display:inline-grid;place-items:center;min-width:30px;height:30px;border-radius:8px;background:var(--hot);color:#fff;font-weight:800;font-size:14px;padding:0 6px}
+.ex-help{margin:0 0 10px}
+.ex-text{padding:10px 18px;margin:8px 0 12px}.ex-text p{margin:4px 0;font-family:var(--hz);font-size:22px;line-height:1.6;color:#fff}
+.ex-q{padding:10px 0;border-bottom:1px solid #f0d6e4}.ex-q:last-of-type{border-bottom:0}
+.ex-t{font-family:var(--hz);font-size:20px;margin-bottom:8px;color:var(--ink)}.ex-hz{font-size:26px;font-weight:700}
+.ex-o{display:flex;gap:8px;flex-wrap:wrap}
+.ex-b{border:2px solid var(--line);background:#fff;border-radius:12px;padding:7px 14px;font-family:var(--hz);font-size:17px;color:var(--ink);font-weight:600;min-width:60px}
+.ex-b:hover{background:var(--soft)}
+.ex-b.ok{background:#e6f4ec;border-color:#2e8b57;color:#1d6b40}.ex-b.bad{background:#fbeaea;border-color:#c0392b;color:#992d22}
+.ex-q[data-done] .ex-b{cursor:default}
+.ex-o.long .ex-b{flex:1 1 100%;text-align:left}
+.so-ans{min-height:44px;border:2px dashed var(--line);border-radius:12px;padding:6px;display:flex;gap:6px;flex-wrap:wrap;align-items:center;margin-bottom:8px}
+.so-pool{display:flex;gap:6px;flex-wrap:wrap;margin-bottom:8px}.so-t:disabled{opacity:.35}.so-t.on{background:var(--soft)}
+.ex-sum .feedback{margin-top:10px}
+.ex-script{margin-top:10px}.ex-script summary{cursor:pointer;font-weight:700;color:var(--deep)}.ex-script .rdb{margin-top:8px}
+.ex-script .rl.note .rhz{font-size:18px}
+.ex-t{font-family:var(--ui),var(--hz)}
+.ex-help,.ex-h b{font-family:var(--ui),var(--hz)}
+.pill[hidden]{display:none}

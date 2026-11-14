@@ -53,6 +53,7 @@ function home(){
       <div class="tt">${esc(l.title||'')}</div>
       <div class="tv">${esc(l.titleVi||'')}</div>
       <div class="meta"><span>${ws.length} từ</span><span>thuộc ${p}%</span>${dueN?`<span class="duebadge" title="Từ đến hạn ôn lại">🔁 ${dueN}</span>`:''}</div>
+      ${(l.exercises||[]).length?`<div class="exbadge">📝 ${(l.exercises||[]).length} bài tập nghe–đọc</div>`:''}
       <div class="bar"><i style="width:${p}%"></i></div></div>`}).join('')}</div>
   ${sel.size?`<div class="card selbar">${ic('heart','',"width:30px;height:30px")}<b>Đã chọn ${sel.size} bài</b><span class="muted small">(${selWords().length} từ)</span><div class="spacer"></div>
     <button class="btn ghost" id="bClr">Bỏ chọn</button><button class="btn primary" id="bGo">Ôn các bài đã chọn →</button></div>`:''}
@@ -109,7 +110,8 @@ function showSettings(){
   <div class="field" style="margin-top:12px">🔊 Giọng đọc: <select id="vSel"></select> <button class="btn" id="vTry">▶ Nghe thử</button></div>
   <div class="muted small">Mặc định tự chọn giọng nam tiếng Đài Loan nếu máy có (Windows: Zhiwei · Edge: YunJhe · Mac: Eddy, Reed…).</div>
   <div class="field" style="margin-top:12px">🎨 Giao diện: <span class="seg"><button data-th="pink" class="${isWork()?'':'on'}">Hồng</button><button data-th="work" class="${isWork()?'on':''}">Làm việc (trung tính, im lặng)</button></span></div>
-  <div class="muted small">Giao diện làm việc: màu xám xanh, không búp bê, không tiếng hiệu ứng, không tự đọc to (chỉ đọc khi bấm 🔊). Mẹo: mở trang bằng đường link có đuôi <b>?theme=work</b> để vào thẳng giao diện này.</div>
+  <div class="field"><label><input type="checkbox" id="workSpeak" ${S.workSpeak?'checked':''}> Giao diện làm việc: <b>tự đọc to khi lật thẻ</b> (nên cắm tai nghe)</label></div>
+  <div class="muted small">Giao diện làm việc: màu xám xanh, không búp bê, không tiếng hiệu ứng; mặc định không tự đọc to (chỉ đọc khi bấm 🔊), bật ô trên nếu dùng tai nghe. Mẹo: mở trang bằng đường link có đuôi <b>?theme=work</b> để vào thẳng giao diện này.</div>
   ${DUEL.url&&DUEL.room?`<div class="field" style="margin-top:12px">⚔ Thi đua 1–1: <label><input type="checkbox" id="duelChk" ${S.duelOn!==false?'checked':''}> Bật</label> · Mình là: <span class="seg"><button data-who="ken" class="${S.who==='ken'?'on':''}">Halken</button><button data-who="babie" class="${S.who==='babie'?'on':''}">Babie</button></span> <button class="btn" id="duelTest">Thử kết nối</button> <span id="duelRes" class="muted small"></span></div>
   <div class="muted small">Chỉ gửi số tổng hợp của hôm nay (phút, từ mới thuộc, điểm), không gửi nội dung học. Tắt bất cứ lúc nào.</div>`:''}
   <h3 style="margin-top:18px">⏰ Nhắc học trên máy tính</h3>
@@ -140,6 +142,7 @@ function showSettings(){
   const dc=$('#duelChk');if(dc)dc.onchange=()=>{S.duelOn=dc.checked;save();if(dc.checked)duelStart();else duelStop()};
   m.querySelectorAll('[data-who]').forEach(b=>b.onclick=()=>{S.who=b.dataset.who;save();duelStop();m.querySelectorAll('[data-who]').forEach(x=>x.classList.toggle('on',x===b));duelStart()});
   const dt=$('#duelTest');if(dt)dt.onclick=async()=>{$('#duelRes').textContent='Đang thử…';$('#duelRes').textContent=await duelTest()};
+  const ws=$('#workSpeak');if(ws)ws.onchange=()=>{S.workSpeak=ws.checked;save();toast(ws.checked?'Đã bật tự đọc khi lật thẻ':'Đã tắt tự đọc')};
   m.querySelectorAll('[data-th]').forEach(b=>b.onclick=()=>{setTheme(b.dataset.th);m.remove();home()});
   const vs=$('#vSel'),fillV=()=>{const l=zhVoices();vs.innerHTML=`<option value="">Tự động (ưu tiên giọng nam)</option>`+l.map(v=>`<option value="${esc(v.name)}" ${S.voice===v.name?'selected':''}>${esc(v.name)} · ${esc(v.lang)}</option>`).join('')};
   fillV();if(!zhVoices().length)vs.insertAdjacentHTML('afterend',' <span class="muted small">(máy chưa có giọng tiếng Trung)</span>');

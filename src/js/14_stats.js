@@ -1,8 +1,8 @@
 /* ================= BÁO CÁO HỌC TẬP: hôm nay · điểm mạnh/yếu · thành quả =================
    Dữ liệu theo dõi: store.p[id].c (số lần đúng) + .w (số lần sai) + .kd (ngày đầu thuộc);
    LOG[ngày].m = {kiểu:[đúng,sai]} · .tm = {chế độ:giây} · .wr = {id:số lần sai hôm đó}; store.ec = số lần nhầm pinyin theo luật. */
-const KIND_NAME={flash:'Thẻ ghi nhớ (tự đánh giá)',quiz:'Trắc nghiệm Hán→Việt',quizv:'Trắc nghiệm Việt→Hán',write:'Viết pinyin',review:'Ôn tập ngắt quãng'};
-const MODE_NAME={flash:'Thẻ ghi nhớ',quiz:'Trắc nghiệm',write:'Viết pinyin',list:'Danh sách',read:'Bài đọc',review:'Ôn tập'};
+const KIND_NAME={flash:'Thẻ ghi nhớ (tự đánh giá)',ex:'Bài tập (sách bài tập)',quiz:'Trắc nghiệm Hán→Việt',quizv:'Trắc nghiệm Việt→Hán',write:'Viết pinyin',review:'Ôn tập ngắt quãng'};
+const MODE_NAME={flash:'Thẻ ghi nhớ',quiz:'Trắc nghiệm',write:'Viết pinyin',list:'Danh sách',read:'Bài đọc',ex:'Bài tập',review:'Ôn tập'};
 const PY_RULES=[['zh','z'],['ch','c'],['sh','s'],['n','l'],['f','h'],['r','l'],['ang','an'],['eng','en'],['ing','in']];   // các cặp hay nhầm
 const pct=x=>Math.round(x*100)+'%';
 const fmtMin=s=>s<60?s+' giây':Math.round(s/60)+' phút';
@@ -92,7 +92,7 @@ function rpToday(){
   const d=LOG[today()]||{s:0,a:0},y=new Date();y.setDate(y.getDate()-1);const yd=LOG[dkey(y)]||{s:0};
   if(!(d.s>0))return `<p class="muted">Hôm nay bồ chưa học buổi nào. Học một chút rồi quay lại xem báo cáo nha ♡</p><p class="muted small">Hôm qua: ${yd.s?fmtMin(yd.s):'không học'}</p>`;
   const m=d.m||{},tot=Object.values(m).reduce((a,x)=>[a[0]+x[0],a[1]+x[1]],[0,0]),n=tot[0]+tot[1],tm=Object.entries(d.tm||{}).sort((a,b)=>b[1]-a[1]),tmax=Math.max(1,...tm.map(x=>x[1]));
-  const wr=Object.entries(d.wr||{}).sort((a,b)=>b[1]-a[1]).slice(0,6);
+  const wr=Object.entries(d.wr||{}).filter(([id])=>BYID[id]).sort((a,b)=>b[1]-a[1]).slice(0,6);
   const gp=Math.round(d.s*100/(S.goal*60));
   return `<div class="srs-stats"><div><b>${Math.round(d.s/60)}</b>phút học (${gp}% mục tiêu)</div><div><b>${d.f||'–'}–${d.t||'–'}</b>giờ học</div><div><b>${d.a||0}</b>câu đã làm</div>
     <div><b>${n?pct(tot[0]/n):'–'}</b>trả lời đúng</div><div><b>${d.rv||0}</b>lượt ôn lại</div><div><b>${yd.s?(d.s>=yd.s?'▲':'▼')+Math.abs(Math.round((d.s-yd.s)/60)):'–'}</b>phút so với hôm qua</div></div>

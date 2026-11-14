@@ -69,3 +69,4 @@
 .bk-mini .cover img{width:100%;height:100%;object-fit:cover}
 .bk-mini .cover.gen{padding:2px}.bk-mini .cv-hz{font-size:5px}.bk-mini .cv-no{font-size:17px}.bk-mini .cv-sub,.bk-mini .cover.gen::before{display:none}
 @media (max-width:640px){.bk{width:86px}.cv-no{font-size:38px}}
+.lesson .exbadge{margin-top:8px;font-family:var(--fun);font-weight:800;font-size:12px;color:var(--deep);background:var(--soft);border-radius:8px;padding:3px 8px;display:inline-block}
