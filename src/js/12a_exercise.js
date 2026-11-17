@@ -20,9 +20,10 @@ function toneVariants(py){
 }
 // ghi nhận 1 câu bài tập vào nhật ký ngày (đúng/sai theo kiểu 'ex'); KHÔNG đụng tiến độ từng từ (store.p) vì câu bài tập không phải từ vựng
 function trackEx(ok){const d=day(today());d.m=d.m||{};(d.m.ex=d.m.ex||[0,0])[ok?0:1]++}
-function exercise(){
+function exercise(list,host){
   keyHandler=null;
-  const items=deckExs(),multi=deckLessons.length>1;let lastL=null;
+  const root=host||$('#stage');
+  const items=list||deckExs(),multi=deckLessons.length>1;let lastL=null;
   const done=store.ex||(store.ex={});
   const hd=(e,idx)=>`<div class="ex-h"><span class="ex-no">${idx+1}</span><b>${esc(e.title)}</b><span class="pill ${done[e.id]&&done[e.id].s===done[e.id].n?'':'r'}" data-sc="${e.id}" ${done[e.id]?'':'hidden'}>${done[e.id]?`đúng ${done[e.id].s}/${done[e.id].n}`:''}</span></div>
     ${e.help?`<p class="muted small ex-help">${esc(e.help)}</p>`:''}
@@ -42,14 +43,15 @@ function exercise(){
       <p class="muted small" style="margin:6px 4px 0">Bấm vào từng câu để nghe giọng máy và xem pinyin + nghĩa; bật file nghe ở trên để nghe giọng thật rồi đọc theo.</p>`;
     return '';
   };
-  $('#stage').innerHTML=`<div class="opts rdopts"><span class="muted small">Bài tập nghe – đọc (không có phần viết). Chọn xong hiện đúng/sai ngay.</span>
-    <label><input type="checkbox" id="exPy" ${S.rdPy?'checked':''}> Pinyin</label><label><input type="checkbox" id="exVi" ${S.rdVi?'checked':''}> Tiếng Việt</label></div>
+  root.innerHTML=`${list?'':`<div class="opts rdopts"><span class="muted small">Bài tập nghe – đọc (không có phần viết). Chọn xong hiện đúng/sai ngay.</span>
+    <label><input type="checkbox" id="exPy" ${S.rdPy?'checked':''}> Pinyin</label><label><input type="checkbox" id="exVi" ${S.rdVi?'checked':''}> Tiếng Việt</label></div>`}
     <div id="exAll" class="${S.rdPy?'py ':''}${S.rdVi?'vi':''}">${items.map(({e,l},idx)=>{
       const head=multi&&l!==lastL?`<h3 class="rl-h">Bài ${l.n} · ${esc(l.title||'')}</h3>`:'';lastL=l;
       return `${head}<div class="card ex" data-ex="${idx}">${hd(e,(l.exercises||[]).indexOf(e))}${body(e,idx)}<div class="ex-sum" data-sum></div>${e.kind==='theo'?'':script(e)}</div>`}).join('')}</div>`;
-  const all=$('#exAll');
-  $('#exPy').onchange=e=>{S.rdPy=e.target.checked;save();all.classList.toggle('py',S.rdPy)};
-  $('#exVi').onchange=e=>{S.rdVi=e.target.checked;save();all.classList.toggle('vi',S.rdVi)};
+  const all=root.querySelector('#exAll');
+  const xp=root.querySelector('#exPy'),xv=root.querySelector('#exVi');
+  if(xp)xp.onchange=e=>{S.rdPy=e.target.checked;save();all.classList.toggle('py',S.rdPy)};
+  if(xv)xv.onchange=e=>{S.rdVi=e.target.checked;save();all.classList.toggle('vi',S.rdVi)};
   all.querySelectorAll('audio').forEach(a=>{
     a.addEventListener('error',e=>{if(e.target===a.lastElementChild){a.hidden=true;a.parentNode.querySelector('.noaud').hidden=false}},true);
     a.addEventListener('play',()=>{if('speechSynthesis' in window)speechSynthesis.cancel();all.querySelectorAll('audio').forEach(o=>{if(o!==a)o.pause()})})});

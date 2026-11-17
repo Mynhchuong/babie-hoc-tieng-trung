@@ -131,6 +131,10 @@ Biến toàn cục (script thường, không module): `DATA` (thay `/*__DATA__*/
 - Mã nghe `d1b-<bài>-<track>` = file `作業本/<bài>-<track>.mp3`, nén bằng `python3 nen_audio.py "<thư mục 作業本>" d1b --bt` (80 file, ~40MB). **File nghe d1b KHÔNG đóng vào bộ cài** (build.py: `AUDIO` lọc `d1b-`) — chỉ có trong `dist/update/` + web (máy bồ tải qua bộ cập nhật; cài bản mới phải kèm update_url + deploy trước). `store.ex[<id bài tập>]={s,n,t}` lưu điểm cao nhất; `LOG[ngày].m.ex` đếm đúng/sai; `trackEx()` (KHÔNG dùng `track()` cho câu bài tập vì nó ghi vào `store.p` theo id từ vựng).
 - Chưa làm: bài tập sách 當代中文 2 và sách 時代華語 1 (Ken chưa đưa sách bài tập/file nghe).
 
+## Ngữ pháp (thêm 11/2026)
+- Tab "Ngữ pháp" (`src/js/12b_grammar.js`, `lesson.grammar` + `lesson.gex`): mỗi điểm = công thức (`=`), giải thích (`~`), lưu ý (`!`), ví dụ Hán|pinyin|Việt; cuối bài có 2 bài tập (chọn + sắp xếp, id `g<sách>-<bài>-<n>`) chạy bằng chính bộ máy bài tập (`exercise(list,host)`). Dữ liệu `data/ngu_phap/sach3_ngu_phap.txt` (định dạng ở build.py mục 1d): `@` điểm ngữ pháp, `%` bài tập. **Đã làm bài 1–9 sách 當代中文 1 (39 điểm)**; bài 10–15 và sách khác chưa.
+- Các điểm lấy theo danh sách "Grammar" của sách (đọc tiêu đề từ PDF 課本, trang sau Vocabulary II), nhưng **phần giải thích tiếng Việt, ví dụ và bài tập do Claude tự soạn lại** (không chép văn bản gốc) → cần người biết tiếng Trung rà. Danh sách tiêu đề ngữ pháp bài 10–15 đã dò được (xem lịch sử: 了, 因為…所以, 把, 是…的, 比/更/沒有, 跟…一樣, V了就…, v.v.) — làm tiếp theo cách bài 1–9.
+
 ## Sách 3 — 當代中文課程 1 (thêm 11/2026)
 - **ID sách**: 時代華語1 = 1, 當代中文2 = 2, 當代中文1 = 3 (ID không đổi vì tiến độ gắn theo ID). Thứ tự hiện trong app do `BOOK_ORDER=[1,3,2]` ở build.py → chỉ số sách trong `DATA.books` (`S.book`, `w.book`, khóa chọn bài `bi:n`) ≠ ID sách.
 - Bài đọc `data/bai_doc/sach3_bai_doc.txt`: mỗi bài 4 mục khớp 4 track — `d1-LL-01` Đối thoại 1, `d1-LL-02` đọc Từ vựng 1 (không có dòng thoại, chỉ phát audio), `d1-LL-03` Đối thoại 2, `d1-LL-04` đọc Từ vựng 2. App hiển thị mã bỏ tiền tố (`01-01`) cho khớp mã in trong sách (`codeOf`). Tiền tố `d1-` để khỏi trùng với mã của cuốn 當代中文2 (cũng đánh `01-01…`, chưa có file nghe → tiền tố `d2-`).

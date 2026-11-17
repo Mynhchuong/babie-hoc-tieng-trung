@@ -1,0 +1,379 @@
+// Ngữ pháp — 當代中文課程 1 (sách ID 3). Các điểm ngữ pháp bám theo mục "Grammar" của từng bài trong sách; phần giải thích tiếng Việt,
+// ví dụ và bài tập do Claude TỰ SOẠN (không chép văn bản gốc) → nên có người biết tiếng Trung rà lại. Định dạng: xem build.py mục 1d.
+
+@3|1|嗎 / A不A|Hai cách hỏi "có … không?"
+=|主語 + 動詞 + 嗎？
+=|主語 + 動詞 + 不 + 動詞 + (賓語)？
+~|Có hai cách hỏi câu "có … không": thêm 嗎 ở cuối câu, hoặc lặp lại động từ theo kiểu khẳng định + 不 + động từ (A-不-A). Hai cách gần như tương đương, A-不-A nghe trung tính hơn.
+!|Không dùng cả hai cùng lúc: ✗ 這是不是茶嗎？ ✓ 這是不是茶？ / 這是茶嗎？
+你是臺灣人嗎？|Nǐ shì Táiwān rén ma?|Bạn là người Đài Loan phải không?
+你是不是臺灣人？|Nǐ shì bú shì Táiwān rén?|Bạn có phải người Đài Loan không?
+你喜不喜歡喝茶？|Nǐ xǐ bù xǐhuān hē chá?|Bạn có thích uống trà không?
+
+@3|1|回答問題|Trả lời bằng cách lặp lại động từ
+=|問：動詞 + 不 + 動詞？　答：動詞 / 不 + 動詞
+~|Trả lời ngắn: khẳng định thì nhắc lại động từ trong câu hỏi, phủ định thì 不 + động từ. Tiếng Trung không có "vâng/không" dùng cho mọi câu hỏi như tiếng Việt.
+!|Với 是 thì trả lời 是 / 不是. Với 叫 thì phủ định là 不叫, không nói ✗不是叫.
+你要不要喝茶？要。|Nǐ yào bu yào hē chá? Yào.|Bạn có muốn uống trà không? Có (muốn).
+他喝咖啡嗎？不喝。|Tā hē kāfēi ma? Bù hē.|Anh ấy uống cà phê không? Không uống.
+你是王先生嗎？是。|Nǐ shì Wáng xiānshēng ma? Shì.|Bạn là ông Vương à? Vâng.
+
+@3|1|很|Từ 很 đứng trước động từ trạng thái
+=|主語 + 很 + 狀態動詞（形容詞）
+~|Tính từ (gọi là động từ trạng thái) đứng sau chủ ngữ thường cần có 很 hoặc 不 đứng trước. Khi không nhấn mạnh, 很 chỉ như "cầu nối" chứ không có nghĩa "rất"; khi đọc nhấn mạnh thì mới là "rất".
+我很好。|Wǒ hěn hǎo.|Tôi khỏe.
+烏龍茶很好喝。|Wūlóng chá hěn hǎohē.|Trà Ô Long (rất) ngon.
+他很喜歡臺灣。|Tā hěn xǐhuān Táiwān.|Anh ấy rất thích Đài Loan.
+
+@3|1|呢|Hỏi lại "còn … thì sao?"
+=|主語1 + 動詞 + 賓語，主語2 + 呢？
+=|主語 + 動詞 + 賓語1，賓語2 + 呢？
+~|Dùng 呢 để hỏi tiếp cùng nội dung với câu trước, chỉ đổi chủ ngữ hoặc tân ngữ.
+我喝茶，你呢？|Wǒ hē chá, nǐ ne?|Tôi uống trà, còn bạn?
+他是日本人，王先生呢？|Tā shì Rìběn rén, Wáng xiānshēng ne?|Anh ấy là người Nhật, còn ông Vương?
+你喜歡茶，咖啡呢？|Nǐ xǐhuān chá, kāfēi ne?|Bạn thích trà, còn cà phê?
+
+%3|1|chon|Chọn từ đúng|Chọn từ hoặc câu đúng ngữ pháp.
+#opts|
+你喜歡喝茶___？|嗎;呢;很|1
+他是___是李先生？|不;嗎;很|1
+烏龍茶___好喝。|很;嗎;呢|1
+我喝咖啡，你___？|嗎;呢;很|2
+câu nào đúng?|這是茶嗎？;這是不是茶嗎？;這是茶不是？|1
+trả lời "有" cho 你喜不喜歡臺灣？|喜歡，我喜歡臺灣。;是，我喜歡臺灣。;好，我喜歡臺灣。|1
+
+%3|1|sapxep|Sắp xếp thành câu|Bấm các mảnh theo đúng thứ tự.
+你 是 嗎 美國人|你是美國人嗎？
+烏龍茶 很 好喝|烏龍茶很好喝。
+我 喝咖啡 你 呢|我喝咖啡，你呢？
+
+@3|2|的|Từ 的: sở hữu và bổ nghĩa cho danh từ
+=|名詞1 + 的 + 名詞2
+~|名詞1 bổ nghĩa/sở hữu cho 名詞2: 我的書 (sách của tôi), 老師的家 (nhà của thầy). Tính từ + 的 + danh từ cũng dùng 的: 漂亮的照片.
+!|Với người thân hoặc nơi rất gần gũi thường bỏ 的: 我媽媽, 我家, 我哥哥.
+這是我的書。|Zhè shì wǒ de shū.|Đây là sách của tôi.
+王先生的家很漂亮。|Wáng xiānshēng de jiā hěn piàoliàng.|Nhà của ông Vương rất đẹp.
+我有很多漂亮的照片。|Wǒ yǒu hěn duō piàoliàng de zhàopiàn.|Tôi có rất nhiều bức ảnh đẹp.
+
+@3|2|個 / 張|Lượng từ: 個 và 張
+=|數詞 + 量詞 + 名詞
+~|Giữa số và danh từ phải có lượng từ: 三個人, 兩張照片. 個 dùng cho người và nhiều vật; 張 dùng cho vật phẳng như ảnh, giấy, vé.
+!|Số 2 đứng trước lượng từ đọc là 兩 (兩個, 兩張), không dùng 二.
+我家有三個人。|Wǒ jiā yǒu sān ge rén.|Nhà tôi có ba người.
+他有兩張照片。|Tā yǒu liǎng zhāng zhàopiàn.|Anh ấy có hai tấm ảnh.
+你有幾個哥哥？|Nǐ yǒu jǐ ge gēge?|Bạn có mấy người anh?
+
+@3|2|有 / 沒有|Có và không có
+=|主語 + 有 + 賓語　|　主語 + 沒有 + 賓語　|　主語 + 有沒有 + 賓語？
+~|Phủ định của 有 là 沒有, không bao giờ nói ✗不有. Hỏi "có … không" dùng 有沒有 hoặc thêm 嗎.
+我沒有兄弟姐妹。|Wǒ méi yǒu xiōngdì jiěmèi.|Tôi không có anh chị em.
+你有沒有照片？|Nǐ yǒu méi yǒu zhàopiàn?|Bạn có ảnh không?
+他家沒有茶。|Tā jiā méi yǒu chá.|Nhà anh ấy không có trà.
+
+@3|2|都|Từ 都: đều, tất cả
+=|主語 + 都 + 動詞
+~|都 đứng trước động từ, chỉ nhiều người/vật cùng làm một việc.
+我們都喜歡喝茶。|Wǒmen dōu xǐhuān hē chá.|Chúng tôi đều thích uống trà.
+他們都不是老師。|Tāmen dōu bú shì lǎoshī.|Họ đều không phải giáo viên.
+
+%3|2|chon|Chọn từ đúng|Chọn lượng từ hoặc từ đúng.
+#opts|
+王先生___老師很漂亮。|的;個;張|1
+我有兩___照片。|張;個;的|1
+他家有三___人。|個;張;的|1
+我___兄弟姐妹。（không có）|沒有;不有;不是|1
+你家有___個人？|幾;什麼;誰|1
+我有___個哥哥。（2）|二;兩;三|2
+
+%3|2|sapxep|Sắp xếp thành câu|Bấm các mảnh theo đúng thứ tự.
+我 有 兩 個 哥哥|我有兩個哥哥。
+他的 家人 都 很 漂亮|他的家人都很漂亮。
+你 家 有 幾 個 人|你家有幾個人？
+
+@3|3|時間詞的位置|Từ chỉ thời gian đứng trước động từ
+=|主語 + 時間 + 動詞　|　時間 + 主語 + 動詞
+~|Từ chỉ thời gian (明天, 週末, 早上…) đứng trước động từ: hoặc ngay sau chủ ngữ, hoặc đầu câu. Không đặt sau động từ như tiếng Việt.
+我明天去看電影。|Wǒ míngtiān qù kàn diànyǐng.|Ngày mai tôi đi xem phim.
+週末我常打網球。|Zhōumò wǒ cháng dǎ wǎngqiú.|Cuối tuần tôi hay chơi quần vợt.
+
+@3|3|去 + 動詞|Đi làm gì đó
+=|主語 + 去 + 動詞 + (賓語)
+~|去 đặt trước động từ để nói "đi làm việc gì". Cũng có thể có địa điểm: 去 + địa điểm + động từ.
+我們去吃飯。|Wǒmen qù chīfàn.|Chúng ta đi ăn cơm.
+他去圖書館看書。|Tā qù túshūguǎn kànshū.|Anh ấy đến thư viện đọc sách.
+
+@3|3|也 / 都 / 常|Thứ tự các phó từ 也, 都, 常
+=|主語 + 也 + 都 + 常 + 動詞
+~|Phó từ đứng trước động từ. Khi đi cùng nhau, thứ tự là 也 → 都 → 常. Phủ định: 不常 (không thường), 都不 / 不都 có nghĩa khác nhau.
+我也喜歡打籃球。|Wǒ yě xǐhuān dǎ lánqiú.|Tôi cũng thích chơi bóng rổ.
+我們也都喜歡看電影。|Wǒmen yě dōu xǐhuān kàn diànyǐng.|Chúng tôi cũng đều thích xem phim.
+他常打棒球。|Tā cháng dǎ bàngqiú.|Anh ấy hay chơi bóng chày.
+
+@3|3|吧|Đề nghị với 吧
+=|我們 + 動詞 + 吧！
+~|吧 đặt cuối câu để đề nghị hoặc rủ rê nhẹ nhàng; cũng có thể để đoán "chắc là…".
+我們去看電影吧！|Wǒmen qù kàn diànyǐng ba!|Chúng ta đi xem phim nhé!
+我們吃臺灣菜吧。|Wǒmen chī Táiwān cài ba.|Chúng ta ăn món Đài Loan đi.
+
+%3|3|chon|Chọn từ đúng|Chọn từ hoặc câu đúng ngữ pháp.
+#opts|
+câu nào đúng?|明天我去看電影。;我去看電影明天。;我去明天看電影。|1
+我們___吃臺灣菜吧。|去;嗎;呢|1
+他是日本人，我___是日本人。|也;都;吧|1
+我們___喜歡打籃球。（tất cả）|都;也;吧|1
+我們吃越南菜___！|吧;嗎;呢|1
+câu nào đúng?|我們也都喜歡。;我們都也喜歡。;也我們都喜歡。|1
+
+%3|3|sapxep|Sắp xếp thành câu|Bấm các mảnh theo đúng thứ tự.
+我們 週末 去 打 網球|我們週末去打網球。
+他 也 常 打 籃球|他也常打籃球。
+我們 去 看 電影 吧|我們去看電影吧！
+
+@3|4|量詞 杯 / 支 / 塊 / 種|Các lượng từ: 杯, 支, 塊, 種
+=|數詞 + 量詞 + 名詞
+~|杯 cho đồ uống đựng trong cốc (一杯咖啡); 支 cho điện thoại, bút (一支手機); 塊 cho đồng tiền Đài Loan và miếng (五十塊); 種 là "loại" (這種手機).
+我要一杯熱咖啡。|Wǒ yào yì bēi rè kāfēi.|Tôi muốn một ly cà phê nóng.
+這支手機一萬五千塊。|Zhè zhī shǒujī yíwàn wǔqiān kuài.|Chiếc điện thoại này mười lăm nghìn đồng.
+你想買哪種手機？|Nǐ xiǎng mǎi nǎ zhǒng shǒujī?|Bạn muốn mua loại điện thoại nào?
+
+@3|4|幫|幫 + người + làm gì: làm giúp, làm hộ
+=|請 + 幫 + 我 + 動詞
+~|幫 là "giúp / làm thay cho". Cấu trúc 幫 + người + động từ dùng để nhờ ai làm giúp mình hoặc nói mình làm giúp người khác.
+請幫我微波。|Qǐng bāng wǒ wéibō.|Nhờ anh hâm giúp tôi.
+我幫你買。|Wǒ bāng nǐ mǎi.|Để tôi mua giúp bạn.
+
+@3|4|太…了|太 + tính từ + 了: quá …
+=|太 + 形容詞 + 了
+~|Dùng để nói "quá …", thường có ý chê hoặc cảm thán. Phủ định nhẹ: 不太 + tính từ (không … lắm).
+這支手機太貴了。|Zhè zhī shǒujī tài guì le.|Chiếc điện thoại này đắt quá.
+太好了！|Tài hǎo le!|Tuyệt quá!
+
+@3|4|能|能: có thể (khả năng)
+=|主語 + 能 + 動詞
+~|能 nói về khả năng hoặc điều kiện cho phép: 能不能上網？ trả lời 能 / 不能.
+這支手機能照相。|Zhè zhī shǒujī néng zhàoxiàng.|Chiếc điện thoại này chụp ảnh được.
+這種手機不能上網。|Zhè zhǒng shǒujī bù néng shàngwǎng.|Loại điện thoại này không lên mạng được.
+
+%3|4|chon|Chọn từ đúng|Chọn lượng từ hoặc từ đúng.
+#opts|
+一___咖啡|杯;支;塊|1
+兩___手機|支;杯;塊|1
+一百二十___錢|塊;杯;支|1
+請___我微波。|幫;跟;給|1
+這支手機太貴___。|了;嗎;吧|1
+這支手機___上網。（được）|能;是;有|1
+
+%3|4|sapxep|Sắp xếp thành câu|Bấm các mảnh theo đúng thứ tự.
+請 幫 我 微波|請幫我微波。
+這 支 手機 太舊了|這支手機太舊了。
+我 要 一杯 熱咖啡|我要一杯熱咖啡。
+
+@3|5|得|得: bổ ngữ trạng thái (… như thế nào)
+=|主語 + 動詞 + 得 + 狀態動詞
+=|主語 + 動詞 + 賓語 + 動詞 + 得 + 狀態動詞
+~|Dùng 得 để nói mức độ/kết quả của hành động: 他踢得很好 (anh ấy đá rất giỏi). Nếu có tân ngữ, lặp lại động từ: 他踢足球踢得很好.
+他踢得很好。|Tā tī de hěn hǎo.|Anh ấy đá rất giỏi.
+他做飯做得不好。|Tā zuòfàn zuò de bù hǎo.|Anh ấy nấu ăn không giỏi.
+你唱歌唱得怎麼樣？|Nǐ chànggē chàng de zěnmeyàng?|Bạn hát thế nào?
+
+@3|5|會|會: biết làm (kỹ năng học được)
+=|主語 + 會 + 動詞
+~|會 nói về kỹ năng có được nhờ học: 會游泳, 會做飯. Phủ định 不會; hỏi 會不會.
+我會做甜點。|Wǒ huì zuò tiándiǎn.|Tôi biết làm món tráng miệng.
+他不會做飯。|Tā bú huì zuòfàn.|Anh ấy không biết nấu ăn.
+
+@3|5|到 + 地點 + 來/去|到 + nơi + 來 / 去: đến nơi nào
+=|主語 + 到 + 地點 + 來 / 去
+~|Dùng 來 khi hướng về phía người nói, 去 khi đi xa người nói.
+他到我家來。|Tā dào wǒ jiā lái.|Anh ấy đến nhà tôi.
+我到那家餐廳去。|Wǒ dào nà jiā cāntīng qù.|Tôi đến nhà hàng đó.
+
+@3|5|有一點|有一點 + tính từ: hơi …
+=|主語 + 有一點 + 形容詞
+~|Nghĩa là "hơi …", thường dùng với điều không như ý. Khác 一點: 多吃一點 (ăn nhiều thêm chút).
+這個菜有一點辣。|Zhè ge cài yǒu yìdiǎn là.|Món này hơi cay.
+我有一點累。|Wǒ yǒu yìdiǎn lèi.|Tôi hơi mệt.
+
+%3|5|chon|Chọn từ đúng|Chọn từ đúng ngữ pháp.
+#opts|
+他踢足球踢___很好。|得;的;地|1
+我___做飯。（biết）|會;得;到|1
+他___我家來。|到;得;會|1
+這個菜___一點辣。|有;很;會|1
+他唱歌唱得___好。（không）|不;沒;很|1
+我們到餐廳___。|去;來;得|1
+
+%3|5|sapxep|Sắp xếp thành câu|Bấm các mảnh theo đúng thứ tự.
+他 做飯 做 得 很好|他做飯做得很好。
+我 會 做 甜點|我會做甜點。
+他 到 我家 來|他到我家來。
+
+@3|6|在|在: ở, tại (chỉ vị trí)
+=|主語 + 在 + 地點
+~|Dùng 在 để nói ai/cái gì ở đâu. Phủ định là 不在. Hỏi vị trí: 在哪裡？
+他不在宿舍裡。|Tā bú zài sùshè lǐ.|Anh ấy không ở trong ký túc xá.
+圖書館在學校後面。|Túshūguǎn zài xuéxiào hòumiàn.|Thư viện ở phía sau trường.
+
+@3|6|有 / 是（存在）|Địa điểm + 有 / 是 + vật: ở … có …
+=|地點 + 有 + 名詞　|　地點 + 是 + 名詞
+~|Muốn nói "ở nơi nào có cái gì" thì địa điểm đặt đầu câu: 學校旁邊有咖啡店. 有 liệt kê (có những gì), 是 xác định (chính là).
+!|Khác với 在: 咖啡店在學校旁邊 (quán cà phê ở cạnh trường) — người/vật đứng đầu; 學校旁邊有咖啡店 — địa điểm đứng đầu.
+學校後面有很多商店。|Xuéxiào hòumiàn yǒu hěn duō shāngdiàn.|Phía sau trường có nhiều cửa hàng.
+前面的那個人是我朋友。|Qiánmiàn de nà ge rén shì wǒ péngyǒu.|Người đứng phía trước kia là bạn tôi.
+
+@3|6|方位詞|Phương vị từ: 前面, 後面, 旁邊, 裡面, 外面
+=|名詞 + 前面 / 後面 / 旁邊 / 裡面 / 外面
+~|Đứng sau danh từ để chỉ vị trí: 教室後面 (phía sau phòng học), 宿舍旁邊 (bên cạnh ký túc xá), 學校裡面 (trong trường).
+圖書館旁邊是教室。|Túshūguǎn pángbiān shì jiàoshì.|Bên cạnh thư viện là phòng học.
+學校裡面沒有商店。|Xuéxiào lǐmiàn méi yǒu shāngdiàn.|Trong trường không có cửa hàng.
+
+@3|6|V一V / VV|Lặp động từ: làm thử, làm một chút
+=|動詞 + (一) + 動詞
+~|Lặp động từ (hoặc thêm 一 ở giữa) làm câu nhẹ nhàng, nghĩa là "làm thử / làm chút": 看看, 聽一聽, 想一想.
+我想去商店看看。|Wǒ xiǎng qù shāngdiàn kànkan.|Tôi muốn đến cửa hàng xem thử.
+你可以幫我找一找嗎？|Nǐ kěyǐ bāng wǒ zhǎo yi zhǎo ma?|Bạn tìm giúp tôi một chút được không?
+
+@3|6|在 + 地點 + 動詞|Nơi xảy ra hoạt động
+=|主語 + 在 + 地點 + 動詞
+~|Nơi xảy ra hành động đặt trước động từ, sau 在: 我在圖書館看書. Khác 去 + địa điểm (đi đến chỗ đó).
+我在宿舍寫功課。|Wǒ zài sùshè xiě gōngkè.|Tôi làm bài tập ở ký túc xá.
+他們在餐廳吃飯。|Tāmen zài cāntīng chīfàn.|Họ ăn cơm ở nhà hàng.
+
+%3|6|chon|Chọn từ đúng|Chọn từ đúng ngữ pháp.
+#opts|
+他___宿舍裡。|在;有;是|1
+學校後面___很多商店。|有;在;是|1
+前面的那個人___我朋友。|是;有;在|1
+我想去商店___。|看看;看看看;一看看|1
+我___圖書館看書，不在宿舍看。|在;有;是|1
+câu nào đúng?|學校旁邊有咖啡店。;學校旁邊在咖啡店。;咖啡店有學校旁邊。|1
+
+%3|6|sapxep|Sắp xếp thành câu|Bấm các mảnh theo đúng thứ tự.
+圖書館 在 學校 後面|圖書館在學校後面。
+我 在 教室 裡 上課|我在教室裡上課。
+學校 旁邊 有 咖啡店|學校旁邊有咖啡店。
+
+@3|7|時間與地點|Thời gian và địa điểm của sự việc
+=|主語 + 時間 + 在 + 地點 + 動詞
+~|Khi có cả thời gian lẫn địa điểm: thời gian đứng trước, địa điểm sau, rồi mới đến động từ.
+我們明天下午三點在咖啡店見面。|Wǒmen míngtiān xiàwǔ sān diǎn zài kāfēidiàn jiànmiàn.|Chiều mai ba giờ chúng ta gặp nhau ở quán cà phê.
+他每天晚上在家看電視。|Tā měi tiān wǎnshàng zài jiā kàn diànshì.|Mỗi tối anh ấy xem tivi ở nhà.
+
+@3|7|從…到…|從 … 到 …: từ … đến …
+=|從 + 時間/地點1 + 到 + 時間/地點2
+~|Dùng cho cả thời gian lẫn địa điểm: 從八點到十二點, 從臺北到臺南.
+我從早上八點到中午十二點上課。|Wǒ cóng zǎoshàng bā diǎn dào zhōngwǔ shí'èr diǎn shàngkè.|Tôi học từ 8 giờ sáng đến 12 giờ trưa.
+他後天從早上到晚上都沒空。|Tā hòutiān cóng zǎoshàng dào wǎnshàng dōu méi kòng.|Ngày kia anh ấy bận từ sáng đến tối.
+
+@3|7|在 + 動詞|在 + động từ: đang …
+=|主語 + 在 + 動詞
+~|Đặt 在 trước động từ để nói hành động đang diễn ra: 他在看電視. Phủ định thường là 沒在 hoặc dùng câu trả lời 沒有.
+他在看電視。|Tā zài kàn diànshì.|Anh ấy đang xem tivi.
+我現在在吃飯。|Wǒ xiànzài zài chīfàn.|Bây giờ tôi đang ăn cơm.
+
+@3|7|得 / 每…都|Phải làm (得) và mỗi … đều (每…都)
+=|主語 + 得 + 動詞　|　每 + 量詞/時間 + 都 + 動詞
+~|得 (đọc děi) = phải, cần phải; phủ định là 不用 / 不必, không nói ✗不得. 每 + từ + 都 = "mỗi … đều".
+我得去銀行。|Wǒ děi qù yínháng.|Tôi phải đi ngân hàng.
+我每天都上網。|Wǒ měi tiān dōu shàngwǎng.|Ngày nào tôi cũng lên mạng.
+
+%3|7|chon|Chọn từ đúng|Chọn từ hoặc câu đúng ngữ pháp.
+#opts|
+我___早上八點到中午十二點上課。|從;跟;在|1
+他現在___吃飯。|在;從;得|1
+我___去銀行。（phải）|得;能;吧|1
+我___天都上網。|每;都;得|1
+câu nào đúng?|我們明天下午三點在咖啡店見面。;我們在咖啡店明天下午三點見面。;我們見面在咖啡店明天。|1
+他後天___早上___晚上都沒空。|從…到;在…在;跟…和|1
+
+%3|7|sapxep|Sắp xếp thành câu|Bấm các mảnh theo đúng thứ tự.
+我 從 早上八點 到 中午十二點 上課|我從早上八點到中午十二點上課。
+他 在 看 電視|他在看電視。
+我 得 去 銀行|我得去銀行。
+
+@3|8|跟|跟: cùng với
+=|主語 + 跟 + 人 + 一起 + 動詞
+~|跟 + người: "cùng với ai". Hay đi kèm 一起 (cùng nhau). Phủ định: 不跟.
+我跟朋友去臺南玩。|Wǒ gēn péngyǒu qù Táinán wán.|Tôi cùng bạn đi chơi Đài Nam.
+他不跟我一起去看電影。|Tā bù gēn wǒ yìqǐ qù kàn diànyǐng.|Anh ấy không đi xem phim cùng tôi.
+
+@3|8|怎麼|怎麼: bằng cách nào, như thế nào
+=|主語 + 怎麼 + 動詞？
+~|Hỏi cách thức: 你怎麼去？ (bạn đi bằng cách nào?). Trả lời bằng phương tiện: 坐高鐵去 / 騎機車去.
+你怎麼去故宮？|Nǐ zěnme qù Gùgōng?|Bạn đi Cố Cung bằng cách nào?
+我坐公車去。|Wǒ zuò gōngchē qù.|Tôi đi xe buýt.
+
+@3|8|比較|比較: tương đối, hơn
+=|主語 + 比較 + 形容詞
+~|比較 + tính từ: "khá / hơn một chút", dùng khi so sánh ngầm (không nói rõ so với ai).
+坐高鐵比較快。|Zuò gāotiě bǐjiào kuài.|Đi tàu cao tốc nhanh hơn.
+我比較喜歡喝烏龍茶。|Wǒ bǐjiào xǐhuān hē Wūlóng chá.|Tôi thích uống trà Ô Long hơn.
+
+@3|8|又…又…|又 … 又 …: vừa … vừa …
+=|又 + 形容詞1 + 又 + 形容詞2
+~|Nối hai tính chất cùng lúc: 又快又舒服 (vừa nhanh vừa thoải mái).
+坐計程車又快又舒服。|Zuò jìchéngchē yòu kuài yòu shūfú.|Đi taxi vừa nhanh vừa thoải mái.
+那家店的牛肉麵又好吃又便宜。|Nà jiā diàn de niúròu miàn yòu hǎochī yòu piányí.|Mì bò tiệm đó vừa ngon vừa rẻ.
+
+@3|8|比|比: so sánh A hơn B
+=|A + 比 + B + 形容詞
+~|Dùng 比 khi nêu rõ hai đối tượng: A hơn B. Không thêm 很 trước tính từ (✗比 … 很快).
+高鐵比火車快。|Gāotiě bǐ huǒchē kuài.|Tàu cao tốc nhanh hơn tàu hỏa.
+他的手機比我的貴。|Tā de shǒujī bǐ wǒ de guì.|Điện thoại của anh ấy đắt hơn của tôi.
+
+%3|8|chon|Chọn từ đúng|Chọn từ hoặc câu đúng ngữ pháp.
+#opts|
+我___朋友去臺南玩。|跟;比;在|1
+你___去故宮？|怎麼;什麼;為什麼|1
+坐高鐵___快。（so sánh ngầm）|比較;比;太|1
+高鐵___火車快。|比;跟;在|1
+坐計程車___快___舒服。|又…又;比…比;也…也|1
+câu nào đúng?|高鐵比火車快。;高鐵比火車很快。;高鐵火車比快。|1
+
+%3|8|sapxep|Sắp xếp thành câu|Bấm các mảnh theo đúng thứ tự.
+高鐵 比 火車 快|高鐵比火車快。
+坐計程車 又 快 又 舒服|坐計程車又快又舒服。
+我 跟 朋友 去 臺南 玩|我跟朋友去臺南玩。
+
+@3|9|時間點與時間長度|Thời điểm và khoảng thời gian
+=|主語 + 時間點 + 動詞　|　主語 + 動詞 + 時間長度
+~|Thời điểm (khi nào: 明天, 三點) đứng TRƯỚC động từ; khoảng thời gian (bao lâu: 兩天, 一個鐘頭) đứng SAU động từ.
+我下個月去臺南。|Wǒ xià ge yuè qù Táinán.|Tháng sau tôi đi Đài Nam.
+我去臺南玩兩天。|Wǒ qù Táinán wán liǎng tiān.|Tôi đi Đài Nam chơi hai ngày.
+
+@3|9|時間長度|Khoảng thời gian sau động từ
+=|動詞 + 時間長度　|　動詞 + 賓語 + 動詞 + 時間長度
+~|Hỏi bao lâu: 多久. Nếu có tân ngữ, lặp lại động từ hoặc đặt khoảng thời gian trước tân ngữ: 我學中文學一年.
+我坐火車坐四個鐘頭。|Wǒ zuò huǒchē zuò sì ge zhōngtóu.|Tôi đi tàu hỏa bốn tiếng.
+你想學中文學多久？|Nǐ xiǎng xué Zhōngwén xué duō jiǔ?|Bạn muốn học tiếng Trung bao lâu?
+
+@3|9|要是…就…|要是 … 就 …: nếu … thì …
+=|要是 + 條件，(主語) + 就 + 動詞
+~|Nêu điều kiện rồi kết quả. 就 đứng trước động từ ở vế sau.
+要是有空，我就去。|Yàoshi yǒu kòng, wǒ jiù qù.|Nếu rảnh thì tôi đi.
+要是你不忙，我們就一起去吧。|Yàoshi nǐ bù máng, wǒmen jiù yìqǐ qù ba.|Nếu bạn không bận thì chúng ta cùng đi nhé.
+
+@3|9|有時候…有時候…|Có lúc … có lúc …
+=|有時候 + 動詞1，有時候 + 動詞2
+~|Nói hai việc xảy ra xen kẽ nhau.
+放假的時候，我有時候在家看電視，有時候出去玩。|Fàngjià de shíhòu, wǒ yǒu shíhòu zài jiā kàn diànshì, yǒu shíhòu chūqù wán.|Dịp nghỉ, có lúc tôi ở nhà xem tivi, có lúc ra ngoài chơi.
+
+@3|9|打算|打算: dự định
+=|主語 + 打算 + 動詞
+~|打算 + động từ = dự định làm gì. Hỏi: 你打算做什麼？
+我打算去臺東玩四天。|Wǒ dǎsuàn qù Táidōng wán sì tiān.|Tôi dự định đi Đài Đông chơi bốn ngày.
+你打算什麼時候回國？|Nǐ dǎsuàn shénme shíhòu huíguó?|Bạn dự định khi nào về nước?
+
+%3|9|chon|Chọn từ đúng|Chọn từ hoặc câu đúng ngữ pháp.
+#opts|
+我坐火車坐___。（4 tiếng）|四個鐘頭;四鐘頭個;個四鐘頭|1
+要是明天有空，我___去。|就;吧;嗎|1
+放假我___在家看電視，___出去玩。|有時候…有時候;一邊…一邊;又…又|1
+我___去臺東玩。（dự định）|打算;打算了;打算是|1
+câu nào đúng?|我去臺南玩兩天。;我玩兩天去臺南。;我兩天去臺南玩。|1
+我下個月___臺南。|去;去了;去的|1
+
+%3|9|sapxep|Sắp xếp thành câu|Bấm các mảnh theo đúng thứ tự.
+我 打算 去 臺東 玩 四天|我打算去臺東玩四天。
+要是 有空 我 就 去|要是有空我就去。
+他 有時候 在家 看書|他有時候在家看書。

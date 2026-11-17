@@ -51,3 +51,13 @@
 .ex-t{font-family:var(--ui),var(--hz)}
 .ex-help,.ex-h b{font-family:var(--ui),var(--hz)}
 .pill[hidden]{display:none}
+
+/* ---------- ngữ pháp ---------- */
+.gp{padding:14px 18px 16px;margin-bottom:16px}
+.gp-h{display:flex;align-items:center;gap:10px;flex-wrap:wrap;margin-bottom:8px;font-family:var(--ui),var(--hz)}.gp-h b{font-size:20px;color:var(--ink)}
+.gp-f{padding:10px 18px;margin:6px 0 10px}.gp-f div{font-family:var(--hz);font-size:19px;color:#fff;line-height:1.6;padding:2px 0}
+.gp-n{margin:6px 0;font-size:15px;line-height:1.55;color:var(--ink);font-family:var(--ui)}
+.gp-t{margin:6px 0;font-size:14px;line-height:1.5;color:#8a5a00;background:#fff8e0;border-radius:10px;padding:6px 10px;font-family:var(--ui)}
+.gp-x{padding:6px 18px 8px;margin-top:8px}.gp-x .rl{padding:8px 0}.gp-x .rhz{font-size:22px!important}
+.gx{margin-bottom:10px}
+.gp-x .rl:not([data-r]) .rhz{padding-left:0}

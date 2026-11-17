@@ -97,9 +97,48 @@ for path in sorted(glob.glob(os.path.join(ROOT, 'data', 'bai_tap', '*.txt'))):
             else:
                 assert len(parts) == 2, f'Sai định dạng ({path}): {line}'
                 cur['items'].append(parts)
+# ---- 1d. Ngữ pháp: data/ngu_phap/*.txt ----
+# "@<sách>|<bài>|<điểm ngữ pháp (Hán)>|<tên Việt>" rồi: "=|công thức" · "~|giải thích" · "!|lưu ý" · "chữ Hán|pinyin|nghĩa Việt" (ví dụ)
+# "%<sách>|<bài>|<loại: chon|sapxep>|<tiêu đề>|<hướng dẫn>" = bài tập ngữ pháp (cùng định dạng bài tập ở mục 1c)
+n_gr = 0
+for path in sorted(glob.glob(os.path.join(ROOT, 'data', 'ngu_phap', '*.txt'))):
+    cur = None; curex = None
+    for line in open(path, encoding='utf8'):
+        line = line.rstrip('\n')
+        if not line.strip() or line.startswith('//'):
+            continue
+        if line[0] in '@%':
+            head = line[1:].split('|')
+            lesson = next((l for l in books[int(head[0])]['lessons'] if l['n'] == int(head[1])), None)
+            assert lesson, f'Ngữ pháp: không có bài {head[1]} trong sách {head[0]}'
+            if line[0] == '@':
+                cur = {'title': head[2], 'vi': head[3], 'formula': [], 'notes': [], 'tips': [], 'ex': []}
+                lesson.setdefault('grammar', []).append(cur); curex = None; n_gr += 1
+            else:
+                assert head[2] in ('chon', 'sapxep'), f'Loại bài tập ngữ pháp lạ: {head[2]}'
+                curex = {'id': f'g{head[0]}-{head[1]}-{len(lesson.get("gex", [])) + 1}', 'audio': '', 'kind': head[2], 'title': head[3], 'help': head[4],
+                         'opts': [], 'text': [], 'script': [], 'items': []}
+                lesson.setdefault('gex', []).append(curex); cur = None
+        elif cur is not None:
+            if line.startswith('=|'): cur['formula'].append(line[2:])
+            elif line.startswith('~|'): cur['notes'].append(line[2:])
+            elif line.startswith('!|'): cur['tips'].append(line[2:])
+            else:
+                p = line.split('|'); assert len(p) == 3, f'Sai định dạng ví dụ ngữ pháp ({path}): {line}'; cur['ex'].append(p)
+        elif curex is not None:
+            if line.startswith('#opts|'): curex['opts'] = line.split('|', 1)[1].split(';')
+            else:
+                p = line.split('|')
+                if curex['kind'] == 'chon':
+                    assert len(p) == 3 and p[2].isdigit(), f'Sai định dạng chon ({path}): {line}'
+                    o = p[1].split(';') if p[1] else curex['opts']
+                    assert 1 <= int(p[2]) <= len(o), f'Đáp án ngoài khoảng ({path}): {line}'
+                    curex['items'].append([p[0], p[1].split(';') if p[1] else [], int(p[2])])
+                else:
+                    assert len(p) == 2, f'Sai định dạng sapxep ({path}): {line}'; curex['items'].append(p)
 data = {'books': [books[k] for k in sorted(books, key=lambda k: BOOK_ORDER.index(k) if k in BOOK_ORDER else 99 + k)]}
 total = sum(len(l['words']) for b in data['books'] for l in b['lessons'])
-print(f'{len(data["books"])} cuốn, {total} từ, {n_read} bài đọc, {n_ex} bài tập')
+print(f'{len(data["books"])} cuốn, {total} từ, {n_read} bài đọc, {n_ex} bài tập, {n_gr} điểm ngữ pháp')
 
 # ---- 2. Tạo trang HTML ----
 # src/template.html chỉ là khung; CSS/JS/icon nằm file riêng, build nhúng lại thành 1 file chạy offline.

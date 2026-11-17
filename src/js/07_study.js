@@ -5,6 +5,7 @@ function study(){
   view='study';gen++;if(typeof duelPushSoon==='function')duelPushSoon();
   const modes=[['flash','Thẻ ghi nhớ','heart'],['quiz','Trắc nghiệm','star'],['write','Viết pinyin','lipstick'],['list','Danh sách','envelope']];combo=0;
   if(deckReads().length)modes.push(['read','Bài đọc','glasses']);
+  if(deckGrams().length)modes.push(['gr','Ngữ pháp','wand']);
   if(deckExs().length)modes.push(['ex','Bài tập','flower']);
   if(!modes.some(m=>m[0]==mode))mode='flash';
   $('#app').innerHTML=`
@@ -31,7 +32,7 @@ function study(){
   $('#oSh').onchange=e=>{S.shuffle=e.target.checked;save();study()};
   $('#oSnd').onchange=e=>{S.sound=e.target.checked;save()};
   if(!deck.length){$('#stage').innerHTML='<div class="card gold done muted">Chưa có từ nào ở đây.</div>';return}
-  ({flash,quiz,write,list,read:reading,ex:exercise})[mode]();
+  ({flash,quiz,write,list,read:reading,ex:()=>exercise(),gr:grammar})[mode]();
 }
 const order=()=>S.shuffle?shuffle(deck):deck.slice();
 const pyHtml=w=>S.showPy?`<div class="py">${esc(w.py)}</div>`:'';

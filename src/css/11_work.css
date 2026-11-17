@@ -157,3 +157,5 @@ html[data-theme=work] .ex-b.ok{background:#e6f4ec;border-color:#2e8b57} html[dat
 html[data-theme=work] .ex-q{border-bottom:1px solid #e3e8ef} html[data-theme=work] .ex-h{font-family:var(--ui)}
 html[data-theme=work] .so-ans{border:1px dashed #8aa4c2}
 html[data-theme=work] .lesson .exbadge{background:#eef2f7;color:#2f5d8c;font-family:var(--ui);font-weight:600}
+html[data-theme=work] .gp-t{background:#fff7dd;color:#7a5a00}
+html[data-theme=work] .gp-h b{font-family:var(--ui),var(--hz)}

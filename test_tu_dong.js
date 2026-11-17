@@ -495,6 +495,33 @@ ok('Làm bài tập không làm bẩn tiến độ từ vựng (không tạo m�
 ok('Bài tập: không lỗi JS',eerrs.length===0,eerrs.join(' | '));
 await ec.close();
 }
+// --- Ngữ pháp (tab + bài tập ngữ pháp)
+{
+const gc=await b.newContext({viewport:{width:1200,height:900}});const g=await gc.newPage();const gerrs=[];g.on('pageerror',x=>gerrs.push(x.message));
+await g.route('https://script.google.com/**',x=>x.fulfill({status:200,body:'ok'}));await g.goto(url);await g.waitForTimeout(500);
+const gi=await g.evaluate(()=>{const ls=DATA.books[1].lessons.filter(l=>(l.grammar||[]).length);const pts=ls.flatMap(l=>l.grammar);
+  return {lessons:ls.map(l=>l.n).join(),n:pts.length,noEx:pts.filter(p=>!p.ex.length||!p.notes.length||!p.formula.length).length,
+   gex:ls.flatMap(l=>l.gex||[]).length,badAns:ls.flatMap(l=>l.gex||[]).filter(x=>x.kind==='chon').flatMap(x=>x.items.filter(i=>!(i[2]>=1&&i[2]<=(i[1].length?i[1]:x.opts).length))).length,
+   otherBooks:DATA.books.filter(b=>b.id!==3).some(b=>b.lessons.some(l=>(l.grammar||[]).length))}});
+ok('Ngữ pháp sách 當代中文 1: bài 1–9, mỗi điểm có công thức + giải thích + ví dụ, mỗi bài có 2 bài tập',gi.lessons==='1,2,3,4,5,6,7,8,9'&&gi.n>=35&&gi.noEx===0&&gi.gex===18&&gi.badAns===0,JSON.stringify(gi));
+ok('Sách chưa có ngữ pháp (時代華語 1, 當代中文 2) thì không có điểm ngữ pháp',!gi.otherBooks);
+await g.evaluate(()=>{S.book=1;S.who='ken';save();home()});await g.waitForTimeout(300);
+await g.click('.lesson >> nth=2');await g.waitForTimeout(300);
+ok('Bài 3: có tab "Ngữ pháp"',!!await g.$('[data-m=gr]'));
+await g.click('[data-m=gr]');await g.waitForTimeout(600);
+const nb=await g.evaluate(()=>({p:document.querySelectorAll('.card.gp').length,f:document.querySelectorAll('.gp-f').length,x:document.querySelectorAll('.gp-x .rl').length,e:document.querySelectorAll('.gx .card.ex').length}));
+ok('Hiện đủ 4 điểm ngữ pháp của bài 3 (công thức, giải thích, ví dụ) và 2 bài tập',nb.p===4&&nb.f===4&&nb.x>=8&&nb.e===2,JSON.stringify(nb));
+const gx=g.locator('.gx .card.ex').nth(0);
+await gx.locator('.ex-q').nth(0).locator('.ex-b').nth(0).click();await gx.locator('.ex-q').nth(1).locator('.ex-b').nth(1).click();
+ok('Bài tập ngữ pháp chấm đúng/sai như bài tập thường',await gx.locator('.ex-q').nth(0).locator('.ex-b.ok').count()===1&&await gx.locator('.ex-q').nth(1).locator('.ex-b.bad').count()===1);
+const sq=g.locator('.gx .card.ex').nth(1).locator('.ex-q').nth(0);for(const t of ['我們','週末','去','打','網球']){await sq.locator(`.so-pool .so-t[data-t="${t}"]`).click()}
+await sq.locator('[data-chk]').click();await g.waitForTimeout(150);
+ok('Sắp xếp câu trong bài tập ngữ pháp: ghép đúng → báo đúng',(await sq.locator('[data-res]').textContent()).includes('Đúng'));
+await g.click('[data-m=ex]');await g.waitForTimeout(400);
+ok('Tab "Bài tập" thường vẫn hoạt động sau khi tách bộ máy',(await g.$$('.card.ex')).length>=6&&!await g.$('.gp'));
+ok('Ngữ pháp: không lỗi JS',gerrs.length===0,gerrs.join(' | '));
+await gc.close();
+}
 // --- mobile
 const m=await b.newPage({viewport:{width:390,height:800},deviceScaleFactor:2,hasTouch:true});
 await m.route('https://script.google.com/**',r=>r.fulfill({status:200,body:'ok'}));const merrs=[];m.on('pageerror',e=>merrs.push(e.message));

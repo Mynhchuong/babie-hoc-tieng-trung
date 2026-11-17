@@ -2,7 +2,7 @@
    Dữ liệu theo dõi: store.p[id].c (số lần đúng) + .w (số lần sai) + .kd (ngày đầu thuộc);
    LOG[ngày].m = {kiểu:[đúng,sai]} · .tm = {chế độ:giây} · .wr = {id:số lần sai hôm đó}; store.ec = số lần nhầm pinyin theo luật. */
 const KIND_NAME={flash:'Thẻ ghi nhớ (tự đánh giá)',ex:'Bài tập (sách bài tập)',quiz:'Trắc nghiệm Hán→Việt',quizv:'Trắc nghiệm Việt→Hán',write:'Viết pinyin',review:'Ôn tập ngắt quãng'};
-const MODE_NAME={flash:'Thẻ ghi nhớ',quiz:'Trắc nghiệm',write:'Viết pinyin',list:'Danh sách',read:'Bài đọc',ex:'Bài tập',review:'Ôn tập'};
+const MODE_NAME={flash:'Thẻ ghi nhớ',quiz:'Trắc nghiệm',write:'Viết pinyin',list:'Danh sách',read:'Bài đọc',ex:'Bài tập',gr:'Ngữ pháp',review:'Ôn tập'};
 const PY_RULES=[['zh','z'],['ch','c'],['sh','s'],['n','l'],['f','h'],['r','l'],['ang','an'],['eng','en'],['ing','in']];   // các cặp hay nhầm
 const pct=x=>Math.round(x*100)+'%';
 const fmtMin=s=>s<60?s+' giây':Math.round(s/60)+' phút';

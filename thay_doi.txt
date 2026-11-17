@@ -1,2 +1,2 @@
 # Dòng đầu tiên (không bắt đầu bằng #) = 'có gì mới' hiện sau khi app tự cập nhật. Sửa trước mỗi lần đẩy bản mới.
-Thêm bài tập nghe – đọc cho sách 當代中文 1 (bài 1–9), nhắc theo giờ trong ngày, thi đua 1–1
+Thêm tab Ngữ pháp + bài tập ngữ pháp (sách 當代中文 1, bài 1–9), bài tập nghe–đọc
