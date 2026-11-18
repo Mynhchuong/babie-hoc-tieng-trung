@@ -114,7 +114,7 @@ function reviewStart(){
 }
 const RV_MODES=[['flip','Lật thẻ'],['quiz','Trắc nghiệm'],['write','Gõ pinyin'],['mix','Xen kẽ']];
 function review(queue){
-  const my=gen,stat=[0,0,0,0];let done=0,busy=false;
+  const my=gen,stat=[0,0,0,0];let done=0,busy=false;queue.pend=queue.pend||[];   // pend: thẻ đang học chờ đến giờ hẹn (đúng số phút ghi trên nút), không chen lại sau vài thẻ
   $('#app').innerHTML=`
   <div class="studyhead">
     <button class="btn" id="bBack">← Trang chủ</button>
@@ -135,6 +135,7 @@ function review(queue){
     celebrate();keyHandler=null;const more=srsDueList().length,st=srsStats(),nxt=st.fc.slice(1).findIndex(v=>v>0),ret=srsRetention(1);
     $('#stage').innerHTML=`<div class="card gold done">${ic('doll-cheer','done-doll')}<div class="score">${done}</div><p>lượt ôn xong 🎀</p>
       <p>Quên ${stat[0]} · Khó ${stat[1]} · Nhớ ${stat[2]} · Dễ ${stat[3]}${ret?` · nhớ đúng hôm nay ${ret.pct}%`:''}</p>
+      ${queue.pend.length?`<p>Còn ${queue.pend.length} từ đang học, hẹn gặp lại sau ${Math.max(1,Math.round((Math.min(...queue.pend.map(x=>x.due))-Date.now())/6e4))} phút (bấm “Ôn thêm” nếu muốn ôn sớm).</p>`:''}
       ${more?'':`<p>Hôm nay ôn xong hết rồi!${nxt>=0?` Lần ôn tiếp theo: ${st.fc[nxt+1]} từ ${nxt?`sau ${nxt+1} ngày`:'ngày mai'}.`:''}</p>`}
       <div class="actions">${more?`<button class="btn primary big-l" id="more">▶ Ôn thêm (${Math.min(more,S.srsMax)} từ)</button>`:''}<button class="btn big-l" id="home2">← Trang chủ</button></div></div>`;
     const m=$('#more');if(m)m.onclick=reviewStart;$('#home2').onclick=home;
@@ -143,15 +144,16 @@ function review(queue){
   const commit=(g,btn)=>{
     const id=queue.shift();srsGrade(id,g);stat[g]++;done++;
     if(g>=2)fxGood(btn);else{sfx('no');combo=0;mascot('bad')}
-    if(store.p[id].s==='l')queue.splice(Math.min(queue.length,2+(Math.random()*3|0)),0,id);
+    if(store.p[id].s==='l')queue.pend.push({id,due:store.p[id].due});
     return store.p[id];
   };
-  const when=c=>c.s==='l'?'vài phút nữa':fmtIv(c.iv);
-  const head=(w,pp)=>`<div class="progress"><span>Đã ôn ${done}</span><div class="bar"><i style="width:${done*100/(done+queue.length)}%"></i></div><span>Còn ${queue.length}</span>
+  const when=c=>c.s==='l'?`${Math.max(1,Math.round((c.due-Date.now())/6e4))} phút nữa`:fmtIv(c.iv);
+  const head=(w,pp)=>`<div class="progress"><span>Đã ôn ${done}</span><div class="bar"><i style="width:${done*100/(done+queue.length+queue.pend.length)}%"></i></div><span>Còn ${queue.length+queue.pend.length}</span>
     <span class="pill ${pp.s==='l'?'r':''}">${pp.s==='l'?'đang học':'cách '+fmtIv(pp.iv||1)}</span><span class="muted small">${esc(loc(w))}</span></div>`;
   const modeFor=(w,pp)=>{const m=S.rvMode||'flip';if(m!=='mix')return m;
     return pp.s==='l'?'quiz':pp.iv>=21?(Math.random()<.5?'write':'flip'):(Math.random()<.5?'quiz':'flip')};
   const draw=()=>{
+    const nw=Date.now(),rdy=queue.pend.filter(x=>x.due<=nw);if(rdy.length){queue.pend=queue.pend.filter(x=>x.due>nw);queue.unshift(...rdy.map(x=>x.id))}
     if(!queue.length){finish();return}
     const w=BYID[queue[0]],pp=store.p[w.id];busy=false;
     ({flip:drawFlip,quiz:drawQuiz,write:drawWrite})[modeFor(w,pp)](w,pp);
@@ -211,7 +213,7 @@ function review(queue){
     keyHandler=e=>{if(/^[1-4]$/.test(e.key)&&!locked)pick(+e.key-1);else if(e.key=='Enter'&&locked)go()};
   };
   const drawWrite=(w,pp)=>{
-    let st=0,adv=false;const go=()=>{if(adv)return;adv=true;if(gen===my)draw()};
+    let st=0,adv=false,t0=0;const go=()=>{if(adv)return;adv=true;if(gen===my)draw()};
     $('#stage').innerHTML=`${head(w,pp)}
     <div class="board q write"><button class="spk" data-s>🔊</button>
       <div class="big-hz" style="font-size:72px">${esc(w.hz)}</div>
@@ -223,15 +225,15 @@ function review(queue){
     const inp=$('#ans');inp.focus();$('[data-s]').onclick=()=>speak(w.hz,true);
     $('#hint').onclick=()=>{$('#fb').innerHTML=`<div class="feedback" style="background:#fff;color:var(--hot)">Nghĩa: <b>${esc(w.vi)}</b></div>`;inp.focus()};
     const check=give=>{
-      if(st){go();return}
+      if(st){if(Date.now()-t0<400)return;go();return}
       const v=normPy(inp.value);if(!give&&!v){inp.focus();return}
-      st=1;busy=true;const ok=!give&&pyVariants(w.py).has(v),np=commit(ok?2:0,inp);if(!ok)shake(inp);
-      $('#fb').innerHTML=`<div class="feedback ${ok?'ok':'bad'}">${ok?'Đúng rồi! 🎀':'Chưa đúng, đáp án:'}
-        <div style="margin-top:6px"><b style="font-family:var(--hz);font-size:22px">${esc(w.hz)}</b> &nbsp;<b style="font-size:20px">${esc(w.py)}</b> — ${esc(w.vi)}</div><div class="small">gặp lại: ${when(np)}</div></div>`;
+      st=1;t0=Date.now();busy=true;const ok=!give&&pyVariants(w.py).has(v),np=commit(ok?2:0,inp);if(!ok)shake(inp);
+      $('#fb').innerHTML=`<div class="feedback ${ok?'ok':'bad'}">${ok?plain('Đúng rồi! 🎀'):'Chưa đúng, đáp án:'}
+        <div style="margin-top:6px"><b style="font-family:var(--hz);font-size:30px">${esc(w.hz)}</b> &nbsp;<b style="font-size:26px">${esc(w.py)}</b> — ${esc(w.vi)}</div><div class="small">gặp lại: ${when(np)}</div></div>`;
       $('#chk').innerHTML='<span class="i">→</span><b>Từ tiếp theo</b><kbd>Enter</kbd>';$('#hint').style.display='none';$('#skip').style.display='none';speak(w.hz);
     };
     $('#chk').onclick=()=>check(false);$('#skip').onclick=()=>check(true);
-    keyHandler=e=>{if(e.key=='Enter'){e.preventDefault();check(false)}};
+    keyHandler=e=>{if(e.key=='Enter'){e.preventDefault();if(e.repeat||e.isComposing)return;check(false)}};
   };
   draw();
 }

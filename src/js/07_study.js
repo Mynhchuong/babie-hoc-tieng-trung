@@ -22,6 +22,7 @@ function study(){
     <label><input type="checkbox" id="oPy" ${S.showPy?'checked':''}> Hiện pinyin</label>
     <label><input type="checkbox" id="oSh" ${S.shuffle?'checked':''}> Trộn thứ tự</label>
     <label><input type="checkbox" id="oSnd" ${S.sound?'checked':''}> Âm thanh hiệu ứng</label>
+    ${isWork()?`<label><input type="checkbox" id="oSpk" ${S.workSpeak?'checked':''}> Tự đọc to khi lật thẻ (cắm tai nghe)</label>`:''}
   </div>
   <div id="stage"></div>${mascotHTML()}`;bindMascot();
   $('#bBack').onclick=()=>{if('speechSynthesis' in window)speechSynthesis.cancel();home()};
@@ -31,6 +32,7 @@ function study(){
   $('#oPy').onchange=e=>{S.showPy=e.target.checked;save();study()};
   $('#oSh').onchange=e=>{S.shuffle=e.target.checked;save();study()};
   $('#oSnd').onchange=e=>{S.sound=e.target.checked;save()};
+  const oSpk=$('#oSpk');if(oSpk)oSpk.onchange=e=>{S.workSpeak=e.target.checked;save();if(e.target.checked)speak('你好')};
   if(!deck.length){$('#stage').innerHTML='<div class="card gold done muted">Chưa có từ nào ở đây.</div>';return}
   ({flash,quiz,write,list,read:reading,ex:()=>exercise(),gr:grammar})[mode]();
 }

@@ -106,7 +106,9 @@ html[data-theme=work] .write input{background:#fff;color:var(--ink);border:1px s
 html[data-theme=work] .write input::placeholder{color:#8a95a3}
 html[data-theme=work] .feedback.ok{background:#e6f4ec;color:#1d6b40;box-shadow:none;border:1px solid #2e8b57}
 html[data-theme=work] .feedback.bad{background:#fbeaea;color:#992d22;box-shadow:none;border:1px solid #c0392b}
-html[data-theme=work] .board .feedback.ok,html[data-theme=work] .board .feedback.bad{color:inherit}
+html[data-theme=work] .board .feedback.ok{color:#14532d}
+html[data-theme=work] .board .feedback.bad{color:#7f1d1d}
+html[data-theme=work] .board .feedback b,html[data-theme=work] .board .feedback .small{color:inherit}
 html[data-theme=work] .pill{background:#2e8b57;font-family:var(--ui)} html[data-theme=work] .pill.r{background:#c0392b}
 html[data-theme=work] .star{color:#c3ccd6;text-shadow:none} html[data-theme=work] .star.on{color:#d9a400;text-shadow:none}
 

@@ -8,7 +8,7 @@ function pyVariants(py){
   return out;
 }
 function write(){
-  let qs=order(),i=0,right=0,wrongs=[],state=0;
+  let qs=order(),i=0,right=0,wrongs=[],state=0,t0=0;
   const draw=()=>{
     if(i>=qs.length){
       celebrate();$('#stage').innerHTML=`<div class="card gold done">${ic('doll-cheer','done-doll')}<div class="score">${right}/${qs.length}</div><p>từ viết đúng pinyin</p>
@@ -30,17 +30,17 @@ function write(){
     if(S.auto)speak(w.hz);
     $('#hint').onclick=()=>{$('#fb').innerHTML=`<div class="feedback" style="background:#fff;color:var(--hot)">Nghĩa: <b>${esc(w.vi)}</b></div>`;inp.focus()};
     const check=give=>{
-      if(state){i++;draw();return}
+      if(state){if(Date.now()-t0<400)return;i++;draw();return}
       const v=normPy(inp.value);if(!give&&!v){inp.focus();return}
-      state=1;
+      state=1;t0=Date.now();
       const ok=!give&&pyVariants(w.py).has(v);const p=P(w.id);logAns();
       if(ok){right++;p.k=1;fxGood($('#ans'))}else{p.w++;p.k=0;wrongs.push(w);fxBad($('#ans'))}srsPractice(w.id,ok,'write',give?'':inp.value);save();
-      $('#fb').innerHTML=`<div class="feedback ${ok?'ok':'bad'}">${ok?'Đúng rồi! 🎀':'Chưa đúng, đáp án:'}
-        <div style="margin-top:6px"><b style="font-family:var(--hz);font-size:22px">${esc(w.hz)}</b> &nbsp;<b style="font-size:20px">${esc(w.py)}</b> — ${esc(w.vi)}</div></div>`;
+      $('#fb').innerHTML=`<div class="feedback ${ok?'ok':'bad'}">${ok?plain('Đúng rồi! 🎀'):'Chưa đúng, đáp án:'}
+        <div style="margin-top:6px"><b style="font-family:var(--hz);font-size:30px">${esc(w.hz)}</b> &nbsp;<b style="font-size:26px">${esc(w.py)}</b> — ${esc(w.vi)}</div></div>`;
       $('#chk').innerHTML='<span class="i">→</span><b>Từ tiếp theo</b><kbd>Enter</kbd>';$('#hint').style.display='none';$('#skip').style.display='none';speak(w.hz);
     };
     $('#chk').onclick=()=>check(false);$('#skip').onclick=()=>check(true);
-    keyHandler=e=>{if(e.key=='Enter'){e.preventDefault();check(false)}};
+    keyHandler=e=>{if(e.key=='Enter'){e.preventDefault();if(e.repeat||e.isComposing)return;check(false)}};
   };
   draw();
 }

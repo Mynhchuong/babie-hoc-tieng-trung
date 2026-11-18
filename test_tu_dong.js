@@ -57,7 +57,7 @@ ok('Từ khác chữ Hán nhưng trùng nghĩa (có thể gây nhầm trong tr�
 await p.click('[data-m=write]');await p.waitForTimeout(300);
 for(let i=0;i<qn;i++){
   const py=await p.evaluate(()=>{const h=document.querySelector('.board .big-hz').textContent;return ALL.find(x=>x.hz===h&&deck.includes(x)).py.split('/')[0]});
-  await p.fill('#ans',py.normalize('NFD').replace(/[̀-ͯ]/g,''));await p.keyboard.press('Enter');await p.waitForTimeout(60);await p.keyboard.press('Enter');await p.waitForTimeout(60);
+  await p.fill('#ans',py.normalize('NFD').replace(/[̀-ͯ]/g,''));await p.keyboard.press('Enter');await p.waitForTimeout(450);await p.keyboard.press('Enter');await p.waitForTimeout(60);
 }
 await p.waitForTimeout(300);
 ok('Viết pinyin: gõ không dấu đúng hết',(await p.textContent('.done .score').catch(()=>''))===`${qn}/${qn}`,await p.textContent('.done .score').catch(()=>'-'));
@@ -189,7 +189,7 @@ let guard=0;while(!await r.$('.done')&&guard++<40){
   if(await r.$('#g2')){await r.keyboard.press('3')}
   await r.waitForTimeout(380)}
 ok('Ôn hết (Nhớ): hiện màn tổng kết',!!await r.$('.done'),(await r.textContent('.done p:nth-of-type(2)').catch(()=>'')));
-ok('Sau khi ôn: không còn từ đến hạn, khoảng cách tăng',await r.evaluate(()=>srsDueList(true).length===0&&ALL.filter(w=>store.p[w.id]&&store.p[w.id].rp>0).every(w=>store.p[w.id].due>Date.now())));
+ok('Sau khi ôn: mọi thẻ đã chấm đều có lịch hẹn ở tương lai',await r.evaluate(()=>ALL.filter(w=>store.p[w.id]&&store.p[w.id].rp>0).length>0&&ALL.filter(w=>store.p[w.id]&&store.p[w.id].rp>0).every(w=>store.p[w.id].due>Date.now())));
 ok('Nhật ký ghi số lượt ôn + tỉ lệ nhớ',await r.evaluate(()=>{const d=LOG[today()];return d.rv>=3&&d.rg&&d.rg[2]>=3&&srsRetention(30).pct>=80}));
 // 5) trắc nghiệm / gõ pinyin / xen kẽ
 await r.evaluate(()=>{ALL.filter(w=>store.p[w.id]&&store.p[w.id].due!==undefined).slice(0,4).forEach(w=>{store.p[w.id].due=Date.now()-1000});S.rvMode='quiz';S.front='hz';save();reviewStart()});await r.waitForTimeout(300);
@@ -215,6 +215,11 @@ await r.evaluate(()=>{document.querySelector('.modal')&&document.querySelector('
 await r.evaluate(()=>{const s={p:{},s:{},log:{}};ALL.slice(0,10).forEach(w=>s.p[w.id]={k:1,w:0,st:0});ALL.slice(10,12).forEach(w=>s.p[w.id]={k:0,w:2,st:0});store=s;save()});
 await r.reload();await r.waitForTimeout(500);
 ok('Tiến độ cũ: từ đã thuộc vào sổ ôn (rải nhiều ngày), từ hay sai ôn ngay',await r.evaluate(()=>srsList(true).length===12&&srsDueList(true).length===2&&new Set(ALL.slice(0,10).map(w=>Math.round((store.p[w.id].due-dayStart(0))/864e5))).size>=3));
+// 7) thẻ "Quên" (hẹn 1 phút) không được chen lại sau vài thẻ — chỉ gặp lại khi đến giờ hẹn
+await r.evaluate(()=>{Object.values(store.p).forEach(c=>{if(c&&c.due!==undefined)c.due=Date.now()+864e5});S.rvMode='flip';ALL.slice(0,6).forEach(w=>{Object.assign(P(w.id),{s:'l',iv:1,ef:2.5,ls:0,rp:0,lp:0,due:Date.now()-1000})});save();reviewStart()});await r.waitForTimeout(300);
+{const seq=[];for(let k=0;k<10;k++){if(await r.$('.done'))break;seq.push(await r.$eval('.board .big-hz',e=>e.textContent).catch(()=>'?'));await r.keyboard.press('Space');await r.waitForTimeout(150);await r.keyboard.press('1');await r.waitForTimeout(700)}
+ok('Ôn tập: thẻ Quên không quay lại sớm hơn giờ hẹn (6 thẻ → mỗi thẻ 1 lần rồi kết thúc)',seq.length===6&&new Set(seq).size===6&&!!await r.$('.done'),seq.join(' '));
+ok('Ôn tập: màn kết thúc báo còn từ đang học hẹn sau vài phút',/đang học, hẹn gặp lại sau/.test(await r.textContent('.done').catch(()=>'')))}
 ok('Ôn tập: không lỗi JS',rerrs.length===0,rerrs.join(' | '));
 await rc.close();
 }
@@ -450,14 +455,14 @@ const inv=await e.evaluate(()=>{const ls=DATA.books[1].lessons.filter(l=>(l.exer
    badAns:all.filter(x=>x.kind==='chon').flatMap(x=>x.items.filter(i=>{const o=i[1].length?i[1]:x.opts;return !(i[2]>=1&&i[2]<=o.length)})).length,
    noOpts:all.filter(x=>x.kind==='chon').flatMap(x=>x.items.filter(i=>!(i[1].length?i[1]:x.opts).length)).length,
    audio:[...new Set(all.map(x=>x.audio).filter(Boolean))]}});
-ok('Bài tập sách 當代中文 1: bài 1–9, 80 bài tập, đủ 4 dạng (chọn, thanh điệu, sắp xếp, đọc theo)',inv.lessons==='1,2,3,4,5,6,7,8,9'&&inv.n===80&&inv.kinds==='chon,sapxep,theo,tone',JSON.stringify({l:inv.lessons,n:inv.n,k:inv.kinds}));
+ok('Bài tập sách 當代中文 1: bài 1–15, 140 bài tập, đủ 4 dạng (chọn, thanh điệu, sắp xếp, đọc theo)',inv.lessons==='1,2,3,4,5,6,7,8,9,10,11,12,13,14,15'&&inv.n===140&&inv.kinds==='chon,sapxep,theo,tone',JSON.stringify({l:inv.lessons,n:inv.n,k:inv.kinds}));
 ok('Mọi câu hỏi có đáp án hợp lệ và có lựa chọn',inv.badAns===0&&inv.noOpts===0);
 ok('Không có bài tập "viết": chỉ nghe, đọc, chọn, sắp xếp từ',!/write|viết/i.test(inv.kinds));
 const haveA=fs.existsSync(path.join(root,'audio'));
 ok('File nghe bài tập (d1b-…) có đủ trong audio/ cho mọi bài tập có nghe',!haveA||inv.audio.every(id=>fs.existsSync(path.join(root,'audio',id+'.mp3'))),inv.audio.length+' file');
 ok('File nghe sách bài tập KHÔNG nằm trong bộ cài (nặng) nhưng CÓ trong gói cập nhật/web',!/audio\/d1b-/.test(zipTxt)&&man.files.filter(f=>/audio\/d1b-/.test(f.p)).length>=40);
 await e.evaluate(()=>{S.book=1;S.who='ken';save();home()});await e.waitForTimeout(300);
-ok('Thẻ bài ở trang chủ có nhãn "📝 n bài tập nghe–đọc" (bài 1–9 sách 當代中文 1)',await e.$$eval('.lesson .exbadge',x=>x.length===9&&x[0].textContent.includes('9')));
+ok('Thẻ bài ở trang chủ có nhãn "📝 n bài tập nghe–đọc" (bài 1–15 sách 當代中文 1)',await e.$$eval('.lesson .exbadge',x=>x.length===15&&x[0].textContent.includes('9')));
 await e.click('.lesson >> nth=0');await e.waitForTimeout(300);
 ok('Bài 1 sách 3: có tab "Bài tập"',!!await e.$('[data-m=ex]'));
 await e.click('[data-m=ex]');await e.waitForTimeout(500);
@@ -503,7 +508,7 @@ const gi=await g.evaluate(()=>{const ls=DATA.books[1].lessons.filter(l=>(l.gramm
   return {lessons:ls.map(l=>l.n).join(),n:pts.length,noEx:pts.filter(p=>!p.ex.length||!p.notes.length||!p.formula.length).length,
    gex:ls.flatMap(l=>l.gex||[]).length,badAns:ls.flatMap(l=>l.gex||[]).filter(x=>x.kind==='chon').flatMap(x=>x.items.filter(i=>!(i[2]>=1&&i[2]<=(i[1].length?i[1]:x.opts).length))).length,
    otherBooks:DATA.books.filter(b=>b.id!==3).some(b=>b.lessons.some(l=>(l.grammar||[]).length))}});
-ok('Ngữ pháp sách 當代中文 1: bài 1–9, mỗi điểm có công thức + giải thích + ví dụ, mỗi bài có 2 bài tập',gi.lessons==='1,2,3,4,5,6,7,8,9'&&gi.n>=35&&gi.noEx===0&&gi.gex===18&&gi.badAns===0,JSON.stringify(gi));
+ok('Ngữ pháp sách 當代中文 1: bài 1–15, mỗi điểm có công thức + giải thích + ví dụ, mỗi bài có 2 bài tập',gi.lessons==='1,2,3,4,5,6,7,8,9,10,11,12,13,14,15'&&gi.n>=70&&gi.noEx===0&&gi.gex===30&&gi.badAns===0,JSON.stringify(gi));
 ok('Sách chưa có ngữ pháp (時代華語 1, 當代中文 2) thì không có điểm ngữ pháp',!gi.otherBooks);
 await g.evaluate(()=>{S.book=1;S.who='ken';save();home()});await g.waitForTimeout(300);
 await g.click('.lesson >> nth=2');await g.waitForTimeout(300);

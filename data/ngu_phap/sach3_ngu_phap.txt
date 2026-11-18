@@ -377,3 +377,331 @@ câu nào đúng?|我去臺南玩兩天。;我玩兩天去臺南。;我兩天去
 我 打算 去 臺東 玩 四天|我打算去臺東玩四天。
 要是 有空 我 就 去|要是有空我就去。
 他 有時候 在家 看書|他有時候在家看書。
+
+@3|10|V V 看|Thử làm gì xem (V lặp + 看)
+=|動詞 + 動詞 + 看
+~|Lặp động từ rồi thêm 看 = "làm thử xem sao" (thử ăn, thử nghe, thử mặc…). Giọng nhẹ nhàng, thường dùng để mời hoặc đề nghị.
+!|Động từ một âm tiết lặp lại thẳng: 吃吃看, 聽聽看, 坐坐看. Hỏi thử đồ: 我可以穿穿看嗎？
+這個水果很甜，你吃吃看！|Zhè ge shuǐguǒ hěn tián, nǐ chīchī kàn!|Loại trái cây này ngọt lắm, bạn ăn thử xem!
+要不要去聽聽看？|Yào bú yào qù tīngtīng kàn?|Có muốn đi nghe thử không?
+臺灣的捷運你一定要去坐坐看。|Táiwān de jiéyùn nǐ yídìng yào qù zuòzuò kàn.|Tàu điện ngầm Đài Loan bạn nhất định phải đi thử.
+
+@3|10|香香的、甜甜的|Lặp tính từ + 的 (nhấn mạnh nhẹ)
+=|形容詞（單音節）重疊 + 的
+~|Tính từ một âm tiết lặp lại rồi thêm 的 tạo cảm giác sinh động, dễ chịu hơn (thơm thơm, ngọt ngọt, cao cao). Dùng để miêu tả hình ảnh, mùi vị.
+!|Không thêm 很 phía trước: ✗ 很香香的 ✓ 香香的. Hai chữ lặp thường đọc nhẹ chữ thứ hai.
+這個水果香香的，甜甜的。|Zhè ge shuǐguǒ xiāngxiāng de, tiántián de.|Loại trái cây này thơm thơm, ngọt ngọt.
+他高高的，很帥。|Tā gāogāo de, hěn shuài.|Anh ấy cao cao, rất bảnh.
+我的房間小小的，可是很乾淨。|Wǒ de fángjiān xiǎoxiǎo de, kěshì hěn gānjìng.|Phòng tôi nho nhỏ nhưng rất sạch.
+
+@3|10|穿紅衣服的那個男的|Cụm động từ + 的 bổ nghĩa cho danh từ
+=|主語 + 動詞 (+ 賓語) + 的 + 名詞
+~|Trong tiếng Trung, phần bổ nghĩa đứng TRƯỚC danh từ, nối bằng 的 (ngược với tiếng Việt: "người mặc áo đỏ" → 穿紅衣服的人). Cả một cụm "chủ ngữ + động từ" cũng có thể đứng trước 的.
+!|Có thể bỏ danh từ nếu đã rõ nghĩa: 他買的很甜 (cái anh ấy mua rất ngọt).
+穿紅衣服的那個男的笑得很開心。|Chuān hóng yīfu de nà ge nán de xiào de hěn kāixīn.|Anh chàng mặc áo đỏ kia cười rất vui.
+他買的這些西瓜很甜。|Tā mǎi de zhèxiē xīguā hěn tián.|Những quả dưa hấu anh ấy mua rất ngọt.
+我喜歡的水果是芒果。|Wǒ xǐhuān de shuǐguǒ shì mángguǒ.|Loại trái cây tôi thích là xoài.
+
+@3|10|句尾「了」|了 cuối câu: tình huống thay đổi
+=|主語 + 動詞/形容詞 + 了
+~|了 ở cuối câu báo hiệu "đã thay đổi so với trước": trước chưa thì nay đã, trước có thì nay không còn. Hay đi với 現在, 最近, 已經.
+!|Phủ định: 不…了 = "không còn … nữa" (最近我不常去游泳了).
+我會說中文了。|Wǒ huì shuō Zhōngwén le.|Tôi biết nói tiếng Trung rồi (trước kia chưa biết).
+他最近不常去游泳了。|Tā zuìjìn bù cháng qù yóuyǒng le.|Dạo này anh ấy không hay đi bơi nữa.
+現在有手機的人很多了。|Xiànzài yǒu shǒujī de rén hěn duō le.|Bây giờ người có điện thoại di động nhiều rồi.
+
+@3|10|因為…所以…|Vì … nên …
+=|因為 + 原因，所以 + 結果
+~|因為 nêu lý do, 所以 nêu kết quả. Giống "vì … nên …" trong tiếng Việt. Trong tiếng Trung 所以 hầu như luôn được dùng, còn 因為 đôi khi lược.
+因為我很會照相，所以拍的照片都不錯。|Yīnwèi wǒ hěn huì zhàoxiàng, suǒyǐ pāi de zhàopiàn dōu búcuò.|Vì tôi chụp ảnh giỏi nên ảnh chụp đều khá đẹp.
+因為他女朋友回國了，所以他不開心。|Yīnwèi tā nǚpéngyǒu huíguó le, suǒyǐ tā bù kāixīn.|Vì bạn gái anh ấy về nước nên anh ấy không vui.
+
+%3|10|chon|Chọn từ đúng|Chọn từ hoặc câu đúng ngữ pháp.
+#opts|
+這個茶很好喝，你喝___！|喝看;喝喝看;看喝喝|2
+這個水果___的，甜甜的。（thơm thơm）|香香;很香香;香香香|1
+穿紅衣服___那個男的很高。|的;是;了|1
+我會說中文___。（trước kia chưa biết）|了;嗎;的|1
+___我很喜歡臺灣，___我來臺灣學中文。|因為…所以;雖然…但是;要是…就|1
+câu nào đúng?|他買的水果很好吃。;他的買水果很好吃。;他買水果的很好吃。|1
+
+%3|10|sapxep|Sắp xếp thành câu|Bấm các mảnh theo đúng thứ tự.
+我 想 聽聽看 他們 的 音樂|我想聽聽看他們的音樂。
+那個 男的 很 高 穿 紅衣服 的|穿紅衣服的那個男的很高。
+因為 我 沒有 錢 所以 不 買|因為我沒有錢所以不買。
+
+@3|11|來 + 動詞|Đến để làm gì
+=|主語 + 來/去 + (地點) + 動詞 (+ 賓語)
+~|來 hoặc 去 đứng trước động từ để nói mục đích của việc di chuyển: 我來租房子 (tôi đến thuê nhà), 我去買東西.
+!|Cách nói "đến Đài Loan học tiếng Trung": 我來臺灣學中文. Thứ tự: 來 + nơi chốn + việc làm.
+我來臺灣學中文。|Wǒ lái Táiwān xué Zhōngwén.|Tôi đến Đài Loan học tiếng Trung.
+有一個小姐來看房子。|Yǒu yí ge xiǎojiě lái kàn fángzi.|Có một cô đến xem nhà.
+明天我去超市買東西。|Míngtiān wǒ qù chāoshì mǎi dōngxi.|Mai tôi đi siêu thị mua đồ.
+
+@3|11|就（比預期早）|就: sớm / nhanh / ít hơn dự tính
+=|(時間/數量) + 就 + 動詞
+~|就 đặt sau thời gian hoặc số lượng, nhấn mạnh "chỉ cần thế đã … rồi": nhanh hơn, sớm hơn hoặc ít hơn tưởng tượng.
+走路十分鐘就到了。|Zǒulù shí fēnzhōng jiù dào le.|Đi bộ mười phút là tới.
+他等一下就來。|Tā děng yíxià jiù lái.|Lát nữa anh ấy đến ngay.
+坐高鐵兩個鐘頭就到了。|Zuò gāotiě liǎng ge zhōngtóu jiù dào le.|Đi tàu cao tốc hai tiếng là tới.
+
+@3|11|有（存在句）|有 giới thiệu người/vật chưa xác định
+=|地點 + 有 + 名詞 ／ 有 + 一個 + 人 + 動詞
+~|有 dùng để nói "ở đâu đó có …". Danh từ sau 有 thường là chưa xác định (một người, một cái…). Có thể thêm động từ sau: 有一個男的在唱歌.
+!|Người/vật đã xác định (這個、我的) thì dùng 是 hoặc 在, không dùng 有.
+剛剛有一個男的在浴室裡面唱歌。|Gānggāng yǒu yí ge nán de zài yùshì lǐmiàn chànggē.|Vừa rồi có một người đàn ông hát trong nhà tắm.
+這個房子有兩間房間。|Zhè ge fángzi yǒu liǎng jiān fángjiān.|Căn nhà này có hai phòng.
+我家附近有一個夜市。|Wǒ jiā fùjìn yǒu yí ge yèshì.|Gần nhà tôi có một khu chợ đêm.
+
+@3|11|會 的三種意思|Ba nghĩa của 會
+=|會 + 動詞（學會、將會、很會）
+~|(1) Biết (đã học): 我會說中文. (2) Sẽ (dự đoán/kế hoạch): 明天我會去超市. (3) Giỏi (đi với 很): 他很會做菜, 你很會照相.
+!|Phân biệt: 能 = có khả năng/điều kiện cho phép; 會 = biết do đã học hoặc sẽ xảy ra.
+我會說一點中文。|Wǒ huì shuō yìdiǎn Zhōngwén.|Tôi biết nói một chút tiếng Trung.
+明天我會去超市，你要我幫你買東西嗎？|Míngtiān wǒ huì qù chāoshì, nǐ yào wǒ bāng nǐ mǎi dōngxi ma?|Mai tôi đi siêu thị, bạn có cần tôi mua giúp gì không?
+他很會做菜。|Tā hěn huì zuòcài.|Anh ấy nấu ăn rất giỏi.
+
+@3|11|省略名詞|Lược danh từ ở lần nhắc thứ hai
+=|…的 + (名詞) 
+~|Khi danh từ đã rõ từ câu trước, câu sau có thể lược danh từ và chỉ giữ …的. Ví dụ: 左邊是我的房間，右邊是林先生的 (房間).
+我的房間比你的大。|Wǒ de fángjiān bǐ nǐ de dà.|Phòng của tôi lớn hơn phòng bạn.
+這是我的茶，那是他的。|Zhè shì wǒ de chá, nà shì tā de.|Đây là trà của tôi, kia là của anh ấy.
+左邊是我的房間，右邊是林先生的。|Zuǒbiān shì wǒ de fángjiān, yòubiān shì Lín xiānshēng de.|Bên trái là phòng của tôi, bên phải là của ông Lâm.
+
+%3|11|chon|Chọn từ đúng|Chọn từ hoặc câu đúng ngữ pháp.
+#opts|
+我___臺灣學中文。|來;就;會|1
+走路十分鐘___到了。|就;也;還|1
+剛剛___一個男的在浴室裡唱歌。|有;是;在|1
+他很___做菜。（giỏi）|會;能;可以|1
+左邊是我的房間，右邊是林先生___。|的;有;是|1
+明天我___去超市。（sẽ）|會;很;有|1
+
+%3|11|sapxep|Sắp xếp thành câu|Bấm các mảnh theo đúng thứ tự.
+我 來 臺灣 學 中文|我來臺灣學中文。
+坐高鐵 兩個鐘頭 就 到了|坐高鐵兩個鐘頭就到了。
+有 一個 小姐 來 看 房子|有一個小姐來看房子。
+
+@3|12|先…再…|Trước … rồi sau mới …
+=|先 + 動詞1，再 + 動詞2
+~|Diễn tả thứ tự hai việc: làm việc 1 trước, rồi mới làm việc 2. Có thể thêm 然後 nhưng 先…再… đã đủ.
+我先坐捷運再走路到學校。|Wǒ xiān zuò jiéyùn zài zǒulù dào xuéxiào.|Tôi đi tàu điện trước rồi đi bộ đến trường.
+我先去吃東西再到圖書館看書。|Wǒ xiān qù chī dōngxi zài dào túshūguǎn kànshū.|Tôi đi ăn trước rồi đến thư viện đọc sách.
+他計劃先回國再找工作。|Tā jìhuà xiān huíguó zài zhǎo gōngzuò.|Anh ấy định về nước trước rồi mới tìm việc.
+
+@3|12|是…的|Nhấn mạnh thời gian, nơi chốn, cách thức của việc đã xảy ra
+=|主語 + 是 + 時間/地點/方式/人 + 動詞 + 的
+~|Dùng khi việc đã xảy ra rồi và người nói muốn nhấn mạnh KHI NÀO, Ở ĐÂU, BẰNG CÁCH NÀO hoặc AI làm. Phần được nhấn mạnh đứng giữa 是 và động từ.
+!|Câu khẳng định có thể bỏ 是: 我昨天來的. Phủ định phải giữ 是: 我不是昨天來的. Không dùng 了 trong cấu trúc này.
+我是昨天去他家吃晚飯的。|Wǒ shì zuótiān qù tā jiā chī wǎnfàn de.|Tôi đến nhà anh ấy ăn tối hôm qua đấy.
+你是怎麼來學校的？|Nǐ shì zěnme lái xuéxiào de?|Bạn đến trường bằng cách nào?
+我的學費是公司付的。|Wǒ de xuéfèi shì gōngsī fù de.|Học phí của tôi là công ty trả.
+
+@3|12|以後|以後: sau khi …
+=|動詞/時間 + 以後
+~|Đặt sau hành động hoặc mốc thời gian: "sau khi …". Đứng một mình, 以後 = "sau này, về sau". Trái nghĩa: 以前.
+下課以後，我去運動。|Xiàkè yǐhòu, wǒ qù yùndòng.|Tan học xong, tôi đi tập thể dục.
+回國以後再找工作。|Huíguó yǐhòu zài zhǎo gōngzuò.|Về nước rồi mới tìm việc.
+一年以後，她希望中文說得不錯。|Yì nián yǐhòu, tā xīwàng Zhōngwén shuō de búcuò.|Một năm sau, cô ấy hy vọng nói tiếng Trung khá.
+
+@3|12|好 / 難 + 動詞|好 / 難 đứng trước động từ
+=|好 + 動詞 ／ 難 + 動詞
+~|好 + động từ = dễ / dễ chịu để làm gì (好吃 ngon, 好看 đẹp, 好找 dễ tìm, 好學 dễ học). 難 + động từ = khó / không dễ chịu (難吃 dở, 難看 xấu, 難找 khó tìm, 難學 khó học). Dùng như một tính từ.
+中文好學嗎？我覺得好學。|Zhōngwén hǎo xué ma? Wǒ juéde hǎo xué.|Tiếng Trung dễ học không? Tôi thấy dễ học.
+說中文的工作不難找。|Shuō Zhōngwén de gōngzuò bù nán zhǎo.|Việc làm cần nói tiếng Trung không khó tìm.
+她做的菜好看，可是難吃。|Tā zuò de cài hǎokàn, kěshì nánchī.|Món cô ấy nấu đẹp mắt nhưng dở.
+
+%3|12|chon|Chọn từ đúng|Chọn từ hoặc câu đúng ngữ pháp.
+#opts|
+我___吃飯，___去上課。|先…再;又…又;一邊…一邊|1
+他___昨天來的。|是;在;有|1
+這個芒果很甜，真___吃。|好;很好;容易|1
+回國___，我打算找工作。|以後;以前;的時候|1
+這個工作很___找。（khó）|難;好;不|1
+câu nào đúng?|你是怎麼來學校的？;你是來怎麼學校的？;你怎麼是來學校？|1
+
+%3|12|sapxep|Sắp xếp thành câu|Bấm các mảnh theo đúng thứ tự.
+我 先 坐捷運 再 走路 到 學校|我先坐捷運再走路到學校。
+學費 是 公司 付 的|學費是公司付的。
+下課 以後 我 去 圖書館|下課以後我去圖書館。
+
+@3|13|一…就|Hễ … là …
+=|一 + 動詞1 + 就 + 動詞2
+~|Việc 1 vừa xảy ra thì việc 2 tiếp ngay sau; cũng dùng cho thói quen "hễ … là …".
+我哥哥一放假就去日本旅行。|Wǒ gēge yí fàngjià jiù qù Rìběn lǚxíng.|Anh tôi hễ nghỉ là đi Nhật du lịch.
+我每天一下課就回家。|Wǒ měi tiān yí xiàkè jiù huíjiā.|Ngày nào tan học tôi cũng về nhà ngay.
+他一看到我就笑了。|Tā yí kàndào wǒ jiù xiào le.|Anh ấy vừa thấy tôi là cười.
+
+@3|13|動詞 + 了（完成）|了 sau động từ: hành động đã hoàn thành
+=|主語 + 動詞 + 了 + 數量/修飾語 + 賓語
+~|了 đặt ngay sau động từ cho biết việc đã hoàn thành. Tân ngữ thường đi kèm số lượng hoặc từ bổ nghĩa: 買了一個蛋糕. Nếu chỉ có tân ngữ trơn, thêm 了 ở cuối câu: 我吃飯了.
+!|Phủ định dùng 沒(有), và bỏ 了: 我沒買蛋糕.
+我今天早上買了一個蛋糕。|Wǒ jīntiān zǎoshang mǎi le yí ge dàngāo.|Sáng nay tôi đã mua một cái bánh kem.
+我吃了飯再去。|Wǒ chī le fàn zài qù.|Ăn cơm xong tôi mới đi.
+昨天我沒吃晚飯。|Zuótiān wǒ méi chī wǎnfàn.|Hôm qua tôi không ăn tối.
+
+@3|13|不 與 沒|Phủ định 不 và 沒
+=|不 + 動詞/形容詞 ｜ 沒(有) + 動詞
+~|不: phủ định thói quen, sở thích, tương lai hay trạng thái (我不吃辣, 他不高). 沒(有): phủ định việc đã xảy ra/hoặc "không có" (我昨天沒吃飯, 我沒有錢).
+!|沒 không đi cùng 了. 有 chỉ phủ định bằng 沒: ✗ 不有 ✓ 沒有.
+我不吃辣。|Wǒ bù chī là.|Tôi không ăn cay.
+我昨天沒吃晚飯。|Wǒ zuótiān méi chī wǎnfàn.|Hôm qua tôi không ăn tối.
+我最近沒有錢。|Wǒ zuìjìn méiyǒu qián.|Dạo này tôi không có tiền.
+
+@3|13|疑問詞 + 都|Từ để hỏi + 都: bất cứ … cũng
+=|什麼/誰/哪裡/什麼時候 + (名詞) + 都 + 動詞
+~|Từ để hỏi trước 都 mang nghĩa "tất cả, bất cứ": 什麼都…, 誰都…, 哪裡都…. Với phủ định thì thành "không … gì cả".
+我什麼菜都喜歡吃。|Wǒ shénme cài dōu xǐhuān chī.|Món nào tôi cũng thích ăn.
+哪裡都有好吃的東西。|Nǎlǐ dōu yǒu hǎochī de dōngxi.|Chỗ nào cũng có đồ ăn ngon.
+我不舒服，什麼東西都不想吃。|Wǒ bù shūfu, shénme dōngxi dōu bù xiǎng chī.|Tôi không khỏe, chẳng muốn ăn gì cả.
+
+@3|13|多 / 少 + 動詞|Làm nhiều hơn / ít hơn
+=|多 + 動詞 (+ 一點) ｜ 少 + 動詞
+~|多 + V = làm nhiều hơn, thêm; 少 + V = làm ít đi. Dùng để khuyên: 多聽、多說; 少吃冰的. Cũng dùng khi kể việc đã làm nhiều hơn/ít hơn dự tính: 我多買了一個.
+你要多聽、多說啊！|Nǐ yào duō tīng, duō shuō a!|Bạn phải nghe nhiều, nói nhiều vào!
+我沒錢了，應該少買東西。|Wǒ méi qián le, yīnggāi shǎo mǎi dōngxi.|Tôi hết tiền rồi, nên mua ít đồ thôi.
+我多買了一個蛋糕。|Wǒ duō mǎi le yí ge dàngāo.|Tôi mua thừa một cái bánh kem.
+
+@3|13|是不是|是不是: có phải … không?
+=|主語 + 是不是 + 動詞/形容詞？ ｜ …，是不是？
+~|Hỏi để xác nhận điều mình đoán: "có phải … không?". Đặt trước động từ hoặc tính từ, hoặc thêm cuối câu.
+你是不是不舒服？|Nǐ shì bú shì bù shūfu?|Có phải bạn không khỏe không?
+他是不是回國了？|Tā shì bú shì huíguó le?|Có phải anh ấy về nước rồi không?
+他回國了，是不是？|Tā huíguó le, shì bú shì?|Anh ấy về nước rồi, đúng không?
+
+@3|13|跟…一樣|Giống như, bằng
+=|A + 跟 + B + 一樣 (+ 形容詞)
+~|So sánh bằng nhau: "A giống B". Thêm tính từ để nói "bằng nhau về …". Phủ định: 不一樣.
+我的生日跟妳一樣。|Wǒ de shēngrì gēn nǐ yíyàng.|Sinh nhật của tôi giống của bạn.
+他跟我一樣高。|Tā gēn wǒ yíyàng gāo.|Anh ấy cao bằng tôi.
+臺北的天氣跟高雄不一樣。|Táiběi de tiānqì gēn Gāoxióng bù yíyàng.|Thời tiết Đài Bắc khác Cao Hùng.
+
+%3|13|chon|Chọn từ đúng|Chọn từ hoặc câu đúng ngữ pháp.
+#opts|
+我哥哥___放假___去旅行。|一…就;又…又;有…有|1
+我昨天___吃晚飯。|沒;不;別|1
+我今天早上買___一個蛋糕。|了;的;吧|1
+我不舒服，什麼東西___不想吃。|都;也;就|1
+我沒錢了，應該___買東西。|少;多;很|1
+我的生日___妳一樣。|跟;比;沒有|1
+
+%3|13|sapxep|Sắp xếp thành câu|Bấm các mảnh theo đúng thứ tự.
+我 哥哥 一 放假 就 去 日本|我哥哥一放假就去日本。
+哪裡 都 有 好吃 的 東西|哪裡都有好吃的東西。
+我的 生日 跟 你 一樣|我的生日跟你一樣。
+
+@3|14|動詞 + 了 + 時間長度|Khoảng thời gian sau 了
+=|主語 + 動詞 + 了 + 時間長度 (+ 的 + 賓語)
+~|Khoảng thời gian (bao lâu) đứng sau động từ + 了, nói việc đã kéo dài bao lâu. Có tân ngữ thì đặt sau thời lượng (có thể thêm 的), hoặc lặp động từ: 學中文學了半年.
+!|Hỏi: 你學了多久？ ✗ 你學多久了中文？
+我在臺北玩了兩個星期。|Wǒ zài Táiběi wán le liǎng ge xīngqí.|Tôi chơi ở Đài Bắc hai tuần.
+他學了半年的中文。|Tā xué le bàn nián de Zhōngwén.|Anh ấy đã học nửa năm tiếng Trung.
+你昨天等了多久？|Nǐ zuótiān děng le duō jiǔ?|Hôm qua bạn đã đợi bao lâu?
+
+@3|14|雙「了」|Hai chữ 了: đã … và vẫn tiếp tục
+=|主語 + 動詞 + 了 + 時間長度 + 了
+~|Hai 了 (sau động từ và cuối câu) cho biết việc bắt đầu trong quá khứ và kéo dài đến bây giờ, có thể vẫn còn tiếp. So sánh: 我住了半年 (đã ở nửa năm, nay có thể đã dọn đi) với 我住了半年了 (đã ở nửa năm và vẫn đang ở).
+我在這裡住了半年了。|Wǒ zài zhèlǐ zhù le bàn nián le.|Tôi ở đây đã nửa năm rồi (và vẫn đang ở).
+他學中文學了三個月了。|Tā xué Zhōngwén xué le sān ge yuè le.|Anh ấy học tiếng Trung được ba tháng rồi.
+我等了你半個鐘頭了。|Wǒ děng le nǐ bàn ge zhōngtóu le.|Tôi đợi bạn nửa tiếng rồi.
+
+@3|14|快要…了|Sắp … rồi
+=|主語 + 快要 + 動詞 + 了
+~|Nói việc sắp xảy ra rất gần. Cuối câu thường có 了.
+!|快要 đi với việc sắp xảy ra, không đi kèm mốc giờ cụ thể (✗ 快要明天來了).
+颱風快要來了。|Táifēng kuàiyào lái le.|Bão sắp đến rồi.
+快要下雨了！|Kuàiyào xià yǔ le!|Sắp mưa rồi!
+他快要回國了。|Tā kuàiyào huíguó le.|Anh ấy sắp về nước rồi.
+
+@3|14|更|更: … hơn nữa
+=|A + 比 + B + 更 + 形容詞
+~|更 đặt trước tính từ để nói "còn … hơn nữa", thường đi với 比.
+!|Không dùng 很 trong câu 比: ✗ 比…很大 ✓ 比…更大.
+今年的颱風比去年的更可怕。|Jīnnián de táifēng bǐ qùnián de gèng kěpà.|Bão năm nay đáng sợ hơn bão năm ngoái.
+冬天比秋天更冷。|Dōngtiān bǐ qiūtiān gèng lěng.|Mùa đông lạnh hơn mùa thu.
+
+@3|14|沒有…那麼|Không … bằng
+=|A + 沒有 + B + 那麼 + 形容詞
+~|So sánh phủ định: A không bằng B về tính chất nào đó (B hơn A). 那麼 / 這麼 đứng trước tính từ.
+臺北沒有紐約那麼冷。|Táiběi méiyǒu Niǔyuē nàme lěng.|Đài Bắc không lạnh bằng New York.
+上次的颱風沒有這次的可怕。|Shàng cì de táifēng méiyǒu zhè cì de kěpà.|Cơn bão lần trước không đáng sợ bằng lần này.
+
+%3|14|chon|Chọn từ đúng|Chọn từ hoặc câu đúng ngữ pháp.
+#opts|
+我在臺灣住___兩年了。|了;過;的|1
+他學中文學了三個月___。（vẫn đang học）|了;嗎;呢|1
+颱風___來了。|快要;很要;非常要|1
+今年的颱風比去年的___可怕。|更;很;非常|1
+臺北___紐約那麼冷。|沒有;很;更|1
+câu nào đúng?|我等了你半個鐘頭了。;我等你了半個鐘頭了。;我等了半個鐘頭你了。|1
+
+%3|14|sapxep|Sắp xếp thành câu|Bấm các mảnh theo đúng thứ tự.
+他 在 臺北 玩 了 兩個 星期|他在臺北玩了兩個星期。
+颱風 快要 來 了|颱風快要來了。
+臺北 沒有 紐約 那麼 冷|臺北沒有紐約那麼冷。
+
+@3|15|疑問詞（不定指）|Từ để hỏi dùng như "gì đó / nào đó"
+=|有 + 疑問詞 + 嗎？ ｜ 沒(有) + 動詞 + 什麼 + 名詞
+~|Trong câu hỏi có/không hoặc câu phủ định, 什麼, 哪裡, 誰 không hỏi mà chỉ "cái gì đó / bất kỳ …". 你有什麼問題嗎？ = Bạn có vấn đề gì không? 我沒買什麼東西 = Tôi không mua gì đáng kể.
+你有什麼問題嗎？|Nǐ yǒu shénme wèntí ma?|Bạn có vấn đề gì không?
+我沒買什麼東西。|Wǒ méi mǎi shénme dōngxi.|Tôi không mua gì cả (không mua gì đáng kể).
+我沒有多少錢。|Wǒ méiyǒu duōshǎo qián.|Tôi không có bao nhiêu tiền.
+
+@3|15|把|把: xử lý một vật cụ thể
+=|主語 + 把 + 賓語 + 動詞 + 結果/了
+~|Câu 把 nhấn mạnh việc xử lý một vật đã xác định (藥, 茶, 功課…) cho đến một kết quả. Động từ phải có thêm 了 hoặc thành phần chỉ kết quả, không đứng một mình.
+!|Phủ định đặt TRƯỚC 把: 我沒把功課寫完. Vật sau 把 phải xác định (這杯茶, 我的藥), không dùng "một cái".
+誰把茶和咖啡都喝了？|Shéi bǎ chá hé kāfēi dōu hē le?|Ai đã uống hết trà và cà phê rồi?
+我把藥吃了。|Wǒ bǎ yào chī le.|Tôi đã uống thuốc rồi.
+他把錢給我了。|Tā bǎ qián gěi wǒ le.|Anh ấy đã đưa tiền cho tôi rồi.
+
+@3|15|動詞了…就…|Làm xong … thì liền …
+=|主語 + 動詞1 + 了 (+ 賓語) + 就 + 動詞2
+~|Khi việc 1 hoàn thành thì làm ngay việc 2 (kế hoạch hoặc thói quen). Giống 一…就 nhưng dùng 了 để nhấn mạnh "xong việc 1 rồi".
+我下了課就回家。|Wǒ xià le kè jiù huíjiā.|Tan học xong tôi về nhà ngay.
+吃了藥就睡覺。|Chī le yào jiù shuìjiào.|Uống thuốc xong thì đi ngủ.
+你什麼時候給房東打電話？我下了課就打。|Nǐ shénme shíhòu gěi fángdōng dǎ diànhuà? Wǒ xià le kè jiù dǎ.|Khi nào bạn gọi chủ nhà? Tan học là tôi gọi ngay.
+
+@3|15|一點 與 有一點|(有)一點: hơi / một chút
+=|有一點 + 形容詞 ｜ 形容詞 + 一點 ｜ 動詞 + 一點 + 名詞
+~|有一點 + tính từ = "hơi …" (thường là điều không mong muốn): 有一點不舒服. Tính từ + 一點 = "… hơn một chút" (so sánh/đề nghị): 早一點睡覺, 高一點. Động từ + 一點 + danh từ = "một chút": 吃一點藥.
+我有一點不舒服。|Wǒ yǒu yìdiǎn bù shūfu.|Tôi hơi không khỏe.
+你早一點睡覺。|Nǐ zǎo yìdiǎn shuìjiào.|Bạn đi ngủ sớm hơn một chút.
+爸爸比媽媽高一點。|Bàba bǐ māma gāo yìdiǎn.|Bố cao hơn mẹ một chút.
+
+@3|15|V得 + 比（比較動作）|So sánh cách làm: V得比…
+=|主語 + (動詞 + 賓語) + 動詞 + 得 + 比 + 對象 + 形容詞
+~|So sánh mức độ của một hành động: 他說中文說得比我好 (anh ấy nói tiếng Trung giỏi hơn tôi). Bổ ngữ "得 + tính từ" nằm sau động từ; 比 + người so sánh đứng trước tính từ.
+他說中文說得比我好。|Tā shuō Zhōngwén shuō de bǐ wǒ hǎo.|Anh ấy nói tiếng Trung giỏi hơn tôi.
+哥哥踢足球踢得比弟弟好。|Gēge tī zúqiú tī de bǐ dìdi hǎo.|Anh trai đá bóng giỏi hơn em trai.
+他的籃球打得比我好。|Tā de lánqiú dǎ de bǐ wǒ hǎo.|Anh ấy chơi bóng rổ giỏi hơn tôi.
+
+@3|15|比 + 形容詞 + 一點 / 多了|Mức độ khác biệt khi so sánh
+=|A + 比 + B + 形容詞 + 一點 ｜ 形容詞 + 多了 ｜ 形容詞 + 得多
+~|Sau tính từ trong câu 比 có thể nói rõ hơn kém bao nhiêu: 一點 (một chút), 多了 hoặc 得多 (nhiều lắm). Không đặt 很 trước tính từ.
+他的臉色比昨天好多了。|Tā de liǎnsè bǐ zuótiān hǎo duō le.|Sắc mặt anh ấy khá hơn hôm qua nhiều.
+今天比昨天冷得多。|Jīntiān bǐ zuótiān lěng de duō.|Hôm nay lạnh hơn hôm qua nhiều.
+我比他高一點。|Wǒ bǐ tā gāo yìdiǎn.|Tôi cao hơn anh ấy một chút.
+
+@3|15|離合詞|Động từ tách được (睡覺、看病…)
+=|動詞 + 了 + 時間 + 的 + 賓語部分
+~|Một số động từ gồm "động từ + tân ngữ" gắn liền (睡覺, 看病, 唱歌, 上課…) và có thể bị tách ra. Thời lượng, 了, 過 đặt giữa hai phần: 睡了兩個小時的覺, 看了病, 上了三小時的課.
+!|✗ 我睡覺了兩個小時. ✓ 我睡了兩個小時的覺 / 我睡覺睡了兩個小時.
+他只睡了兩個小時的覺。|Tā zhǐ shuì le liǎng ge xiǎoshí de jiào.|Anh ấy chỉ ngủ có hai tiếng.
+我昨天看了病。|Wǒ zuótiān kàn le bìng.|Hôm qua tôi đã đi khám bệnh.
+她每天都睡幾個小時的覺？|Tā měi tiān dōu shuì jǐ ge xiǎoshí de jiào?|Mỗi ngày cô ấy ngủ mấy tiếng?
+
+%3|15|chon|Chọn từ đúng|Chọn từ hoặc câu đúng ngữ pháp.
+#opts|
+你有___問題嗎？（bất kỳ vấn đề gì）|什麼;怎麼;為什麼|1
+我___藥吃了。|把;跟;在|1
+我下了課___回家。|就;才;都|1
+我___不舒服。（hơi）|有一點;一點;很一點|1
+爸爸比媽媽高___。|一點;有一點;很|1
+他說中文說得___我好。|比;更;很|1
+câu nào đúng?|他只睡了兩個小時的覺。;他只睡覺了兩個小時。;他只睡了覺兩個小時。|1
+
+%3|15|sapxep|Sắp xếp thành câu|Bấm các mảnh theo đúng thứ tự.
+我 把 藥 吃 了|我把藥吃了。
+他 說 中文 說 得 比 我 好|他說中文說得比我好。
+我 吃 了 藥 就 睡覺|我吃了藥就睡覺。

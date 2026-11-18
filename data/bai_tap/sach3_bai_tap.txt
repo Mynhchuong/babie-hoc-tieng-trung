@@ -769,3 +769,573 @@ Dịp nghỉ anh ấy làm gì?|聽音樂;看電影;出去玩|3
 聽說 那裡 漂亮 風景 的 非常 也|聽說那裡的風景也非常漂亮。
 我 週末 臺南 下個 去 兩天 玩|我下個週末去臺南玩兩天。
 我們 哪裡 不 去 知道 旅行 還|我們還不知道去哪裡旅行。
+
+@3|10|d1b-10-1|tone|Phân biệt thanh điệu|Nghe rồi chọn pinyin có dấu thanh đúng cho từng từ (theo thứ tự trong bài nghe).
+西瓜|xīguā
+弟弟|dìdi
+機會|jīhuì
+衣服|yīfu
+乾淨|gānjìng
+以前|yǐqián
+窗戶|chuānghu
+開心|kāixīn
+芒果|mángguǒ
+這些|zhèxiē
+
+@3|10|d1b-10-2|chon|Chọn cách phát âm đúng|Bài nghe đọc hai cách phát âm a và b cho mỗi từ (các cặp dễ nhầm). Chọn cách đọc ĐÚNG với từ in ở đề. (Bỏ câu 3 và 4 vì nghe không rõ.)
+住 (zhù) là a hay b?|a;b|1
+少 (shǎo) là a hay b?|a;b|2
+笑 (xiào) là a hay b?|a;b|1
+水果 (shuǐguǒ) là a hay b?|a;b|2
+紅色 (hóngsè) là a hay b?|a;b|2
+結束 (jiéshù) là a hay b?|a;b|1
+旅館 (lǚguǎn) là a hay b?|a;b|2
+因為 (yīnwèi) là a hay b?|a;b|1
+~|A 住，B 去。A 小，B 少。A 笑，B 叫。A 學校，B 水果。A 黃色，B 紅色。|a. zhù / b. qù · a. xiǎo / b. shǎo · a. xiào / b. jiào · a. xuéxiào / b. shuǐguǒ · a. huángsè / b. hóngsè
+~|A 結束，B 決定。A 茶館，B 旅館。A 因為，B 音樂。|a. jiéshù / b. juédìng · a. cháguǎn / b. lǚguǎn · a. yīnwèi / b. yīnyuè
+
+@3|10|d1b-10-3|chon|Nghe & đúng/sai: cuộc sống của họ thế nào?|Nghe từng đoạn rồi chọn Đúng hoặc Sai cho câu bên dưới.
+#opts|Đúng;Sai
+他以前也會說中文。||2
+他以前大概常去游泳。||1
+他太太穿紅衣服。||2
+他家附近有山。||1
+他在日本拍的照片大概都拍得不錯。||1
+~|我會說中文了，真開心。|Tôi biết nói tiếng Trung rồi, thật vui. (了 = trước đây chưa biết)
+~|我最近比較不常去游泳了。|Dạo này tôi không hay đi bơi nữa. (nghĩa là trước kia hay đi)
+~|那個穿黃衣服的小姐是我太太。|Cô gái mặc áo vàng kia là vợ tôi.
+~|我很喜歡我現在住的地方，從窗戶往外看是漂亮的山。|Tôi rất thích chỗ tôi đang ở, nhìn từ cửa sổ ra là núi đẹp.
+~|因為我朋友覺得我在日本拍的照片都非常美，所以他想去日本旅行。|Vì bạn tôi thấy ảnh tôi chụp ở Nhật đều rất đẹp, nên bạn ấy muốn đi Nhật du lịch.
+
+@3|10|d1b-10-4|chon|Nghe câu hỏi: chọn câu trả lời|Nghe từng câu hỏi rồi chọn đáp án phù hợp.
+Câu 1: 這個紅色的水果叫什麼？|芒果;衣服;西瓜|3
+Câu 2: 聽說他們的音樂都很好，要不要去聽聽看？|不錯;好啊;是啊|2
+Câu 3: 誰是老闆？|在喝茶的那個;他想穿藍衣服;那個老闆很客氣|1
+Câu 4: 他為什麼不開心？|因為那個地方很好玩;因為他女朋友回國了;因為他很喜歡看電視|2
+~|這個紅色的水果叫什麼？|Loại trái cây màu đỏ này tên là gì?
+~|聽說他們的音樂都很好，要不要去聽聽看？|Nghe nói nhạc của họ rất hay, có muốn đi nghe thử không?
+~|誰是老闆？|Ai là ông chủ?
+~|他為什麼不開心？|Sao anh ấy không vui?
+
+@3|10|d1b-10-5|chon|Nghe hội thoại: đúng hay sai?|Nghe rồi chọn Đúng hoặc Sai cho từng câu.
+#opts|Đúng;Sai
+這個小姐建議到臺灣應該去坐捷運。||1
+現在去那個地方的車票比以前便宜。||2
+這個先生的爸爸幫他買機車了。||2
+~|臺灣的捷運又乾淨又舒服，你一定要去坐坐看。要是我去臺灣，就一定去坐這個。|Tàu điện ngầm Đài Loan vừa sạch vừa thoải mái, bạn nhất định phải đi thử. Nếu tôi đến Đài Loan thì nhất định sẽ đi.
+~|為什麼現在去那個地方玩的人比較少了？因為去那裡的車票貴了，所以大家不太想去了。|Sao bây giờ người đến chỗ đó chơi ít hơn? Vì vé xe đến đó đắt lên nên mọi người không muốn đi nữa.
+~|你昨天說你很想買機車，為什麼今天不想買了？我爸爸不給我錢。|Hôm qua bạn nói rất muốn mua xe máy, sao hôm nay không muốn nữa? Bố tôi không cho tiền.
+
+@3|10|d1b-10-6|theo|Nghe & đọc theo|Nghe từng câu rồi nhắc lại thật to (bài gốc là chép chính tả, ở đây chỉ nghe và đọc theo).
+我們住的旅館又便宜又乾淨。|Wǒmen zhù de lǚguǎn yòu piányi yòu gānjìng.|Khách sạn chúng tôi ở vừa rẻ vừa sạch.
+這個水果香香的，甜甜的。|Zhè ge shuǐguǒ xiāngxiāng de, tiántián de.|Loại trái cây này thơm thơm, ngọt ngọt.
+穿紅衣服的那個男的笑得很開心。|Chuān hóng yīfu de nà ge nán de xiào de hěn kāixīn.|Anh chàng mặc áo đỏ kia cười rất vui.
+我以前沒有機會來這裡，現在有了。|Wǒ yǐqián méiyǒu jīhuì lái zhèlǐ, xiànzài yǒu le.|Trước đây tôi không có cơ hội đến đây, bây giờ có rồi.
+因為我很會照相，所以拍的照片都不錯。|Yīnwèi wǒ hěn huì zhàoxiàng, suǒyǐ pāi de zhàopiàn dōu búcuò.|Vì tôi chụp ảnh rất giỏi nên ảnh chụp đều khá đẹp.
+
+@3|10|-|chon|Ghép câu hỏi với câu trả lời|Chọn câu trả lời phù hợp nhất.
+#opts|坐公車啊。;前面那個在寫功課的人。;還沒決定，兩三個鐘頭吧。;因為同學給我很多水果。;我們老闆，他很喜歡吃水果。;又香又好看，我吃吃看。;大概三月五號。;對，可是現在比我高了。
+你什麼時候回國？||7
+他以前不太高。||8
+你們等一下要怎麼去買水果？||1
+你為什麼笑得這麼開心？||4
+那個在吃西瓜的人是誰？||5
+你們打算逛多久？||3
+這是我做的菜，你覺得怎麼樣？||6
+你弟弟剛跟誰騎機車來學校？||2
+
+@3|10|-|chon|Điền từ vào chỗ trống: hội thoại|Chọn từ phù hợp cho từng chỗ trống (còn 5 từ không dùng).
+#text|A：你覺得那個男的怎麼樣？B：哪一個？A：(1)前看，(2)藍衣服的那個，高高的。B：他啊，你(3)的那個人叫王大明。A：你為什麼知道他的名字？B：因為他(4)在我家附近，所以我們常常一起運動。對了，他明天要(5)學校打球，你要不要一起來？A：真的嗎？太好了！這麼好的機會！你明天可以幫我們照相嗎？我覺得他(6)的時候特別好看。B：沒問題！我可以幫你們(7)很多張照片。
+#opts|住;往;少;矮;給;請;說;甜;穿;拍;笑;到
+Chỗ trống 1: ___前看||2
+Chỗ trống 2: ___藍衣服的那個||9
+Chỗ trống 3: 你___的那個人||7
+Chỗ trống 4: 他___在我家附近||1
+Chỗ trống 5: 他明天要___學校打球||12
+Chỗ trống 6: 他___的時候特別好看||11
+Chỗ trống 7: 我可以幫你們___很多張照片||10
+
+@3|10|-|chon|Đọc hiểu: nhật ký của Minh Hoa|Đọc nhật ký rồi chọn Đúng hoặc Sai.
+#text|我有一個日本朋友叫田中，因為他很喜歡吃小籠包，所以來臺灣學中文，他也想學做小籠包。最近他也開始喜歡吃臭豆腐了。他比我高，但是我比他好看。我差不多每個週末都跟他一起打籃球，他的籃球打得比我好。他很喜歡臺北，因為東西比日本便宜，附近還有很多山，他最近很喜歡去的地方是陽明山。他要我騎機車載他到山上去看風景。今天他問我可不可以教他騎機車？他覺得騎機車很有意思，我還沒決定，因為我覺得臺北人騎機車常常騎得太快了，所以我不知道應不應該教他騎？
+#opts|Đúng;Sai
+中文和做小籠包，田中都想學。||1
+田中以前不喜歡臭豆腐。||1
+田中比明華矮。||2
+他們常常星期四去打籃球。||2
+因為臺北東西便宜，附近有山，所以田中喜歡臺北。||1
+田中常騎機車到山上去玩。||2
+田中覺得臺北人騎機車不應該騎得那麼快。||2
+明華決定要教田中騎機車了。||2
+
+@3|10|-|sapxep|Sắp xếp từ thành câu|Bấm các mảnh theo đúng thứ tự.
+我 以前 機會 來 沒有 這裡|我以前沒有機會來這裡。
+穿 的 男的 紅衣服 那個 笑得 很開心|穿紅衣服的那個男的笑得很開心。
+這個 香香的 水果 甜甜的|這個水果香香的甜甜的。
+我們 旅館 又 住 的 便宜 又 乾淨|我們住的旅館又便宜又乾淨。
+
+@3|11|d1b-11-1|tone|Phân biệt thanh điệu|Nghe rồi chọn pinyin có dấu thanh đúng cho từng từ (theo thứ tự trong bài nghe).
+客廳|kètīng
+電話|diànhuà
+超市|chāoshì
+房間|fángjiān
+走路|zǒulù
+浴室|yùshì
+不過|búguò
+問題|wèntí
+回去|huíqù
+熱水器|rèshuǐqì
+
+@3|11|d1b-11-2|chon|Chọn cách phát âm đúng|Bài nghe đọc hai cách phát âm a và b cho mỗi từ (các cặp dễ nhầm). Chọn cách đọc ĐÚNG với từ in ở đề. (Bỏ câu 3 vì hai phương án nghe giống nhau.)
+還 (hái) là a hay b?|a;b|1
+想 (xiǎng) là a hay b?|a;b|2
+裝 (zhuāng) là a hay b?|a;b|2
+好像 (hǎoxiàng) là a hay b?|a;b|2
+左邊 (zuǒbiān) là a hay b?|a;b|1
+已經 (yǐjīng) là a hay b?|a;b|2
+房租 (fángzū) là a hay b?|a;b|1
+習慣 (xíguàn) là a hay b?|a;b|2
+廚房 (chúfáng) là a hay b?|a;b|2
+~|A 還，B 來。A 箱，B 想。A 穿，B 裝。A 學校，B 好像。A 左邊，B 昨天。|a. hái / b. lái · a. xiāng / b. xiǎng · a. chuān / b. zhuāng · a. xuéxiào / b. hǎoxiàng · a. zuǒbiān / b. zuótiān
+~|A 一定，B 已經。A 房租，B 房子。A 喜歡，B 習慣。A 窗戶，B 廚房。|a. yídìng / b. yǐjīng · a. fángzū / b. fángzi · a. xǐhuān / b. xíguàn · a. chuānghu / b. chúfáng
+
+@3|11|d1b-11-3|chon|Nghe câu hỏi: chọn câu trả lời|Nghe từng câu rồi chọn câu đáp phù hợp.
+Câu 1: 你後天會帶我去看房子嗎？|我們坐公車去。;對不起，我有事。;房子很不錯。|2
+Câu 2: 你想不想租這間房間？|房間太小了。;我回去想想。;你得自己付錢。|2
+Câu 3: 不好意思，他等一下就來了。|沒關係啊。;好，我在家。;我沒有問題。|1
+Câu 4: 從這裡到超市遠不遠？|不好意思，我不想去。;走路七分鐘就到了。;這附近很方便。|2
+Câu 5: 我明天會去參觀故宮博物院，有沒有人想跟我一起去看看？|我打電話給他。;有人不知道。;我和小明。|3
+~|你後天會帶我去看房子嗎？|Ngày kia bạn có dẫn tôi đi xem nhà không?
+~|你想不想租這間房間？|Bạn có muốn thuê phòng này không?
+~|不好意思，他等一下就來了。|Xin lỗi, lát nữa anh ấy đến ngay.
+~|從這裡到超市遠不遠？|Từ đây đến siêu thị có xa không?
+~|我明天會去參觀故宮博物院，有沒有人想跟我一起去看看？|Mai tôi đi tham quan Bảo tàng Cố Cung, có ai muốn đi cùng không?
+
+@3|11|d1b-11-4|chon|Nghe hội thoại: chọn đáp án đúng|Nghe từng đoạn rồi chọn đáp án đúng.
+Đoạn 1: nghe xong, câu nào đúng?|這個男的大概要自己去。;小姐也想一起去。;每個人都不喜歡喝茶。|1
+Đoạn 2: người đàn ông này thế nào?|他有一點不開心。;他明天會來。;他明天有事。|2
+Đoạn 3: nghe xong, câu nào đúng?|小美不來了。;這個小姐打電話給小美。;這個先生常常要等小美。|3
+~|有沒有人要跟我去貓空喝茶？不好意思，我們都沒空。|Có ai muốn đi Miêu Không uống trà với tôi không? Xin lỗi, chúng tôi đều bận.
+~|陳小姐在嗎？不好意思，他不在。沒關係，那我明天再來找他。|Cô Trần có ở đó không? Xin lỗi, anh ấy không có. Không sao, vậy mai tôi lại đến tìm.
+~|小美為什麼還不來？她剛打電話給我說她等一下就到了。等一下多久？他每次都這麼慢。我不知道，大概五六分鐘吧。|Sao Tiểu Mỹ vẫn chưa đến? Cô ấy vừa gọi cho tôi nói lát nữa đến. Lát nữa là bao lâu? Lần nào cô ấy cũng chậm thế. Tôi không biết, chắc năm sáu phút.
+
+@3|11|d1b-11-5|chon|Nghe hội thoại: đúng hay sai?|Nghe cuộc gọi rồi chọn Đúng hoặc Sai. (Ai là nam, ai là nữ suy ra từ ngữ cảnh — nên kiểm tra lại.)
+#opts|Đúng;Sai
+這兩個人現在都在家。||2
+這個先生今天晚上要跟同學吃飯。||1
+這個小姐想去看電影。||1
+他們明天都有空。||2
+~|喂，你在哪裡？在家啊，你呢？我在學校。你晚上有事嗎？有，我要去我同學家吃飯。你什麼時候有空跟我去看電影？我不知道，明天再打電話給你。|A lô, bạn đang ở đâu? Ở nhà, còn bạn? Tôi ở trường. Tối nay bạn có việc không? Có, tôi đi ăn cơm nhà bạn học. Khi nào bạn rảnh đi xem phim với tôi? Tôi không biết, mai tôi gọi lại cho bạn.
+
+@3|11|-|theo|Đọc theo các câu mẫu|Bài chép chính tả của sách không có file nghe; đọc to các câu có pinyin in sẵn này (bấm 🔊 để nghe giọng máy).
+走路十分鐘就到了。|Zǒulù shí fēnzhōng jiù dào le.|Đi bộ mười phút là tới.
+房東昨天收到你的房租了。|Fángdōng zuótiān shōudào nǐ de fángzū le.|Hôm qua chủ nhà đã nhận được tiền thuê của bạn.
+你同學說回去再打電話給你。|Nǐ tóngxué shuō huíqù zài dǎ diànhuà gěi nǐ.|Bạn học của bạn nói về đến nơi sẽ gọi điện cho bạn.
+左邊是我的房間，右邊是林先生的。|Zuǒbiān shì wǒ de fángjiān, yòubiān shì Lín xiānshēng de.|Bên trái là phòng của tôi, bên phải là của ông Lâm.
+
+@3|11|-|chon|Ghép người thuê với căn hộ|Đọc 4 tin cho thuê rồi chọn căn phù hợp cho từng người. (Chữ C/B hơi giống nhau: xem kỹ tiện nghi và vị trí.)
+#text|(A) 新大樓，近捷運站、商店，有廚房、客廳，有網路、有線電視。NT$25,000　李太太。　(B) 套房，近學校，新傢俱，房間大，有廚房、有線電視。NT$10,000　　(C) 新大樓，新套房，近捷運站、火車站，沒有廚房，有網路。NT$10,000　林小姐。　(D) 舊大樓，近學校、超市、公車站，有網路，沒有廚房。NT$5,000　黃太太。
+#opts|A;B;C;D
+李先生：有錢的大老闆，太太喜歡做飯，也喜歡請朋友來家裡吃飯。||1
+黃小姐：一個人住，常旅行，喜歡坐車方便的地方，喜歡看電視。||3
+林大明：大學生，沒有錢，喜歡上網。||4
+
+@3|11|-|chon|Đọc hiểu: buổi hẹn đầu của Đại Mỹ và Tiểu Minh|Đọc hội thoại rồi chọn Đúng hoặc Sai.
+#text|大美：不好意思，你等多久了？小明：五分鐘。妳怎麼來？大美：坐公車，你呢？小明：走路。大美：你已經買票了嗎？小明：還沒。看電影的時候，妳要坐前面還是後面？大美：我喜歡坐後面。你看，開始賣票了，走吧！小明：我請妳看電影，好不好？大美：要是你幫我付錢，我就不看了。
+#opts|Đúng;Sai
+小明等大美等五分鐘了。||1
+小明和大美都走路來這裡。||2
+小明還沒買票。||1
+大美看電影的時候喜歡坐後面。||1
+看這個電影，大美想要自己付錢。||1
+
+@3|11|-|chon|Điền từ vào chỗ trống: hội thoại Điền Trung và Như Ngọc|Chọn từ phù hợp cho từng chỗ trống (còn 2 từ không dùng: 付, 浴室).
+#text|如玉：田中，歡迎歡迎，請進。明華呢？田中：他得去銀行，等一下就來。妳家(1)真漂亮！月美呢？如玉：她去(2)買東西，(3)去一個鐘頭了。她真的很喜歡逛超市。田中：妳買電視了啊？如玉：對啊，上個星期買的。我還想(4)有線電視，就可以看很多中文影片。田中：妳真喜歡學中文。妳來臺灣半年了，習慣了嗎？如玉：差不多都習慣了。臺灣比美國方便，去銀行、超市、捷運站，都很近，(5)十分鐘就到了。你呢？田中：我也差不多都習慣了，(6)，有一個小問題，我不太習慣這裡吃的東西。如玉：對了，我現在也有一個小問題，我家的熱水器(7)有問題，可以幫我看看嗎？田中：沒問題。
+#opts|裝;付;客廳;浴室;超市;走路;已經;不過;好像
+Chỗ trống 1: 妳家___真漂亮||3
+Chỗ trống 2: 她去___買東西||5
+Chỗ trống 3: ___去一個鐘頭了||7
+Chỗ trống 4: 我還想___有線電視||1
+Chỗ trống 5: ___十分鐘就到了||6
+Chỗ trống 6: 我也差不多都習慣了，___，有一個小問題||8
+Chỗ trống 7: 我家的熱水器___有問題||9
+
+@3|11|-|chon|Chèn từ vào đúng chỗ (a, b hay c)|Từ in đậm ở đầu mỗi câu nên đặt vào vị trí a, b hay c?
+#opts|a;b;c
+會：明天我 a 去超市，你 b 要我幫你 c 買東西嗎？||1
+有：a 剛剛 b 一個男的在浴室裡面 c 唱歌，不知道是誰。||1
+就：那家茶館不太遠，坐公車 a 去 b 十分鐘 c 到了。||3
+再：這個芒果真甜，我 a 想 b 吃一塊 c。||2
+都：a 這家店 b 賣的衣服 c 很便宜，我們去看看吧！||3
+也：他已經回去了，a 我們等一下 b 會 c 回去。||2
+還：有人要喝咖啡嗎？a 我 b 有 c 一杯。||1
+跟：我想租房子，a 你可以 b 我 c 一起去找找嗎？||2
+
+@3|11|-|sapxep|Sắp xếp từ thành câu|Bấm các mảnh theo đúng thứ tự.
+去接你 學生 嗎 有 後天|後天有學生去接你嗎？
+就 兩個鐘頭 到了 坐高鐵 去那裡|去那裡坐高鐵兩個鐘頭就到了。
+會 我 去 參觀 故宮 跟 我女朋友 一起 下個月|下個月我會跟我女朋友一起去參觀故宮。
+租房子 要是 你 想 還 我家 兩間 有 空房間|要是你想租房子我家還有兩間空房間。
+
+@3|12|d1b-12-1|tone|Phân biệt thanh điệu|Nghe rồi chọn pinyin có dấu thanh đúng cho từng từ (theo thứ tự trong bài nghe).
+計劃|jìhuà
+需要|xūyào
+加油|jiāyóu
+時間|shíjiān
+以後|yǐhòu
+國家|guójiā
+去年|qùnián
+公司|gōngsī
+語言|yǔyán
+獎學金|jiǎngxuéjīn
+
+@3|12|d1b-12-2|chon|Chọn cách phát âm đúng|Bài nghe đọc hai cách phát âm a và b cho mỗi từ (các cặp dễ nhầm). Chọn cách đọc ĐÚNG với từ in ở đề. (Bỏ câu 2 và 3 vì nghe không rõ.)
+難 (nán) là a hay b?|a;b|2
+念 (niàn) là a hay b?|a;b|2
+大學 (dàxué) là a hay b?|a;b|1
+工作 (gōngzuò) là a hay b?|a;b|2
+希望 (xīwàng) là a hay b?|a;b|1
+學費 (xuéfèi) là a hay b?|a;b|2
+生意 (shēngyì) là a hay b?|a;b|1
+上班 (shàngbān) là a hay b?|a;b|1
+~|A 來，B 男。A 年，B 念。A 大學，B 大概。A 功課，B 工作。|a. lái / b. nán · a. nián / b. niàn · a. dàxué / b. dàgài · a. gōngkè / b. gōngzuò
+~|A 希望，B 西瓜。A 機會，B 學費。A 生意，B 成績。A 上班，B 上課。|a. xīwàng / b. xīguā · a. jīhuì / b. xuéfèi · a. shēngyì / b. chéngjī · a. shàngbān / b. shàngkè
+
+@3|12|d1b-12-3|chon|Nghe kế hoạch: làm gì trước, làm gì sau?|Nghe từng câu rồi chọn đáp án đúng. (Bài gốc xếp thứ tự theo tranh, ở đây đổi thành câu hỏi chữ.)
+Câu 1: 他計劃先做什麼？|先學一年語言;先去上班|1
+Câu 2: 他計劃先做什麼？|先回國;先找工作|1
+Câu 3: 他計劃先做什麼？|先在臺灣旅行;先學中文|1
+~|我計劃先學一年語言再去上班。|Tôi định học ngôn ngữ một năm rồi mới đi làm.
+~|他計劃先回國再找工作。|Anh ấy định về nước trước rồi mới tìm việc.
+~|我計劃先在臺灣旅行以後再學中文。|Tôi định đi du lịch Đài Loan trước rồi mới học tiếng Trung.
+
+@3|12|d1b-12-4|chon|Nghe hội thoại: đúng hay sai?|Nghe từng đoạn rồi chọn Đúng hoặc Sai cho câu bên dưới.
+#opts|Đúng;Sai
+他昨天來臺北。||2
+我先坐捷運再走路到學校。||1
+我可能來臺灣學中文。||1
+我朋友給我一杯咖啡。||1
+~|他不是昨天來臺北的，是今天來的。|Anh ấy không đến Đài Bắc hôm qua, mà hôm nay mới đến.
+~|我是先坐捷運再走路到學校的。|Tôi đi tàu điện ngầm trước rồi đi bộ đến trường.
+~|要是工作難找，我想去臺灣學中文。|Nếu khó tìm việc, tôi muốn sang Đài Loan học tiếng Trung.
+~|這杯咖啡是我朋友給我的。|Ly cà phê này là bạn tôi cho tôi.
+
+@3|12|d1b-12-5|chon|Nghe hội thoại: chọn đáp án đúng|Nghe từng đoạn rồi chọn đáp án đúng. (Câu 5: đoạn nghe có thể hiểu hai cách; chọn theo cách "bạn nữ khen mẹ của bạn nam".)
+Đoạn 1: 你計劃在臺灣學多久的中文？還沒決定，大概兩年。|他決定學兩年的中文。;他已經學兩年的中文。;他打算學兩年的中文。|3
+Đoạn 2: 今天下課以後你要做什麼？|他先吃東西再去上課。;他先吃東西再看書。;他先看書再吃東西。|2
+Đoạn 3: 月美先坐公車再坐捷運；安同走路來，家在學校附近。|月美先坐捷運再走路來學校。;安同家在學校附近。;安同坐公車來學校。|2
+Đoạn 4: 今天下課以後我跟你去。謝謝，可是我今天晚上有事。|女的今天下課以後不去逛夜市。;女的每天都去逛夜市。;男的今天晚上有事。|3
+Đoạn 5: 伯母做的菜又好吃又好看。謝謝，你會做菜嗎？會，可是做得很難吃。|女的不會做菜。;男的媽媽很會做菜。;女的做的菜好吃可是難看。|2
+~|你計劃在臺灣學多久的中文？還沒決定，大概兩年。|Bạn định học tiếng Trung ở Đài Loan bao lâu? Chưa quyết định, chắc khoảng hai năm.
+~|今天下課以後你要做什麼？我先去吃東西再到圖書館看書。|Hôm nay tan học bạn làm gì? Tôi đi ăn trước rồi đến thư viện đọc sách.
+~|月美，你是怎麼來學校的？我先坐公車再坐捷運。安同你呢？我走路來的，我家在學校附近。|Nguyệt Mỹ, bạn đến trường bằng gì? Tôi đi xe buýt rồi đi tàu điện. An Đồng còn bạn? Tôi đi bộ, nhà tôi gần trường.
+~|我常常一個人去逛夜市。今天下課以後我跟你去。謝謝，可是我今天晚上有事。|Tôi hay đi chợ đêm một mình. Hôm nay tan học tôi đi cùng bạn. Cảm ơn, nhưng tối nay tôi có việc.
+~|伯母做的菜又好吃又好看。謝謝，你會做菜嗎？會，可是做得很難吃。|Món bác gái nấu vừa ngon vừa đẹp. Cảm ơn, bạn biết nấu ăn không? Biết, nhưng nấu rất dở.
+
+@3|12|-|theo|Đọc theo các câu mẫu|Bài chép chính tả của sách không có file nghe; đọc to các câu có pinyin in sẵn này (bấm 🔊 để nghe giọng máy).
+你計畫在臺灣學多久的中文？|Nǐ jìhuà zài Táiwān xué duōjiǔ de Zhōngwén?|Bạn định học tiếng Trung ở Đài Loan bao lâu?
+我有獎學金，成績不好就沒了。|Wǒ yǒu jiǎngxuéjīn, chéngjì bù hǎo jiù méi le.|Tôi có học bổng, điểm không tốt là mất.
+我的學費是公司替我付的。|Wǒ de xuéfèi shì gōngsī tì wǒ fù de.|Học phí của tôi là công ty trả giúp.
+老闆希望我們都會說中文。|Lǎobǎn xīwàng wǒmen dōu huì shuō Zhōngwén.|Ông chủ hy vọng chúng tôi đều biết nói tiếng Trung.
+好工作很難找，不過，我試試看。|Hǎo gōngzuò hěn nán zhǎo, búguò, wǒ shìshi kàn.|Việc tốt rất khó tìm, nhưng tôi sẽ thử xem.
+
+@3|12|-|chon|Ghép câu hỏi với câu trả lời|Chọn câu trả lời phù hợp nhất.
+#opts|先坐捷運再走路來。;沒關係，加油！;兩年半。;不是，是公司付的。;因為我又要上班又要念書。;不難找。;我覺得好學。;回國以後再找。
+你計畫學多久的中文？||3
+你的學費是自己付的嗎？||4
+你最近為什麼很累？||5
+你怎麼來學校？||1
+你什麼時候找工作？||8
+中文難學嗎？||7
+我的成績不太好！||2
+你覺得說中文的工作好找嗎？||6
+
+@3|12|-|chon|Đọc hiểu: lời khuyên cho bạn người Mỹ|Đọc đoạn văn rồi chọn Đúng hoặc Sai.
+#text|我的美國朋友想在臺灣找工作，可是她不會說中文。她知道要是她會說中文，工作就比較好找，所以計畫先在語言中心學一年，再找工作。她沒有錢，學費是她爸爸替她付的。她希望一年以後，中文可以說得不錯。我覺得她應該學兩年，可是她說這樣得花很多錢。
+#opts|Đúng;Sai
+她想在臺灣找工作。||1
+她已經會說中文了。||2
+她計畫先學一年中文，再找工作。||1
+她的學費是自己付的。||2
+我覺得她應該學一年就好。||2
+
+@3|12|-|chon|Dùng 是…的: câu nào đúng?|Chọn câu dùng 是…的 đúng chỗ.
+他昨天晚上跟朋友去逛夜市。(muốn nhấn mạnh "hôm qua")|他是昨天晚上跟朋友去逛夜市的。;他昨天晚上是跟朋友去逛夜市。;他昨天晚上跟朋友去逛夜市是的。|1
+我在學校附近的書店買書。(nhấn mạnh "ở đâu")|我是在學校附近的書店買書的。;我在學校附近的書店買書是的。;是我在學校附近的書店買書。|1
+你怎麼知道明天不上課？(nhấn mạnh "bằng cách nào")|你是怎麼知道明天不上課的？;你怎麼是知道明天不上課的？;你怎麼知道明天是不上課的？|1
+學費你自己付嗎？(nhấn mạnh "ai trả")|學費是你自己付的嗎？;學費你是自己付嗎的？;是學費你自己付的嗎？|1
+我不在宿舍看書，在圖書館看。(nhấn mạnh "ở đâu")|我不是在宿舍看書的，是在圖書館看的。;我是不在宿舍看書的，在圖書館看是的。;我不是在宿舍看書，是在圖書館看的。|1
+
+@3|12|-|sapxep|Sắp xếp từ thành câu|Bấm các mảnh theo đúng thứ tự.
+學費 給 媽媽 是 的 我|我的學費是媽媽給的。
+先 語言中心 我 一年半 念 的 在 中文|我先在語言中心念一年半的中文。
+我 是 那家 工作 不 的 公司 在|我不是在那家公司工作的。
+每天 很累 以後 下課 覺得 都 我|每天下課以後我都覺得很累。
+中文 我 的 打算 有 工作 說 機會 找|我打算找有機會說中文的工作。
+
+@3|13|d1b-13-1|tone|Phân biệt thanh điệu|Nghe rồi chọn pinyin có dấu thanh đúng cho từng từ (theo thứ tự trong bài nghe).
+當然|dāngrán
+麵線|miànxiàn
+交換|jiāohuàn
+熱心|rèxīn
+門口|ménkǒu
+記得|jìde
+年輕|niánqīng
+快樂|kuàilè
+好久不見|hǎo jiǔ bú jiàn
+心想事成|xīn xiǎng shì chéng
+
+@3|13|d1b-13-2|chon|Chọn cách phát âm đúng|Bài nghe đọc hai cách phát âm a và b cho mỗi từ (các cặp dễ nhầm). Chọn cách đọc ĐÚNG với từ in ở đề. (Bỏ câu 5 vì chữ in trong sách không rõ.)
+過 (guò) là a hay b?|a;b|1
+訂 (dìng) là a hay b?|a;b|2
+對 (duì) là a hay b?|a;b|1
+祝 (zhù) là a hay b?|a;b|1
+豬腳 (zhūjiǎo) là a hay b?|a;b|2
+如意 (rúyì) là a hay b?|a;b|2
+生日 (shēngrì) là a hay b?|a;b|2
+餐廳 (cāntīng) là a hay b?|a;b|1
+傳統 (chuántǒng) là a hay b?|a;b|1
+~|A 過，B 國。A 電，B 訂。A 對，B 貴。A 祝，B 珠。|a. guò / b. guó · a. diàn / b. dìng · a. duì / b. guì · a. zhù / b. zhū
+~|A 知道，B 豬腳。A 如玉，B 如意。A 生意，B 生日。A 餐廳，B 參加。A 傳統，B …。|a. zhīdào / b. zhūjiǎo · a. Rúyù / b. rúyì · a. shēngyì / b. shēngrì · a. cāntīng / b. cānjiā
+
+@3|13|d1b-13-3|chon|Nghe điện thoại: đúng hay sai?|Nghe từng cuộc gọi rồi chọn Đúng hoặc Sai cho câu bên dưới.
+#opts|Đúng;Sai
+明天是小玉的生日。||2
+安同想找小玉吃飯。||2
+安同跟小玉幫小王過生日。||2
+小王要請小玉和安同吃飯。||1
+~|喂，安同，我是小玉，明天是小王的生日，我們請她吃飯好嗎？好啊。|A lô An Đồng, mình là Tiểu Ngọc, mai là sinh nhật Tiểu Vương, mình mời bạn ấy ăn cơm nhé? Được thôi.
+~|喂，請問是小玉嗎？不是，我是她妹妹，請問你是？我是她的朋友安同，我想問問她花蓮哪家旅館比較好。|A lô, cho hỏi có phải Tiểu Ngọc không? Không, tôi là em gái chị ấy, bạn là? Tôi là bạn An Đồng, muốn hỏi chị ấy khách sạn nào ở Hoa Liên tốt hơn.
+~|喂，安同嗎？我就是安同，謝謝你跟小玉幫我過生日。不必客氣。|A lô, An Đồng à? Chính là mình, cảm ơn bạn và Tiểu Ngọc đã tổ chức sinh nhật cho mình. Đừng khách sáo.
+~|喂，小玉嗎？我是安同。安同啊，有事嗎？小王說她收到獎學金，她要請我們吃飯。太好了。|A lô Tiểu Ngọc à? Mình là An Đồng. Có việc gì thế? Tiểu Vương nói cô ấy nhận được học bổng, cô ấy mời chúng ta ăn cơm. Tuyệt quá.
+
+@3|13|d1b-13-4|chon|Nghe kế hoạch sinh nhật mẹ: thứ tự các việc|Nghe cuộc gọi của em gái rồi chọn việc làm ở từng bước. (Bài gốc xếp 4 tranh theo thứ tự, ở đây đổi thành chữ.)
+#opts|吃臺灣菜;買衣服;看電影;唱 KTV
+Việc làm ĐẦU TIÊN:||1
+Việc làm THỨ HAI:||2
+Việc làm THỨ BA:||3
+Việc làm CUỐI CÙNG:||4
+~|喂，姐姐，星期日是媽媽的生日，我們怎麼幫她過？我想先請她吃好吃的臺灣菜，吃了飯我們跟她去買衣服，買了衣服，我們請她去看電影。看了電影再去 KTV 唱歌好嗎？|A lô chị, chủ nhật là sinh nhật mẹ, mình tổ chức thế nào? Em muốn mời mẹ ăn món Đài ngon trước, ăn xong đi mua quần áo với mẹ, mua xong mời mẹ xem phim. Xem phim xong đi hát karaoke nhé?
+
+@3|13|d1b-13-5|chon|Nghe hội thoại: chọn đáp án đúng|Nghe từng đoạn rồi chọn đáp án đúng.
+Đoạn 1: 好久不見，最近忙什麼？我剛旅行回來。我跟你一樣。|他們都剛旅行回來。;女的計畫去旅行。;男的很忙，他打算去旅行。|1
+Đoạn 2: 明天是你的生日，你怎麼過？|他們不吃豬腳麵線。;他生日不吃蛋糕。;他去餐廳吃飯過生日。|3
+Đoạn 3: 如玉，謝謝你幫我買女朋友的禮物，我請你吃飯。|安同給如玉禮物。;安同請如玉吃飯。;他們要吃飯的地方在學校後面。|2
+Đoạn 4: 聽說臺灣人過生日要吃豬腳麵線。不一定，現在大部分都吃蛋糕。|現在臺灣人過生日大部分吃蛋糕。;臺灣人過生日一定要吃豬腳麵線。;臺灣人過生日都吃豬腳麵線。|1
+Đoạn 5: 你吃晚飯了嗎？沒吃。我也沒吃，你為什麼不吃？我不舒服，不想吃。|男的已經吃晚飯了。;他們都沒吃晚飯。;女的不舒服可是吃了。|2
+~|好久不見，最近忙什麼？我剛旅行回來。我跟你一樣。|Lâu quá không gặp, dạo này bận gì? Tôi vừa đi du lịch về. Tôi cũng vậy.
+~|明天是你的生日，你怎麼過？我們去餐廳吃飯。你們吃豬腳麵線嗎？是啊，也吃蛋糕。|Mai là sinh nhật bạn, bạn tổ chức thế nào? Bọn mình đi ăn nhà hàng. Các bạn ăn mì chân giò không? Có, cũng ăn bánh kem.
+~|如玉，謝謝你幫我買女朋友的禮物，我請你吃飯。安同，謝謝你，我們去哪裡吃？就是學校旁邊那家有名的餐廳。|Như Ngọc, cảm ơn bạn giúp mình mua quà cho bạn gái, mình mời bạn ăn cơm. An Đồng cảm ơn, mình đi ăn ở đâu? Nhà hàng nổi tiếng cạnh trường đó.
+~|聽說臺灣人過生日要吃豬腳麵線。不一定，現在大部分都吃蛋糕。真的，跟我們一樣。|Nghe nói người Đài Loan sinh nhật phải ăn mì chân giò. Chưa chắc, bây giờ phần lớn ăn bánh kem. Thật à, giống bên chúng tôi.
+~|你吃晚飯了嗎？沒吃。我也沒吃，你為什麼不吃？我不舒服，不想吃。|Bạn ăn tối chưa? Chưa. Tôi cũng chưa, sao bạn không ăn? Tôi không khỏe, không muốn ăn.
+
+@3|13|-|theo|Đọc theo các câu mẫu|Bài chép chính tả của sách không có file nghe; đọc to các câu có pinyin in sẵn này (bấm 🔊 để nghe giọng máy).
+好久不見，最近忙什麼？|Hǎojiǔ bújiàn, zuìjìn máng shénme?|Lâu quá không gặp, dạo này bận gì?
+我剛旅行回來，有一點累。|Wǒ gāng lǚxíng huílái, yǒu yìdiǎn lèi.|Tôi vừa đi du lịch về, hơi mệt.
+謝謝你記得我的生日。|Xièxie nǐ jìde wǒ de shēngrì.|Cảm ơn bạn đã nhớ sinh nhật tôi.
+語言交換的時候，你那麼熱心教我。|Yǔyán jiāohuàn de shíhòu, nǐ nàme rèxīn jiāo wǒ.|Lúc trao đổi ngôn ngữ, bạn nhiệt tình dạy tôi như vậy.
+五點左右，我在學校門口等你。|Wǔ diǎn zuǒyòu, wǒ zài xuéxiào ménkǒu děng nǐ.|Khoảng năm giờ, tôi đợi bạn ở cổng trường.
+
+@3|13|-|chon|Ghép câu hỏi với câu trả lời|Chọn câu trả lời phù hợp nhất.
+#opts|不必客氣。;你要多聽、多說啊！;太累了，沒寫。;是，我就是。;跟昨天的成績一樣。;哪裡都有。;我在學西班牙文。;少買東西啊。
+喂，田中嗎？||4
+好久不見，最近忙什麼？||7
+謝謝你這麼熱心幫我。||1
+今天你的成績怎麼樣？||5
+我的中文不好！||2
+你昨天寫功課了嗎？||3
+什麼地方有好吃的東西？||6
+我最近沒錢了！||8
+
+@3|13|-|chon|Đọc hiểu: sinh nhật của Nguyệt Mỹ và Minh Hoa|Đọc hội thoại rồi chọn Đúng hoặc Sai.
+#text|月美：真開心，明天是我的生日！明華：真的！我的生日跟妳一樣。月美：太好了！我同學要請我吃飯，我們一起去吧。明華：我請妳，因為妳常教我說越南話。月美：你太客氣了！明華：我帶你們去一家有名的餐廳吃。月美：是臺灣菜嗎？明華：是，我請你們吃傳統的臺灣菜。月美：聽說，你們生日會吃豬腳麵線。明華：是啊，我爸媽的生日，我們一定一起吃豬腳麵線。
+#opts|Đúng;Sai
+月美的生日跟明華一樣。||1
+月美請明華吃飯。||2
+月美常教明華說越南話。||1
+他們要去一家有名的越南餐廳吃。||2
+他們要吃傳統的臺灣菜。||1
+
+@3|13|-|chon|Dùng 一…就、了、沒: câu nào đúng?|Chọn câu hoàn chỉnh đúng ngữ pháp.
+(一…就) 我哥哥放假去日本旅行。|我哥哥一放假就去日本旅行。;我哥哥放假一就去日本旅行。;一我哥哥放假就去日本旅行。|1
+(什麼時候) 妹妹都在上網。|妹妹什麼時候都在上網。;什麼時候妹妹在都上網。;妹妹都在上網什麼時候。|1
+(了，沒) 我中午吃很多東西，所以晚上吃。|我中午吃了很多東西，所以晚上沒吃。;我中午吃很多東西了，所以晚上沒吃了。;我中午沒吃很多東西，所以晚上吃了。|1
+(了，了，了) 我已經寫功課，現在可以出去玩。|我已經寫了功課了，現在可以出去玩了。;我已經寫功課了，現在可以了出去玩。;我已經了寫功課，現在可以出去了玩。|1
+(了，多，少) 我沒錢，應該在家吃飯，買東西。|我沒錢了，應該多在家吃飯，少買東西。;我沒錢，應該在家多吃飯了，買少東西。;我沒了錢，應該多在家吃飯，買東西少。|1
+
+@3|13|-|chon|Chèn từ vào đúng chỗ (a, b hay c)|Từ ở đầu mỗi câu nên đặt vào vị trí a, b hay c?
+#opts|a;b;c
+剛：a 我 b 從學校回來，有一點累。||2
+左右：昨天我 a 下午 b 三點 c 在學校門口等她。||3
+了：我今天早上買 a 一個蛋糕 b，可是還沒吃 c。||1
+什麼：我不舒服，a 東西 b 都不想吃 c。||1
+就：每天一下課，a 我 b 跟他去打球。||2
+
+@3|13|-|sapxep|Sắp xếp từ thành câu|Bấm các mảnh theo đúng thứ tự.
+他 有名 的 常 吃飯 餐廳 去 這家|他常去這家有名的餐廳吃飯。
+我 什麼 菜 都 喜歡 吃|我什麼菜都喜歡吃。
+有的 年輕 人 不 喜歡 傳統 的 東西|有的年輕人不喜歡傳統的東西。
+你 會 去 學 西班牙文 嗎|你會去學西班牙文嗎？
+
+@3|14|d1b-14-1|tone|Phân biệt thanh điệu|Nghe rồi chọn pinyin có dấu thanh đúng cho từng từ (theo thứ tự trong bài nghe).
+颱風|táifēng
+父母|fùmǔ
+小心|xiǎoxīn
+討厭|tǎoyàn
+夏天|xiàtiān
+紐約|Niǔyuē
+天氣|tiānqì
+可怕|kěpà
+滑雪|huáxuě
+紅葉|hóngyè
+
+@3|14|d1b-14-2|chon|Chọn cách phát âm đúng|Bài nghe đọc hai cách phát âm a và b cho mỗi từ (các cặp dễ nhầm). Chọn cách đọc ĐÚNG với từ in ở đề. (Chỉ giữ 4 câu rõ nhất; các câu còn lại chữ in trong bản scan không đọc được.)
+怕 (pà) là a hay b?|a;b|2
+秋天 (qiūtiān) là a hay b?|a;b|1
+新年 (xīnnián) là a hay b?|a;b|1
+新聞 (xīnwén) là a hay b?|a;b|2
+~|A 半，B 怕。A 秋天，B 春天。A 新年，B 今年。A 請問，B 新聞。|a. bàn / b. pà · a. qiūtiān / b. chūntiān · a. xīnnián / b. jīnnián · a. qǐngwèn / b. xīnwén
+
+@3|14|d1b-14-3|chon|Nghe câu rồi chọn đáp án đúng|Nghe từng đoạn rồi chọn đáp án đúng.
+Câu 1: 這個小姐今年玩了多久？|半年;半個月|2
+Câu 2: 這個先生現在在哪裡？|日本;臺北|2
+Câu 3: 哪次颱風比較可怕？|上次;這次|2
+Câu 4: 颱風來了沒有？|還沒有;已經來了|1
+Câu 5: 這個小姐喜歡下雨嗎？|喜歡;不喜歡|2
+~|我去年在紐約玩了半年，今年在日本玩了半個月。|Năm ngoái tôi chơi ở New York nửa năm, năm nay chơi ở Nhật nửa tháng.
+~|他上週到日本做生意，週末已經從日本回臺北了。|Tuần trước anh ấy sang Nhật làm ăn, cuối tuần đã từ Nhật về Đài Bắc.
+~|上次的颱風沒有這次的可怕。|Cơn bão lần trước không đáng sợ bằng lần này.
+~|聽說颱風快要來了。|Nghe nói bão sắp đến rồi.
+~|今天下大雨，哪裡都濕濕的，真討厭。|Hôm nay mưa to, đâu cũng ướt sũng, thật phiền.
+
+@3|14|d1b-14-4|chon|Nghe: mỗi mùa cô ấy thích làm gì?|Nghe rồi chọn việc cô ấy làm ở từng mùa. (Bài gốc điền bảng, ở đây đổi thành chọn đáp án.)
+#opts|在家喝咖啡;在海邊游泳;跟朋友去旅行、看紅葉;去山上滑雪
+Mùa XUÂN (春天):||1
+Mùa HẠ (夏天):||2
+Mùa THU (秋天):||3
+Mùa ĐÔNG (冬天):||4
+~|這裡春夏秋冬的天氣都不一樣，我都很喜歡。每年冬天我都去山上滑雪，我覺得滑雪是最好的運動。夏天的時候天氣很熱，我常在海邊游泳。秋天不冷不熱，我常常跟朋友一起去旅行，秋天的紅葉真美。春天的時候這裡常下雨，我什麼地方都不去，我喜歡自己一個人在家喝咖啡。|Ở đây xuân hạ thu đông thời tiết đều khác nhau, tôi đều thích. Mỗi mùa đông tôi lên núi trượt tuyết, tôi thấy trượt tuyết là môn thể thao tuyệt nhất. Mùa hè trời nóng, tôi hay bơi ở biển. Mùa thu không lạnh không nóng, tôi hay đi du lịch với bạn, lá đỏ mùa thu rất đẹp. Mùa xuân ở đây hay mưa, tôi chẳng đi đâu, thích ở nhà một mình uống cà phê. (Trong bài có nhắc đi Mỹ du lịch vào mùa thu.)
+
+@3|14|d1b-14-5|chon|Nghe đoạn văn: đúng hay sai?|Nghe rồi chọn Đúng hoặc Sai.
+#opts|Đúng;Sai
+電視新聞說颱風快要來了。||1
+今年的颱風，風大雨也大。||2
+今年和去年的這個時候，都有颱風。||1
+這兩年的颱風都一樣，風很大，可是沒什麼雨。||2
+~|電視新聞說颱風快要來了，這次的颱風沒什麼雨，可是風很大，要是風太大，我們就不必上課，請大家要小心。|Tin tức nói bão sắp đến; lần này bão ít mưa nhưng gió rất mạnh, nếu gió quá mạnh thì không phải đi học, mọi người cẩn thận.
+~|記得去年的這個時候也有颱風，風不太大，可是雨非常大。下大雨的時候我每天都帶雨傘，帶雨傘也是哪裡都濕濕的，真討厭。|Nhớ năm ngoái lúc này cũng có bão, gió không lớn nhưng mưa rất to. Lúc mưa lớn ngày nào tôi cũng mang ô, mang ô vẫn ướt hết, thật phiền.
+
+@3|14|-|theo|Đọc theo các câu mẫu|Bài chép chính tả của sách không có file nghe; đọc to các câu có pinyin in sẵn này (bấm 🔊 để nghe giọng máy).
+今年的颱風比去年的更大，真可怕。|Jīnnián de táifēng bǐ qùnián de gèng dà, zhēn kěpà.|Bão năm nay mạnh hơn năm ngoái, thật đáng sợ.
+天氣好，風景也不錯。你比較喜歡春天還是秋天？|Tiānqì hǎo, fēngjǐng yě búcuò. Nǐ bǐjiào xǐhuān chūntiān háishi qiūtiān?|Thời tiết tốt, phong cảnh cũng đẹp. Bạn thích mùa xuân hay mùa thu hơn?
+臺灣的冬天不冷，但是玉山很高，每年都下雪。|Táiwān de dōngtiān bù lěng, dànshì Yùshān hěn gāo, měi nián dōu xià xuě.|Mùa đông Đài Loan không lạnh, nhưng núi Ngọc rất cao, năm nào cũng có tuyết.
+我們只放一個星期的假，但是很想去看紅葉。|Wǒmen zhǐ fàng yí ge xīngqí de jià, dànshì hěn xiǎng qù kàn hóngyè.|Chúng tôi chỉ nghỉ một tuần, nhưng rất muốn đi xem lá đỏ.
+風和雨都很大，哪裡都濕濕的，真討厭。|Fēng hé yǔ dōu hěn dà, nǎlǐ dōu shīshī de, zhēn tǎoyàn.|Gió và mưa đều lớn, đâu cũng ướt sũng, thật phiền.
+
+@3|14|-|chon|Ghép câu hỏi với câu trả lời|Chọn câu trả lời phù hợp nhất.
+#opts|還沒有，可是快要回國了。;差不多。;臺北沒有紐約那麼冷。;已經半年多了。;我也是，哪裡都濕濕的。;差不多三個月，還說得不好。;是啊！我打算明天就回去。;一定要帶雨傘。
+你在這裡住了多久了？||4
+他在那裡學中文學了多久？||6
+哥哥和弟弟誰足球踢得好？||2
+他回國了嗎？||1
+臺北和紐約的冬天，哪裡比較冷？||3
+我不喜歡下雨。||5
+快要下雨了！||8
+你想回去看父母嗎？||7
+
+@3|14|-|chon|Điền từ vào chỗ trống: trời mưa|Chọn từ phù hợp cho từng chỗ trống. (Bản scan không rõ từ 傘 trong bảng từ, nhưng câu cần nó.)
+#text|昨天去學校上課，我忘了帶(1)。回家的時候，雨下得非常大，所以衣服都(2)了，我真(3)下雨天。聽電視新聞說，颱風(4)來了，今年(5)的颱風會比去年的(6)可怕。
+#opts|傘;濕;討厭;夏天;快要;更
+Chỗ trống 1: 我忘了帶___||1
+Chỗ trống 2: 衣服都___了||2
+Chỗ trống 3: 我真___下雨天||3
+Chỗ trống 4: 颱風___來了||5
+Chỗ trống 5: 今年___的颱風||4
+Chỗ trống 6: 會比去年的___可怕||6
+
+@3|14|-|sapxep|Sắp xếp từ thành câu|Bấm các mảnh theo đúng thứ tự.
+颱風 新聞 來 快要 說 電視 了|電視新聞說颱風快要來了。
+濕 的 冬天 真 討厭 今年 又 天氣 又 冷|今年的冬天天氣又濕又冷真討厭。
+玩 了 臺北 兩個 星期 他 在|他在臺北玩了兩個星期。
+很多 人 的 滑雪 冬天 山上 去|冬天去山上滑雪的人很多。
+沒 呢 怎麼 你 帶 傘|你怎麼沒帶傘呢？
+
+@3|15|d1b-15-1|tone|Phân biệt thanh điệu|Nghe rồi chọn pinyin có dấu thanh đúng cho từng từ (theo thứ tự trong bài nghe).
+生病|shēngbìng
+感冒|gǎnmào
+健康|jiànkāng
+發炎|fāyán
+保險|bǎoxiǎn
+喉嚨|hóulóng
+胃口|wèikǒu
+難看|nánkàn
+醫生|yīshēng
+睡覺|shuìjiào
+
+@3|15|d1b-15-2|chon|Chọn cách phát âm đúng|Bài nghe đọc hai cách phát âm a và b cho mỗi từ (các cặp dễ nhầm). Chọn cách đọc ĐÚNG với từ in ở đề. (Chỉ giữ 5 câu rõ nhất; các câu còn lại chữ in trong bản scan không đọc được.)
+能 (néng) là a hay b?|a;b|1
+痛 (tòng) là a hay b?|a;b|2
+小時 (xiǎoshí) là a hay b?|a;b|1
+一直 (yìzhí) là a hay b?|a;b|2
+休息 (xiūxí) là a hay b?|a;b|2
+~|A 能，B 人。A 動，B 痛。A 小時，B 教室。A 小心，B 休息。|a. néng / b. rén · a. dòng / b. tòng · a. xiǎoshí / b. jiàoshì · a. xiǎoxīn / b. xiūxí
+~|A 一隻，B 一直。|a. yì zhī / b. yìzhí
+
+@3|15|d1b-15-3|chon|Nghe kể chuyện: đúng hay sai?|Nghe rồi chọn Đúng hoặc Sai cho từng câu.
+#opts|Đúng;Sai
+睡覺以前，安同吃了一包藥。||1
+安同是在健康中心看的病。||1
+安同的臉色好多了，今天可以回學校上課。||2
+安同生病的時候也去上課。||2
+~|安同吃了一包藥以後睡了差不多十個鐘頭。他說現在覺得舒服多了，明天應該可以回學校上課。今天我去看她的時候，她的臉色比昨天好多了。他說健康中心的醫生真的很好，所以他的病好得很快。|An Đồng uống một gói thuốc rồi ngủ khoảng mười tiếng. Anh nói bây giờ thấy dễ chịu nhiều, mai chắc có thể về trường học. Hôm nay tôi đến thăm, sắc mặt khá hơn hôm qua nhiều. Anh nói bác sĩ trung tâm y tế rất giỏi nên bệnh khỏi rất nhanh.
+
+@3|15|d1b-15-4|chon|Nghe câu chuyện: chọn đáp án đúng|Nghe câu chuyện về Mã Mỹ Ngọc rồi chọn đáp án đúng.
+Câu 1: 馬美玉怎麼了？|生意做得不好;不舒服|2
+Câu 2: 馬美玉什麼時候覺得不舒服？|回家以後;在餐廳過生日的時候|1
+Câu 3: 那天誰陪馬美玉去看醫生？|我;她姐姐|2
+Câu 4: 醫生說馬美玉怎麼了？|感冒了;拉肚子|1
+Câu 5: 醫生希望馬美玉怎麼做？|多喝水;多吃藥|1
+~|馬美玉是我最好的朋友。她最近很忙，又要做生意又要學中文，每天都只睡幾個小時的覺，所以臉色一直很難看。昨天是她的生日，我們在她家附近的餐廳給她過生日，不知道為什麼那天晚上美玉回家以後就開始發燒和喉嚨痛。是她姐姐陪她去看病的。醫生說美玉大概最近沒有好好休息，所以感冒了。可是沒什麼關係，拿兩天的藥，最好多喝水，早一點睡覺，很快就會好。今天我去美玉家看她，她已經好多了。|Mã Mỹ Ngọc là bạn thân nhất của tôi. Dạo này cô ấy rất bận, vừa kinh doanh vừa học tiếng Trung, mỗi ngày chỉ ngủ vài tiếng nên sắc mặt luôn rất xấu. Hôm qua là sinh nhật cô ấy, chúng tôi tổ chức ở nhà hàng gần nhà cô ấy; không hiểu sao tối đó về nhà Mỹ Ngọc bắt đầu sốt và đau họng. Chị gái đưa cô đi khám. Bác sĩ nói chắc dạo này cô không nghỉ ngơi tốt nên cảm. Nhưng không sao, lấy thuốc hai ngày, tốt nhất uống nhiều nước, đi ngủ sớm sẽ nhanh khỏi. Hôm nay tôi đến nhà thăm, cô ấy đã khá hơn nhiều.
+
+@3|15|d1b-15-5|chon|Nghe: đưa Nguyệt Mỹ đi khám|Nghe rồi chọn đáp án đúng cho từng câu hỏi. (Bài gốc điền bảng bằng ký hiệu a–j, ở đây đổi thành chọn đáp án.)
+#opts|頭;肚子;冰的;感冒;辣的;多休息;多喝水;吃東西不小心;吃辣的;喉嚨
+她哪裡不舒服？||2
+她什麼東西不能吃？||5
+醫生說她應該多做什麼？||6
+她為什麼會不舒服？||8
+~|昨天月美說她的肚子很不舒服，沒有胃口，吐了好幾次，所以我陪她去看病。張醫生跟月美說大概她最近太累了，吃東西也不小心，所以那麼不舒服。這幾天辣的東西別吃，多休息，很快就會好。|Hôm qua Nguyệt Mỹ nói bụng rất khó chịu, không muốn ăn, nôn mấy lần nên tôi đưa cô ấy đi khám. Bác sĩ Trương nói chắc dạo này cô ấy quá mệt, ăn uống cũng không cẩn thận nên mới khó chịu như vậy. Mấy ngày này đừng ăn đồ cay, nghỉ ngơi nhiều, sẽ nhanh khỏi.
+
+@3|15|-|theo|Đọc theo các câu mẫu|Bài chép chính tả của sách không có file nghe; đọc to các câu có pinyin in sẵn này (bấm 🔊 để nghe giọng máy).
+他一直流鼻水，頭很痛，胃口很差。|Tā yìzhí liú bíshuǐ, tóu hěn tòng, wèikǒu hěn chà.|Anh ấy cứ chảy nước mũi, đau đầu nhiều, ăn không ngon.
+醫生說他有一點不舒服，是感冒，不過沒有什麼關係。|Yīshēng shuō tā yǒu yìdiǎn bù shūfu, shì gǎnmào, búguò méiyǒu shénme guānxi.|Bác sĩ nói anh ấy hơi không khỏe, là cảm, nhưng không sao.
+生病的人一定要多喝水、多休息、早一點睡覺。|Shēngbìng de rén yídìng yào duō hē shuǐ, duō xiūxi, zǎo yìdiǎn shuìjiào.|Người bệnh nhất định phải uống nhiều nước, nghỉ ngơi nhiều, đi ngủ sớm hơn.
+健康中心的醫生對學生很客氣。|Jiànkāng zhōngxīn de yīshēng duì xuésheng hěn kèqi.|Bác sĩ trung tâm y tế đối xử với sinh viên rất lịch sự.
+
+@3|15|-|chon|Ghép câu hỏi với câu trả lời|Chọn câu trả lời phù hợp nhất.
+#opts|謝謝你。好多了。;沒關係，你可以去學校的健康中心。;我沒買什麼東西。;好的，謝謝你的關心。;我沒有多少錢。;冰的和油的最好都別吃。;爸爸比媽媽高一點。;我的頭有一點痛。
+你怎麼了？||8
+我的肚子很不舒服。||6
+你感冒了，現在覺得怎麼樣？||1
+你買了什麼東西？||3
+你最好多休息。||4
+我沒有健康保險怎麼辦？||2
+你有多少錢？||5
+你父母誰高？||7
+
+@3|15|-|chon|Điền từ vào chỗ trống: bệnh và sức khỏe|Chọn từ phù hợp cho từng chỗ trống.
+#opts|最好;頭;喉嚨;病;健康;舒服;休息;睡覺
+Chỗ trống 1: 我感冒的時候，常常___痛||2
+Chỗ trống 2: ___發炎||3
+Chỗ trống 3: 醫生常說生病的時候要多___||7
+Chỗ trống 4: 早一點___||8
+Chỗ trống 5: 他因為沒有___保險||5
+Chỗ trống 6: 所以沒有錢看___||4
+Chỗ trống 7: 肚子不___的時候||6
+Chỗ trống 8: ___別吃冰的、油的東西||1
+
+@3|15|-|sapxep|Sắp xếp từ thành câu|Bấm các mảnh theo đúng thứ tự.
+人 沒有 保險 很貴 健康 的 看病|沒有健康保險的人看病很貴。
+他 只 兩個 小時 了 的 睡 覺|他只睡了兩個小時的覺。
+冰的 東西 我 老師 跟 說 別 吃|老師跟我說別吃冰的東西。
+了 了 三天 痛 的 喉嚨 我|我的喉嚨痛了三天了。
+感冒 會 你 很快 的 好 就|你的感冒很快就會好。
+茶 和 咖啡 把 誰 都 喝 了|誰把茶和咖啡都喝了？
