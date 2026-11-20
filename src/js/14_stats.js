@@ -1,8 +1,8 @@
 /* ================= BÁO CÁO HỌC TẬP: hôm nay · điểm mạnh/yếu · thành quả =================
    Dữ liệu theo dõi: store.p[id].c (số lần đúng) + .w (số lần sai) + .kd (ngày đầu thuộc);
    LOG[ngày].m = {kiểu:[đúng,sai]} · .tm = {chế độ:giây} · .wr = {id:số lần sai hôm đó}; store.ec = số lần nhầm pinyin theo luật. */
-const KIND_NAME={flash:'Thẻ ghi nhớ (tự đánh giá)',ex:'Bài tập (sách bài tập)',quiz:'Trắc nghiệm Hán→Việt',quizv:'Trắc nghiệm Việt→Hán',write:'Viết pinyin',review:'Ôn tập ngắt quãng'};
-const MODE_NAME={flash:'Thẻ ghi nhớ',quiz:'Trắc nghiệm',write:'Viết pinyin',list:'Danh sách',read:'Bài đọc',ex:'Bài tập',gr:'Ngữ pháp',review:'Ôn tập'};
+const KIND_NAME={flash:'Thẻ ghi nhớ (tự đánh giá)',ex:'Bài tập (sách bài tập)',quiz:'Trắc nghiệm Hán→Việt',quizv:'Trắc nghiệm Việt→Hán',write:'Viết pinyin',review:'Ôn tập ngắt quãng','ln-mean':'Nghe → nghĩa','ln-tone':'Nghe → thanh điệu','ln-type':'Nghe & gõ pinyin','ln-sent':'Nghe câu'};
+const MODE_NAME={flash:'Thẻ ghi nhớ',quiz:'Trắc nghiệm',write:'Viết pinyin',list:'Danh sách',read:'Bài đọc',ex:'Bài tập',gr:'Ngữ pháp',review:'Ôn tập',listen:'Luyện nghe'};
 const PY_RULES=[['zh','z'],['ch','c'],['sh','s'],['n','l'],['f','h'],['r','l'],['ang','an'],['eng','en'],['ing','in']];   // các cặp hay nhầm
 const pct=x=>Math.round(x*100)+'%';
 const fmtMin=s=>s<60?s+' giây':Math.round(s/60)+' phút';
@@ -23,7 +23,7 @@ function track(id,ok,kind,typed){
   if(p.k&&!p.kd)p.kd=today();
   d.m=d.m||{};(d.m[kind]=d.m[kind]||[0,0])[ok?0:1]++;
   if(!ok){d.wr=d.wr||{};d.wr[id]=(d.wr[id]||0)+1;
-    if(kind==='write'&&typed){const r=pyConfusion(BYID[id].py,typed);if(r){store.ec=store.ec||{};store.ec[r]=(store.ec[r]||0)+1}}}
+    if((kind==='write'||kind==='ln-type')&&typed){const r=pyConfusion(BYID[id].py,typed);if(r){store.ec=store.ec||{};store.ec[r]=(store.ec[r]||0)+1}}}
 }
 // tiến độ cũ chưa có ngày đầu thuộc → gán ngày học đầu tiên (hoặc hôm nay)
 if(!S.kd1){const first=Object.keys(LOG).filter(k=>LOG[k].s>0).sort()[0]||today();ALL.forEach(w=>{const p=store.p[w.id];if(p&&p.k&&!p.kd)p.kd=first});S.kd1=1;save()}

@@ -57,11 +57,11 @@ function pickVoice(){
     ||tw[0]||vs.find(v=>/zh[-_]HK/i.test(v.lang))||vs.find(v=>/^zh/i.test(v.lang))||null;
 }
 if('speechSynthesis' in window){pickVoice();speechSynthesis.onvoiceschanged=pickVoice}
-function speak(t,manual){
+function speak(t,manual,rate){
   if(isWork()&&manual!==true&&!S.workSpeak)return;   // giao diện làm việc: mặc định không tự đọc to (chỉ đọc khi bấm 🔊); bật "Tự đọc" trong Cài đặt khi dùng tai nghe
   if(!('speechSynthesis' in window)){toast('Trình duyệt không hỗ trợ đọc');return}
   speechSynthesis.cancel();const u=new SpeechSynthesisUtterance(t);
-  u.lang=voice?voice.lang:'zh-TW';if(voice)u.voice=voice;u.rate=.85;speechSynthesis.speak(u);
+  u.lang=voice?voice.lang:'zh-TW';if(voice)u.voice=voice;u.rate=rate||.85;speechSynthesis.speak(u);
 }
 
 /* ---------- state ---------- */

@@ -220,6 +220,22 @@ await r.evaluate(()=>{Object.values(store.p).forEach(c=>{if(c&&c.due!==undefined
 {const seq=[];for(let k=0;k<10;k++){if(await r.$('.done'))break;seq.push(await r.$eval('.board .big-hz',e=>e.textContent).catch(()=>'?'));await r.keyboard.press('Space');await r.waitForTimeout(150);await r.keyboard.press('1');await r.waitForTimeout(700)}
 ok('Ôn tập: thẻ Quên không quay lại sớm hơn giờ hẹn (6 thẻ → mỗi thẻ 1 lần rồi kết thúc)',seq.length===6&&new Set(seq).size===6&&!!await r.$('.done'),seq.join(' '));
 ok('Ôn tập: màn kết thúc báo còn từ đang học hẹn sau vài phút',/đang học, hẹn gặp lại sau/.test(await r.textContent('.done').catch(()=>'')))}
+// 8) Luyện nghe: 4 kiểu, chữ Hán không lộ trước khi trả lời, ghi vào báo cáo
+await r.evaluate(()=>{const b=DATA.books.findIndex(x=>x.lessons.some(l=>(l.readings||[]).some(q=>q.lines.length)));const l=DATA.books[b].lessons.find(l=>(l.readings||[]).some(q=>q.lines.length));openDeck(l._w,'t',[l]);mode='listen';study()});await r.waitForTimeout(400);
+{const res={};
+ for(const k of ['mean','tone','type','sent']){
+  await r.click('[data-lk='+k+']').catch(()=>{});await r.waitForTimeout(350);
+  const leak=await r.evaluate(()=>!!document.querySelector('.board.ln .big-hz'));
+  if(k==='type'){await r.fill('#ans','zzz');await r.press('#ans','Enter');await r.waitForTimeout(250);res[k]={leak,fb:/Chưa|—/.test(await r.textContent('#fb'))}}
+  else{const n=await r.$$eval('.choice',e=>e.length);await r.keyboard.press('1');await r.waitForTimeout(250);res[k]={leak,n,fb:(await r.textContent('#fb')).length>0}}
+ }
+ ok('Luyện nghe: 4 kiểu chạy được, 4 lựa chọn, không lộ chữ Hán trước khi trả lời',Object.values(res).every(x=>!x.leak&&x.fb&&(x.n===undefined||x.n===4)),JSON.stringify(res));
+ const kinds=await r.evaluate(()=>Object.keys((LOG[today()]||{}).m||{}).filter(k=>k.startsWith('ln-')).sort().join(','));
+ ok('Luyện nghe: kết quả vào báo cáo theo từng kiểu (ln-mean, ln-tone, ln-type, ln-sent)',kinds==='ln-mean,ln-sent,ln-tone,ln-type',kinds);
+ await r.click('[data-lr="0.6"]');await r.waitForTimeout(250);
+ ok('Luyện nghe: chọn tốc độ Chậm được lưu',await r.evaluate(()=>S.lnRate===.6));
+ ok('Luyện nghe: có nút "🎧 Luyện nghe" ở trang chủ khi đã có từ thuộc',await r.evaluate(()=>{ALL.slice(0,6).forEach(w=>{P(w.id).k=1});save();home();return !!document.querySelector('#bListen')}));
+}
 ok('Ôn tập: không lỗi JS',rerrs.length===0,rerrs.join(' | '));
 await rc.close();
 }
