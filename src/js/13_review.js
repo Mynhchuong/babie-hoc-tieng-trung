@@ -114,7 +114,7 @@ function reviewStart(){
 }
 const RV_MODES=[['flip','Lật thẻ'],['quiz','Trắc nghiệm'],['write','Gõ pinyin'],['mix','Xen kẽ']];
 function review(queue){
-  const my=gen,stat=[0,0,0,0];let done=0,busy=false;queue.pend=queue.pend||[];   // pend: thẻ đang học chờ đến giờ hẹn (đúng số phút ghi trên nút), không chen lại sau vài thẻ
+  const my=++gen,stat=[0,0,0,0];let done=0,busy=false;queue.pend=queue.pend||[];   // pend: thẻ đang học chờ đến giờ hẹn (đúng số phút ghi trên nút), không chen lại sau vài thẻ
   $('#app').innerHTML=`
   <div class="studyhead">
     <button class="btn" id="bBack">← Trang chủ</button>

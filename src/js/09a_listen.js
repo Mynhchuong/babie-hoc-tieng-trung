@@ -20,7 +20,7 @@ function lnSentences(){
   return out;
 }
 function listen(){
-  const my=gen,sents=lnSentences();
+  const my=++gen,sents=lnSentences();   // ++gen: hủy các hẹn giờ của lần vẽ trước (đổi kiểu/tốc độ khi đang chờ chuyển câu)
   if(!S.lnKind||(S.lnKind==='sent'&&!sents.length))S.lnKind='mean';
   if(!S.lnRate)S.lnRate=.85;
   const kind=S.lnKind;let qs=kind==='sent'?shuffle(sents).slice(0,Math.min(20,sents.length)):order(),i=0,right=0,wrongs=[],locked=false;
@@ -32,7 +32,7 @@ function listen(){
   const bindHead=()=>{
     document.querySelectorAll('[data-lk]').forEach(b=>b.onclick=()=>{S.lnKind=b.dataset.lk;save();listen()});
     document.querySelectorAll('[data-lr]').forEach(b=>b.onclick=()=>{S.lnRate=+b.dataset.lr;save();listen()});
-    $('#lnHint').onchange=e=>{S.lnHint=e.target.checked;save();draw(true)};
+    $('#lnHint').onchange=e=>{S.lnHint=e.target.checked;save();if(!locked)draw(true)};
   };
   const done=()=>{
     celebrate();keyHandler=null;if('speechSynthesis' in window)speechSynthesis.cancel();
@@ -41,9 +41,9 @@ function listen(){
     bindHead();const a=$('#again');if(a)a.onclick=()=>{qs=shuffle(wrongs);wrongs=[];i=0;right=0;draw()};
     $('#restart').onclick=()=>listen();
   };
-  const record=(w,ok,typed)=>{
+  const record=(w,ok,typed,kk)=>{
     logAns();
-    if(w.id){srsPractice(w.id,ok,'ln-'+kind,typed)}
+    if(w.id){srsPractice(w.id,ok,'ln-'+(kk||kind),typed)}
     else{const d=day(today());d.m=d.m||{};(d.m['ln-sent']=d.m['ln-sent']||[0,0])[ok?0:1]++}
     save();
   };
@@ -76,7 +76,7 @@ function listen(){
         const ok=opts[j].ok,btns=document.querySelectorAll('.choice');
         btns.forEach((b,x)=>{if(opts[x].ok)b.classList.add('ok')});
         if(ok){right++;fxGood(btns[j])}else{btns[j].classList.add('bad');wrongs.push(w);fxBad(btns[j])}
-        record(k==='sent'?{}:w,ok);
+        record(k==='sent'?{}:w,ok,'',k);
         $('#fb').innerHTML=showHz(ok?'ok':'bad')+`<div class="small muted" style="margin:6px 4px">${ok?'Chính xác!':'Sai rồi.'} Bấm <kbd>Enter</kbd> để tiếp · <kbd>Space</kbd> nghe lại</div>`;
         setTimeout(()=>{if(gen===my&&locked&&qs[i]===w)say(w.hz)},350);
         if(ok)setTimeout(()=>{if(gen===my&&locked&&qs[i]===w)next()},2200);
@@ -90,7 +90,7 @@ function listen(){
         const v=normPy(inp.value);if(!give&&!v){inp.focus();return}
         locked=true;t0=Date.now();const ok=!give&&pyVariants(w.py).has(v);
         if(ok){right++;fxGood(inp)}else{wrongs.push(w);fxBad(inp)}
-        record(w,ok,give?'':inp.value);
+        record(w,ok,give?'':inp.value,k);
         $('#fb').innerHTML=showHz(ok?'ok':'bad');$('#chk').innerHTML='<span class="i">→</span><b>Câu tiếp</b><kbd>Enter</kbd>';$('#skip').style.display='none';
         setTimeout(()=>{if(gen===my&&locked&&qs[i]===w)say(w.hz)},350);
       };
