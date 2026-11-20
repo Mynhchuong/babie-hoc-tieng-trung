@@ -100,7 +100,7 @@ Biến toàn cục (script thường, không module): `DATA` (thay `/*__DATA__*/
 ## Báo cáo email (Google Apps Script)
 - Ken đã tạo project Apps Script, chạy `caiDat`, deploy Web app (Execute as Me, Anyone). URL nằm trong `config.json`.
 - Sửa `Code.gs` xong phải: Triển khai → Quản lý triển khai → ✏️ → Phiên bản mới (giữ nguyên URL).
-- Sheet "Babie học tiếng Trung - Nhật ký" (tab Nhật ký, Tổng quan); email ~21h hằng ngày (`GIO_GUI_EMAIL`), có cả email "chưa học".
+- Sheet "Babie học tiếng Trung - Nhật ký" (tab Nhật ký, Tổng quan); email ~21h hằng ngày (`GIO_GUI_EMAIL`), có cả email "chưa học". **Ken đã yêu cầu TẮT email (11/2026)**: `Code.gs` có `GUI_EMAIL=false` + hàm `tatEmail()`; Ken phải dán Code.gs mới vào Apps Script rồi chạy `tatEmail` (hoặc xóa trigger `guiBaoCao` ở mục Triggers). Sheet vẫn được ghi.
 
 ## Bài đọc, ôn tập ngắt quãng, giọng đọc (thêm 11/2026)
 - **Bài đọc** (`src/js/12_reading.js`, tab "Bài đọc" ở mỗi bài): dữ liệu `data/bai_doc/`, build gắn vào `lesson.readings`. Tiếng Việt do Claude dịch từ bản Anh trong sách → nên có người đọc lại. Chữ Hán `lang="zh-Hant"`, font nét 400.

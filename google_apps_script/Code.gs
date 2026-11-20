@@ -7,6 +7,7 @@
  */
 
 // ====== TÙY CHỈNH ======
+const GUI_EMAIL = false;           // false = TẮT email tổng kết hằng tối (vẫn ghi Sheet). Bật lại: true rồi chạy caiDat
 const GIO_GUI_EMAIL = 21;          // 21 = khoảng 21:00–22:00 mỗi tối
 const EMAIL_NHAN = '';             // để trống = gửi về chính tài khoản Google đang chạy script
 const TEN = 'Babie';
@@ -34,7 +35,7 @@ function caiDat() {
   ScriptApp.getProjectTriggers().forEach(tr => {
     if (tr.getHandlerFunction() === 'guiBaoCao') ScriptApp.deleteTrigger(tr);
   });
-  ScriptApp.newTrigger('guiBaoCao').timeBased().everyDays(1).atHour(GIO_GUI_EMAIL).inTimezone(TZ).create();
+  if (GUI_EMAIL) ScriptApp.newTrigger('guiBaoCao').timeBased().everyDays(1).atHour(GIO_GUI_EMAIL).inTimezone(TZ).create();
   Logger.log('Xong! Sheet: https://docs.google.com/spreadsheets/d/' + id);
   Logger.log('Bước tiếp: Deploy > New deployment > Web app (Execute as: Me, Who has access: Anyone)');
 }
@@ -89,6 +90,7 @@ function fmtDate_(v) {
 
 // ---- Email tổng kết mỗi tối ----
 function guiBaoCao() {
+  if (!GUI_EMAIL) return;
   const ss = ss_();
   const rows = ss.getSheetByName('Nhật ký').getDataRange().getValues().slice(1)
     .map(r => ({ k: fmtDate_(r[0]), m: Number(r[1]) || 0, a: r[2], f: r[3], t: r[4], l: r[5] }));
@@ -141,5 +143,10 @@ function guiBaoCao() {
   MailApp.sendEmail({ to, subject, htmlBody: html, name: 'Halken nhắc Babie học ♥' });
 }
 
-// Chạy tay để thử email ngay
+// Chạy tay để thử email ngay (cần đặt GUI_EMAIL = true)
 function thuGuiEmail() { guiBaoCao(); }
+
+// Chạy tay 1 lần để gỡ lịch gửi email hằng tối
+function tatEmail() {
+  ScriptApp.getProjectTriggers().forEach(tr => { if (tr.getHandlerFunction() === 'guiBaoCao') ScriptApp.deleteTrigger(tr); });
+}
