@@ -5,8 +5,8 @@ function flash(q){
     if(i>=cards.length){
       celebrate();
       $('#stage').innerHTML=`<div class="card gold done">${ic('doll-cheer','done-doll')}<div class="score">${cards.length-unknown.length}/${cards.length}</div>
-      <p>từ đã thuộc trong lượt này</p><div class="actions">
-      ${unknown.length?`<button class="btn primary big-l" id="again">🔁 Ôn lại ${unknown.length} từ chưa thuộc</button>`:''}
+      <p>từ nhớ được trong lượt này</p><div class="actions">
+      ${unknown.length?`<button class="btn primary big-l" id="again">🔁 Ôn lại ${unknown.length} từ chưa nhớ</button>`:''}
       <button class="btn big-l" id="restart">↺ Học lại từ đầu</button></div></div>`;
       const a=$('#again');if(a)a.onclick=()=>flash(shuffle(unknown));$('#restart').onclick=()=>flash();return}
     const w=cards[i];flipped=false;busy=false;
@@ -15,17 +15,17 @@ function flash(q){
     <div class="progress"><span>Thẻ ${i+1} / ${cards.length}</span><div class="bar"><i style="width:${i*100/cards.length}%"></i></div>
       ${P(w.id).k?'<span class="pill">đã thuộc</span>':''}</div>
     <div class="flash enter ${dir||''}" id="fc">
-      <div class="stamp yes">ĐÃ THUỘC ✓</div><div class="stamp no">CHƯA THUỘC ✗</div>
+      <div class="stamp yes">NHỚ ✓</div><div class="stamp no">CHƯA NHỚ ✗</div>
       <div class="in">
-        <div class="board face front"><span class="corner">${S.front=='hz'?'Chữ Hán':'Tiếng Việt'}</span>${front}<div class="tap-hint">👆 Bấm để lật · kéo phải = thuộc · kéo trái = chưa</div></div>
+        <div class="board face front"><span class="corner">${S.front=='hz'?'Chữ Hán':'Tiếng Việt'}</span>${front}<div class="tap-hint">👆 Bấm để lật · kéo phải = nhớ · kéo trái = chưa</div></div>
         <div class="board face back"><span class="corner">Đáp án</span><button class="spk" data-s title="Đọc lại">🔊</button>
           <div class="big-hz sm">${esc(w.hz)}</div><div class="py">${esc(w.py)}</div><div class="divider"></div><div class="vi">${esc(w.vi)}</div></div>
       </div></div>
     <div class="fc-actions">
       <button class="btn big" id="prev" ${i?'':'disabled'}><span class="i">←</span><b>Từ trước</b><kbd>←</kbd></button>
-      <button class="btn big no" id="no"><span class="i">✗</span><b>Chưa thuộc</b><kbd>1</kbd></button>
+      <button class="btn big no" id="no"><span class="i">✗</span><b>Chưa nhớ</b><kbd>1</kbd></button>
       <button class="btn big primary" id="flipb"><span class="i">⟲</span><b>Lật thẻ</b><kbd>Space</kbd></button>
-      <button class="btn big yes" id="yes"><span class="i">✓</span><b>Đã thuộc</b><kbd>2</kbd></button>
+      <button class="btn big yes" id="yes"><span class="i">✓</span><b>Nhớ rồi</b><kbd>2</kbd></button>
       <button class="btn big starb ${P(w.id).st?'on':''}" id="st"><span class="i">★</span><b>${P(w.id).st?'Đã đánh dấu':'Đánh dấu'}</b><kbd>S</kbd></button>
     </div>`;
     const fc=$('#fc');
@@ -44,7 +44,7 @@ function flash(q){
       else{fc.style.transform='';fc.querySelectorAll('.stamp').forEach(x=>x.style.opacity=0)}};
     fc.querySelector('[data-s]').onclick=e=>{e.stopPropagation();speak(w.hz,true)};
     $('#flipb').onclick=doFlip;
-    $('#prev').onclick=()=>{i--;draw('from-left')};
+    $('#prev').onclick=()=>{if(busy)return;i--;draw('from-left')};
     $('#no').onclick=()=>mark(0);$('#yes').onclick=()=>mark(1);
     $('#st').onclick=()=>toggleStar();
     if('speechSynthesis' in window)speechSynthesis.cancel();
@@ -53,7 +53,7 @@ function flash(q){
     if(p.st){sfx('ok');burst(b,8)}};
   const mark=k=>{
     if(busy||!cards[i])return;busy=true;
-    const w=cards[i],p=P(w.id);p.k=k;logAns();if(!k){p.w++;unknown.push(w)}srsPractice(w.id,!!k,'flash');save();
+    const w=cards[i],p=P(w.id);logAns();if(!k){p.w++;unknown.push(w)}srsPractice(w.id,!!k,'flash');save();
     const fc=$('#fc'),btn=k?$('#yes'):$('#no');
     if(k){fxGood(btn)}else{sfx('no');combo=0;mascot('bad')}
     fc.style.transition='transform .35s ease-in, opacity .35s';fc.style.transform=`translateX(${k?520:-520}px) rotate(${k?24:-24}deg)`;fc.style.opacity=0;

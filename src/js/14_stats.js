@@ -129,11 +129,28 @@ function rpAll(){
   <h4>Từ mới thuộc theo tuần</h4><div class="fcast wide">${wk.map(x=>`<div><em>${x.n||''}</em><i style="height:${Math.round(x.n*50/wmx)+3}px"></i><span>${x.e.getDate()}/${x.e.getMonth()+1}</span></div>`).join('')}</div>
   <h4>Huy hiệu (${B.filter(b=>b.have).length}/${B.length})</h4><div class="badges">${B.map(b=>`<div class="bdg ${b.have?'on':''}" title="${esc(b.name)}"><span>${b.icon}</span><b>${esc(b.name)}</b><small>${b.have?'Đã đạt ✓':Math.floor(b.cur*10)/10+'/'+b.need}</small></div>`).join('')}</div>`;
 }
+// ---- TOCFL: từ của app theo cấp của danh sách 華語八千詞 (build gắn sẵn DATA.toc) ----
+const TOC_ROWS=[[[0,1],'準備級','dự bị (trước A1)'],[[2],'入門級','A1'],[[3],'基礎級','A2'],[[4],'進階級','B1'],[[5],'高階級','B2'],[[6],'流利級','C1–C2']];
+function tocStats(){
+  const T=DATA.toc;if(!T)return null;
+  return TOC_ROWS.map(([ix,name,cefr])=>{const app=new Set(),known=new Set(),ws=[];
+    ALL.forEach(w=>{const x=T.w[w.id];if(!x||!ix.includes(x[0]))return;if(!app.has(x[1]))ws.push(w);app.add(x[1]);if((store.p[w.id]||{}).k)known.add(x[1])});   // ws: 1 từ/mục TOCFL (bỏ trùng giữa các sách)
+    return {name,cefr,n:ix.reduce((a,i)=>a+T.n[i],0),app:app.size,known:known.size,ws}});
+}
+function rpToc(){
+  const st=tocStats();if(!st)return '<p class="muted">Bản này chưa có danh sách TOCFL.</p>';
+  return `<p class="small">TOCFL (華語文能力測驗) thi <b>Nghe</b> và <b>Đọc</b>. Nhiều chương trình đại học dạy bằng tiếng Trung ở Đài Loan yêu cầu khoảng <b>進階級 (B1)</b> trở lên — nhớ xem yêu cầu cụ thể của trường định nộp.</p>
+  ${st.map((r,i)=>`<div class="toc-row"><div class="toc-h"><b lang="zh-Hant">${r.name}</b> <span class="muted small">${r.cefr}</span><span class="spacer"></span><span class="small"><b>${r.known}</b>/${r.n} từ đã thuộc</span></div>
+    <div class="rbar g"><i style="width:${r.n?Math.round(r.known*100/r.n):0}%"></i></div>
+    <div class="toc-f muted small">App có ${r.app} từ của cấp này (${r.n?Math.round(r.app*100/r.n):0}%)${r.ws.length?` <button class="btn" data-toc="${i}">Ôn ${r.ws.length} từ cấp này</button>`:''}</div></div>`).join('')}
+  <p class="muted small">Danh sách 8000 từ TOCFL bản 2023 (SC-TOP). Từ đã thuộc = nhớ lại được ở phần Ôn tập.</p>`;
+}
 function showReport(tab=1){
-  const T=[['Hôm nay',rpToday],['Điểm mạnh · yếu',rpSw],['Thành quả',rpAll]];
+  const T=[['Hôm nay',rpToday],['Điểm mạnh · yếu',rpSw],['Thành quả',rpAll],['🎓 TOCFL',rpToc]];
   const m=modal(`<h3>${ic('diamond','',"width:34px;height:34px;vertical-align:-8px")} Báo cáo học tập</h3>
     <div class="tabs rp-tabs">${T.map((t,i)=>`<button class="tab ${i+1==tab?'on':''}" data-rp="${i+1}">${t[0]}</button>`).join('')}</div><div id="rpBody"></div>`);
   const show=n=>{m.querySelectorAll('[data-rp]').forEach(b=>b.classList.toggle('on',+b.dataset.rp===n));$('#rpBody').innerHTML=T[n-1][1]();
-    const hb=$('#rpHard');if(hb)hb.onclick=()=>{m.remove();openDeck(hardWords().map(r=>r.x),'💔 Từ yếu nhất')}};
+    const hb=$('#rpHard');if(hb)hb.onclick=()=>{m.remove();openDeck(hardWords().map(r=>r.x),'💔 Từ yếu nhất')};
+    m.querySelectorAll('[data-toc]').forEach(b=>b.onclick=()=>{const r=tocStats()[+b.dataset.toc];m.remove();openDeck(r.ws,`🎓 TOCFL ${r.name} (${r.cefr})`)})};
   m.querySelectorAll('[data-rp]').forEach(b=>b.onclick=()=>show(+b.dataset.rp));show(tab);
 }

@@ -1,0 +1,30 @@
+/* ---------- Học hôm nay (ô ở trang chủ + thanh các bước khi học) ---------- */
+.plan-box{display:flex;flex-direction:column;justify-content:center;gap:14px;padding:20px 22px;background:#fff;border-radius:26px;border:3px solid #ffc4df;box-shadow:0 6px 0 #f5a3cb}
+.plan-box>div{display:flex;flex-direction:column;gap:8px}
+.plan-box b{font-family:var(--fun);font-weight:800;font-size:19px;color:var(--hot)}
+.plan-box span{display:flex;flex-wrap:wrap;align-items:center;gap:6px;font-size:14px;color:var(--ink);font-weight:600}
+.plan-box span i{font-style:normal;background:var(--soft);border-radius:99px;padding:4px 12px}
+.plan-box span i.ok{background:#e3f8dc;color:#2f7d22}
+.plan-box span em{font-style:normal;color:var(--muted)}
+.plan-box.ok span{display:block;font-weight:500;color:var(--muted)}
+.plan-box .btn{align-self:flex-start}
+.plan-box .btn.big-l{font-size:18px;padding:14px 30px}
+.plan-bar{display:flex;align-items:center;flex-wrap:wrap;gap:8px 12px;margin:12px 0 4px;padding:10px 14px;background:#fff;border-radius:18px;border:2px solid #ffc4df}
+.plan-bar>b{font-family:var(--fun);font-weight:800;color:var(--hot)}
+.plan-bar ol{display:flex;flex-wrap:wrap;gap:6px;margin:0;padding:0;list-style:none;flex:1}
+.plan-bar li{font-size:13px;font-weight:700;padding:4px 11px;border-radius:99px;background:var(--soft);color:var(--muted)}
+.plan-bar li.on{background:var(--hot);color:#fff}
+.plan-bar li.ok{background:#e3f8dc;color:#2f7d22}
+.dash2{display:grid;grid-template-columns:minmax(0,1fr) 340px;gap:18px;align-items:start;margin-top:24px}
+.dash2>.duel{margin:0}
+.dash2>.cal:only-child{max-width:420px}
+/* Cài đặt chia nhóm */
+.modal .set-h{margin-top:22px;padding-top:14px;border-top:2px dashed #ffd0e6;font-size:19px}
+.modal h4{margin:14px 0 6px;font-family:var(--fun);font-weight:800;font-size:16px;color:var(--deep)}
+.set-adv{margin-top:22px;border:2px solid #ffd0e6;border-radius:16px;padding:10px 14px}
+.set-adv summary{cursor:pointer;font-family:var(--fun);font-weight:800;color:var(--deep);font-size:16px}
+@media (max-width:1000px){.dash2{grid-template-columns:1fr}}
+@media (max-width:640px){header.top .hl{display:none}.plan-bar ol{flex-basis:100%;order:3}}
+.modal>.card>h3:first-child+.set-h{border-top:0;margin-top:4px;padding-top:0}
+.modal select{border:2px solid #ffc4df;border-radius:12px;padding:6px 10px;background:#fff;color:var(--ink);font:inherit;font-size:14px;max-width:100%}
+@media (max-width:760px){.dash .plan-box{order:-1}}

@@ -4,7 +4,7 @@ function quiz(){
   const pool=deck.length>=4?deck:ALL;
   const draw=()=>{
     if(i>=qs.length){
-      celebrate();$('#stage').innerHTML=`<div class="card gold done">${ic('doll-cheer','done-doll')}<div class="score">${right}/${qs.length}</div><p>câu đúng</p>
+      keyHandler=null;celebrate();$('#stage').innerHTML=`<div class="card gold done">${ic('doll-cheer','done-doll')}<div class="score">${right}/${qs.length}</div><p>câu đúng</p>
       <div class="actions">${wrongs.length?`<button class="btn primary" id="again">Làm lại ${wrongs.length} câu sai</button>`:''}<button class="btn" id="restart">Làm lại tất cả</button></div></div>`;
       const a=$('#again');if(a)a.onclick=()=>{qs=shuffle(wrongs);wrongs=[];i=0;right=0;draw()};
       $('#restart').onclick=()=>quiz();return}
@@ -27,7 +27,7 @@ function quiz(){
       const ok=opts[k].id===w.id;const btns=document.querySelectorAll('.choice');
       btns.forEach((b,j)=>{if(opts[j].id===w.id)b.classList.add('ok')});
       const p=P(w.id);
-      logAns();if(ok){right++;p.k=1;fxGood(btns[k])}else{btns[k].classList.add('bad');p.w++;p.k=0;wrongs.push(w);fxBad(btns[k])}
+      logAns();if(ok){right++;fxGood(btns[k])}else{btns[k].classList.add('bad');p.w++;wrongs.push(w);fxBad(btns[k])}
       srsPractice(w.id,ok,askHz?'quiz':'quizv');save();
       $('#fb').innerHTML=`<div class="feedback ${ok?'ok':'bad'}">${ok?'Chính xác!':'Sai rồi.'} <b style="font-family:var(--hz)">${esc(w.hz)}</b> ${esc(w.py)} = ${esc(w.vi)} <span class="small">— bấm <kbd>Enter</kbd> để tiếp</span></div>`;
       if(!askHz)speak(w.hz);

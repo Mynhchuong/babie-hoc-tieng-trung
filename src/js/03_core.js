@@ -57,8 +57,21 @@ function pickVoice(){
     ||tw[0]||vs.find(v=>/zh[-_]HK/i.test(v.lang))||vs.find(v=>/^zh/i.test(v.lang))||null;
 }
 if('speechSynthesis' in window){pickVoice();speechSynthesis.onvoiceschanged=pickVoice}
+// giọng thật của sách cho từng từ (DATA.wa = id có file audio/w<id>.mp3) — tra theo chữ Hán nên từ trùng ở sách khác cũng dùng được
+const WA_HZ={};{const wa=new Set(DATA.wa||[]);ALL.forEach(w=>{if(wa.has(w.id)&&!WA_HZ[w.hz])WA_HZ[w.hz]=w.id})}
+let curAud=null;
 function speak(t,manual,rate){
   if(isWork()&&manual!==true&&!S.workSpeak)return;   // giao diện làm việc: mặc định không tự đọc to (chỉ đọc khi bấm 🔊); bật "Tự đọc" trong Cài đặt khi dùng tai nghe
+  const id=WA_HZ[t];
+  if(id){
+    if('speechSynthesis' in window)speechSynthesis.cancel();if(curAud)curAud.pause();
+    const a=curAud=new Audio(`audio/w${id}.mp3`);a.playbackRate=rate&&rate<.8?.75:1;let fb=false;
+    const tts=()=>{if(fb||curAud!==a)return;fb=true;speakTTS(t,rate)};   // máy chưa có file (chưa cập nhật) → giọng máy
+    a.onerror=tts;a.play().catch(e=>{if(e&&e.name!=='AbortError')tts()});return;
+  }
+  speakTTS(t,rate);
+}
+function speakTTS(t,rate){
   if(!('speechSynthesis' in window)){toast('Trình duyệt không hỗ trợ đọc');return}
   speechSynthesis.cancel();const u=new SpeechSynthesisUtterance(t);
   u.lang=voice?voice.lang:'zh-TW';if(voice)u.voice=voice;u.rate=rate||.85;speechSynthesis.speak(u);

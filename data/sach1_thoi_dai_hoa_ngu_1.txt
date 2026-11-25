@@ -6,7 +6,7 @@
 叫|jiào|tên là, gọi là
 姓|xìng|họ (là)
 很|hěn|rất
-可愛|kěài|dễ thương
+可愛|kě'ài|dễ thương
 哪|nǎ / něi|nào
 國|guó|nước, quốc gia
 妳|nǐ|bạn (nữ)
@@ -599,7 +599,7 @@
 父親|fùqīn|cha, phụ thân
 母親|mǔqīn|mẹ, mẫu thân
 兒子|érzi|con trai
-女兒|nǚér|con gái
+女兒|nǚ'ér|con gái
 談|tán|nói chuyện, bàn
 談話|tánhuà|trò chuyện
 自己|zìjǐ|tự mình, bản thân

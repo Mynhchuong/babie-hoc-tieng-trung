@@ -60,7 +60,7 @@ for k, bk in books.items():
 # ---- 1c. Bài tập (sách bài tập): data/bai_tap/*.txt ----
 # "@<sách>|<bài>|<mã nghe hoặc ->|<loại: tone|chon|sapxep|theo>|<tiêu đề Việt>|<hướng dẫn Việt>" rồi các dòng của bài tập:
 #   tone:   chữ Hán|pinyin đúng                     chon: câu hỏi|lựa chọn1;lựa chọn2;..|đáp án (số, từ 1)   (lựa chọn trống = dùng dòng #opts)
-#   sapxep: các mảnh (cách nhau bởi dấu cách, đã xáo)|câu đúng      theo: chữ Hán|pinyin|nghĩa Việt (nghe và đọc theo)
+#   sapxep: các mảnh (cách nhau bởi dấu cách, đã xáo)|câu đúng (nhiều thứ tự đúng: "câu 1;câu 2")      theo: chữ Hán|pinyin|nghĩa Việt (nghe và đọc theo)
 #   "#opts|A;B;C" lựa chọn chung · "#text|nội dung" đoạn văn/khung đọc · "~|chữ Hán|nghĩa Việt" lời thoại của bài nghe (hiện sau khi làm xong)
 n_ex = 0
 for path in sorted(glob.glob(os.path.join(ROOT, 'data', 'bai_tap', '*.txt'))):
@@ -138,6 +138,34 @@ for path in sorted(glob.glob(os.path.join(ROOT, 'data', 'ngu_phap', '*.txt'))):
                     assert len(p) == 2, f'Sai định dạng sapxep ({path}): {line}'; curex['items'].append(p)
 data = {'books': [books[k] for k in sorted(books, key=lambda k: BOOK_ORDER.index(k) if k in BOOK_ORDER else 99 + k)]}
 total = sum(len(l['words']) for b in data['books'] for l in b['lessons'])
+# giọng thật từng từ (cat_tu_audio.py → audio/w<ID từ>.mp3): app phát file này trước, thiếu mới dùng giọng máy
+data['wa'] = sorted(os.path.basename(f)[1:-4] for f in glob.glob(os.path.join(ROOT, 'audio', 'w*-*-*.mp3')))
+print(f'Giọng thật từng từ: {len(data["wa"])} từ')
+
+# ---- TOCFL: gắn cấp cho từng từ theo danh sách 華語八千詞 (data/tocfl/tocfl_202307.txt) ----
+# data['toc'] = {'n': [số từ mỗi cấp], 'w': {id từ: [cấp, số thứ tự mục TOCFL]}} · cấp 0..6 = 準備1, 準備2, A1, A2, B1, B2, C
+TOC_LV = ['0a', '0b', '1', '2', '3', '4', '5']
+def _forms(h):   # "一下(子)/一下子兒" -> {一下, 一下子, 一下子兒}
+    out = set()
+    for x in h.split('/'):
+        x = x.strip()
+        out.add(re.sub(r'[（(][^）)]*[）)]', '', x)); out.add(re.sub(r'[（）()]', '', x))
+    return {re.sub(r'[^\u3400-\u9fff]', '', x) for x in out} - {''}
+toc_n, toc_of = [0] * len(TOC_LV), {}
+tf = os.path.join(ROOT, 'data', 'tocfl', 'tocfl_202307.txt')
+if os.path.exists(tf):
+    for i, line in enumerate(l for l in open(tf, encoding='utf-8') if l.strip() and not l.startswith('//')):
+        lv, hz, _py = line.rstrip('\n').split('|')
+        k = TOC_LV.index(lv); toc_n[k] += 1
+        for f in _forms(hz): toc_of.setdefault(f, (k, i))   # cùng chữ ở 2 cấp → lấy cấp thấp (xuất hiện trước)
+    tw = {}
+    for b in data['books']:
+        for l in b['lessons']:
+            for j, w in enumerate(l['words']):
+                hit = [toc_of[f] for f in _forms(w[0]) if f in toc_of]
+                if hit: tw[f"{b['id']}-{l['n']}-{j}"] = list(min(hit))
+    data['toc'] = {'n': toc_n, 'w': tw}
+    print(f'TOCFL: {len(tw)}/{total} từ của app có trong danh sách 8000 từ')
 print(f'{len(data["books"])} cuốn, {total} từ, {n_read} bài đọc, {n_ex} bài tập, {n_gr} điểm ngữ pháp')
 
 # ---- 2. Tạo trang HTML ----

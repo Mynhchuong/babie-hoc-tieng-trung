@@ -22,6 +22,8 @@ data/sach1_thoi_dai_hoa_ngu_1.txt   Từ vựng 時代華語 1 (15 bài, 726 t�
 data/sach3_dang_dai_trung_van_1.txt  Từ vựng 當代中文課程 1 (cuốn cơ bản, sách ID 3; 15 bài, 569 từ). Nghĩa Việt do Claude dịch → nên có người đọc lại.
 data/sach2_dang_dai_trung_van_2.txt  Từ vựng 當代中文課程 2 (15 bài, 657 từ; mỗi bài = Vocabulary I + II gồm cả mục People/Names/Phrases). Nghĩa Việt do Claude dịch từ bản Anh trong sách → nên có người đọc lại. Chưa có bài đọc/file nghe cho sách 2.
 data/bai_doc/*.txt                  Bài đọc/đối thoại (mã nghe 01-1-1…): chữ Hán|pinyin|nghĩa Việt; 短文 mỗi đoạn 1 dòng. Sách 1: 44 mục
+cat_tu_audio.py                     Cắt giọng thật TỪNG TỪ từ track Từ vựng (02/04) → audio/w<ID từ>.mp3 (xem mục Học hôm nay…)
+data/tocfl/tocfl_202307.txt         Danh sách TOCFL 華語八千詞 2023 (cấp|chữ Hán|pinyin) — build gắn cấp cho từ
 audio/                              File nghe <mã nghe>.mp3 — build chép vào dist/audio + bộ cài + dist/update; thiếu thì dùng giọng máy. ⚠️ NẰM TRONG .gitignore (bản quyền sách, repo public) — không commit/push. Tạo bằng `python3 nen_audio.py "<thư mục nguồn>" d1` (ffmpeg, mono 48kbps, ~27MB cho 60 file)
 nen_audio.py                        Nén file nghe sách: chỉ lấy track 01–04 mỗi bài (01 Đối thoại 1 · 02 Từ vựng 1 · 03 Đối thoại 2 · 04 Từ vựng 2); track 05+ là luyện phát âm, bỏ
 src/template.html                   Khung HTML (placeholder /*__CSS__*/, <!--__ICONS__-->, /*__JS__*/)
@@ -33,7 +35,7 @@ config.json                         {"report_url": "<Apps Script web app URL>"}
 windows/installer_head.bat          Đầu bộ cài; build.py nối zip base64 sau dòng ::PAYLOAD::
 windows/he_thong/                   Script chạy trên máy bồ (xem mục Windows)
 google_apps_script/Code.gs          Nhận báo cáo + gửi email (đã deploy, xem mục Báo cáo)
-test_tu_dong.js                     Test Playwright 31 mục (npm test)
+test_tu_dong.js                     Test Playwright ~200 mục (npm test)
 .vscode/                            tasks: Build (Cmd+Shift+B), Xem thử, Chạy test, Mở dist
 ```
 Không có trong repo: 2 PDF sách gốc (`時代華語_1課程.pdf` – bản scan, `當代中文課程2_-_課本.pdf` – có text layer nhưng OCR nhiễu). Hỏi Ken nếu cần.
@@ -43,7 +45,7 @@ Không có trong repo: 2 PDF sách gốc (`時代華語_1課程.pdf` – bản s
 python3 build.py                 # → dist/On_Tieng_Trung.html + dist/Babie_hoc_tieng_Trung.zip
 open dist/On_Tieng_Trung.html    # xem thử
 npm install && npx playwright install chromium   # lần đầu
-npm test                         # 31/31 phải pass (test tự giả lập script.google.com)
+npm test                         # tất cả phải pass (test tự giả lập script.google.com, Firebase)
 ```
 Gửi `dist/Babie_hoc_tieng_Trung.zip` cho bồ → bồ mở zip, bấm đúp `BAM_DUP_VAO_DAY_DE_CAI.bat` = cài/cập nhật đè (giữ tiến độ + giờ nhắc).
 
@@ -145,6 +147,15 @@ Biến toàn cục (script thường, không module): `DATA` (thay `/*__DATA__*/
 - Bài đọc `data/bai_doc/sach3_bai_doc.txt`: mỗi bài 4 mục khớp 4 track — `d1-LL-01` Đối thoại 1, `d1-LL-02` đọc Từ vựng 1 (không có dòng thoại, chỉ phát audio), `d1-LL-03` Đối thoại 2, `d1-LL-04` đọc Từ vựng 2. App hiển thị mã bỏ tiền tố (`01-01`) cho khớp mã in trong sách (`codeOf`). Tiền tố `d1-` để khỏi trùng với mã của cuốn 當代中文2 (cũng đánh `01-01…`, chưa có file nghe → tiền tố `d2-`).
 - PDF nguồn nằm ở `~/Documents/Phồn thể/` (課本 + 作業本 + file nghe 課本 141 file). Vocab 15 bài: Vocab I bắt đầu ở các trang PDF 30,52,73,94,114,132,161,189,211,231,253,275,299,329,353; Vocab II 33,55,75,96,117,135,164,191,214,234,256,278,303,332,357. Đối thoại có chữ Hán + pinyin ngay trên trang (từ bài 6 có thêm khung "Text in Pinyin" riêng); đối thoại có thể bắt đầu từ trang trước trang tiêu đề bài.
 - Gói cài giờ ~19MB (.bat ~25MB) vì có file nghe. **Chưa thử bộ cài lớn này trên Windows thật** (PowerShell đọc cả file bằng ReadAllLines rồi giải nén base64). Nếu máy bồ lỗi → tách file nghe ra khỏi bộ cài, dùng kênh tự cập nhật.
+
+## Học hôm nay · luật "đã thuộc" · giọng thật · ghép câu · TOCFL (thêm 24/11/2026, sau đợt rà soát bằng 4 agent)
+- **"▶ Học hôm nay"** (`src/js/06a_plan.js`, ô `planBox()` cạnh thẻ chào ở trang chủ): ôn từ đến hạn → `S.newPer` (mặc định 8) từ mới của bài đang học (`planLesson()`: S.last nếu còn từ chưa vào sổ, không thì bài đầu tiên còn từ mới) → luyện nghe các từ đó (+8 từ đã thuộc) → ôn lại từ mới. Lưu ở `S.plan` (theo ngày); `PLAN_ON` (không lưu) quyết định có hiện `planBar()` ở đầu màn học/ôn — `home()` tắt nó. Xong thì `LOG[ngày].pl=1`.
+- **Luật "đã thuộc" mới**: `p.k` = thẻ đã qua bước học của sổ ôn (`s==='r'`). Đúng ở chế độ học (thẻ/trắc nghiệm/viết/nghe) chỉ đưa từ vào sổ ở bước học (`s:'l', ls:1`, hẹn 10 phút); phải nhớ lại ở Ôn tập (`srsGrade`) mới thành thuộc. Sai lúc học KHÔNG gỡ thuộc (chỉ gọi ôn sớm). Migration 1 lần `S.k2`. Nút thẻ ghi nhớ đổi thành "Chưa nhớ / Nhớ rồi". ⇒ "từ mới thuộc" của thi đua thường được tính vào hôm sau.
+- **Giọng thật từng từ**: `python3 cat_tu_audio.py "<thư mục 課本>" 3` cắt track 02/04 (nhịp "số → nghỉ ngắn → từ → nghỉ dài"; bài nào số đoạn ≠ số từ thì bỏ qua) → `audio/w3-<bài>-<i>.mp3` (569 từ, 3,3MB, đã kiểm bằng ASR 90 mẫu). Tên phẳng vì `cap_nhat.ps1` chỉ nhận `audio/<tên>`. Build ghi `DATA.wa`; `speak()` tra `WA_HZ[chữ Hán]` → phát file (từ trùng chữ ở sách khác cũng dùng), lỗi/thiếu file → `speakTTS()`. File này được đóng vào bộ cài (nhỏ).
+- **Ghép câu tự sinh** (`autoSx(l)` trong 12a_exercise.js): câu 1 dòng 4–18 chữ trong bài đọc (không có chữ Latin/số) → cắt mảnh theo từ vựng của app (khớp dài nhất, chữ lạ đứng riêng), 3–9 mảnh, tối đa 8 câu/bài, hiện nghĩa Việt làm đề; id `sx<sách>-<bài>`. Tab "Bài tập" giờ có ở mọi bài có bài đọc. Bài sắp xếp nhận nhiều thứ tự đúng: cột đáp án `câu 1;câu 2`.
+- **TOCFL** (tab "🎓 TOCFL" trong Báo cáo, `tocStats()` ở 14_stats.js): build gắn `DATA.toc = {n:[số từ 7 cấp], w:{id:[cấp, mục]}}` từ `data/tocfl/` (1642/1952 từ khớp). Hiện thuộc/tổng theo cấp 準備·A1·A2·B1·B2·C + nút ôn theo cấp. Nguồn: github.com/ivankra/tocfl (repo không ghi giấy phép; dữ liệu gốc là danh sách công khai của SC-TOP).
+- **Trang chủ/Cài đặt mới**: đầu trang chỉ còn Báo cáo/Nhật ký/Cài đặt (điện thoại chỉ icon); nút đổi giao diện chỉ còn trong Cài đặt → "Nâng cao" (`<details class="set-adv">`, tự mở ở giao diện làm việc; test phải mở nó trước khi bấm). Thi đua + lịch xuống cuối trang (`.dash2`). Bỏ thẻ bài nghiêng 3D + số đếm tăng dần. Esc đóng hộp thoại.
+- **Gộp dữ liệu** (`mergeStores`): từng từ lấy bản nhiều lịch sử hơn (`cardWt`, ô trống do `P()` tạo không bao giờ thắng), từng ngày gộp theo trường (`mergeMax`), gộp cả `ex/ec/bd`. `replaceStoreAndReload` đặt `ver=APP_VER` (khỏi báo nhầm "đã cập nhật").
 
 ## Việc còn mở
 1. **Repo đang PUBLIC** mà có `config.json` chứa URL Apps Script → Ken chưa trả lời có chuyển Private không. Hỏi lại / nhắc.

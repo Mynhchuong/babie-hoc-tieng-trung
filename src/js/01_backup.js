@@ -4,13 +4,29 @@
    • Máy trống mà có bản sao → tự khôi phục. Có file tien_do_hoc.json → gộp, không ghi đè. */
 const BK='bk:';
 const rankOf=o=>o?Object.keys(o.p||{}).filter(k=>{const c=o.p[k];return c&&(c.k||c.w||c.c||c.due!==undefined)}).length+Object.keys(o.log||{}).length:0;
-// gộp 2 bản dữ liệu: bản mới hơn làm gốc (cài đặt…), bổ sung từ/ngày/nghĩa còn thiếu từ bản kia. add = số mục được bổ sung
+// gộp 2 bản dữ liệu: bản mới hơn làm gốc (cài đặt…); từng từ lấy bản có nhiều lịch sử hơn (ô trống {k:0,w:0,st:0} do P() tạo không bao giờ thắng),
+// từng ngày gộp theo từng trường (lấy số lớn hơn), điểm bài tập/huy hiệu gộp hết. add = số mục được bổ sung
+const cardWt=c=>c?(c.rp||0)*4+(c.c||0)+(c.w||0)+(c.k?3:0)+(c.due!==undefined?1:0):0;
+function mergeMax(x,y,k){   // gộp 2 giá trị cùng chỗ trong nhật ký ngày
+  if(x==null)return y;if(y==null)return x;
+  if(typeof x==='number'&&typeof y==='number')return Math.max(x,y);
+  if(typeof x==='string'&&typeof y==='string')return k==='f'?(x<y?x:y):(x>y?x:y);   // f = giờ bắt đầu (sớm nhất), t = giờ kết thúc
+  if(Array.isArray(x)&&Array.isArray(y))return x.every(v=>typeof v==='number')&&y.every(v=>typeof v==='number')?Array.from({length:Math.max(x.length,y.length)},(_,i)=>Math.max(x[i]||0,y[i]||0)):[...new Set([...x,...y])];
+  if(typeof x==='object'&&typeof y==='object'){const o=Object.assign({},x);for(const kk in y)o[kk]=mergeMax(x[kk],y[kk],kk);return o}
+  return x;
+}
 function mergeStores(a,b){
   const ra=rankOf(a),rb=rankOf(b),newer=ra&&!rb?a:rb&&!ra?b:((a.updated||0)>=(b.updated||0)?a:b),older=newer===a?b:a;
   const m=JSON.parse(JSON.stringify(newer));let add=0;m.p=m.p||{};m.s=m.s||{};m.log=m.log||{};m.e=m.e||{};
-  for(const id in (older.p||{}))if(!m.p[id]){m.p[id]=older.p[id];add++}
-  for(const k in (older.log||{})){const x=m.log[k],y=older.log[k];if(!x||(y.s||0)>(x.s||0)){m.log[k]=y;add++}}
+  for(const id in (older.p||{})){const x=m.p[id],y=older.p[id];if(!y)continue;
+    if(cardWt(y)>cardWt(x)){m.p[id]=Object.assign({},y,{st:(x&&x.st)||y.st||0});add++}
+    else if(x&&y.st&&!x.st){x.st=y.st;add++}}
+  for(const k in (older.log||{})){const x=m.log[k],y=older.log[k];if(!y)continue;
+    if(!x){m.log[k]=y;add++;continue}const z=mergeMax(x,y);if(JSON.stringify(z)!==JSON.stringify(x)){m.log[k]=z;add++}}
   for(const id in (older.e||{}))if(!m.e[id]){m.e[id]=older.e[id];add++}
+  if(older.ex){m.ex=m.ex||{};for(const id in older.ex){const x=m.ex[id],y=older.ex[id];if(y&&(!x||(y.s||0)>(x.s||0))){m.ex[id]=y;add++}}}
+  if(older.ec){m.ec=m.ec||{};for(const k in older.ec)if((older.ec[k]||0)>(m.ec[k]||0)){m.ec[k]=older.ec[k];add++}}
+  if(older.bd){const u=[...new Set([...(m.bd||[]),...older.bd])];if(u.length>(m.bd||[]).length){m.bd=u;add++}}
   m.updated=Math.max(a.updated||0,b.updated||0);
   return {m,add};
 }

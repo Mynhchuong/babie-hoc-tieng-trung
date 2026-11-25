@@ -13,4 +13,5 @@ const PREV_VER=store.ver;store.ver=APP_VER;
 store.p=store.p||{}; store.s=store.s||{};
 function save(){if(noSave)return;store.updated=Date.now();try{localStorage.setItem(KEY,JSON.stringify(store))}catch(e){}fileSaveSoon();snapSoon();if(typeof duelPushSoon==='function')duelPushSoon()}
 // thay toàn bộ dữ liệu rồi tải lại (dùng khi khôi phục / nối từ file) — KHÔNG để beforeunload ghi đè
-function replaceStoreAndReload(raw){noSave=true;try{localStorage.setItem(KEY,raw)}catch(e){}location.reload()}
+function replaceStoreAndReload(raw){noSave=true;try{const o=JSON.parse(raw);o.ver=APP_VER;raw=JSON.stringify(o)}catch(e){}   // giữ ver hiện tại → không báo nhầm 'đã cập nhật app'
+  try{localStorage.setItem(KEY,raw)}catch(e){}location.reload()}

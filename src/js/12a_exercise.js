@@ -1,29 +1,37 @@
 /* ---- Bài tập (theo sách bài tập): nghe–chọn, đúng/sai, ghép câu, đọc hiểu, sắp xếp từ, nghe & đọc theo, phân biệt thanh điệu.
    KHÔNG có bài viết/chép chữ Hán. Dữ liệu: data/bai_tap/*.txt (đáp án suy ra từ lời thoại của file nghe + kiến thức, xem CLAUDE.md). ---- */
-const deckExs=()=>deckLessons.flatMap(l=>(l.exercises||[]).map(e=>({e,l})));
+const deckExs=()=>deckLessons.flatMap(l=>[...(l.exercises||[]),...autoSx(l)].map(e=>({e,l})));
+// Ghép câu TỰ SINH từ bài đọc: câu 1 dòng (4–18 chữ) có nghĩa Việt → cắt mảnh theo từ vựng của app (khớp từ dài nhất), chữ lẻ liền nhau gộp 1 mảnh.
+// Không cần soạn thêm dữ liệu; id 'sx<sách>-<bài>' để lưu điểm cao nhất như bài tập thường.
+let SX_DICT=null;const SX_CACHE={};
+const cjk=s=>s.replace(/[^\u3400-\u9fff]/g,'');
+function sxSplit(t){
+  if(!SX_DICT){SX_DICT=new Set();ALL.forEach(w=>w.hz.split('/').forEach(h=>{const c=cjk(h.replace(/[（(][^）)]*[）)]/g,''));if(c&&c.length<=5)SX_DICT.add(c)}))}
+  const out=[];let i=0;   // khớp từ dài nhất (5→1 chữ); chữ không có trong từ điển đứng riêng 1 mảnh
+  while(i<t.length){let L=1;for(let k=Math.min(5,t.length-i);k>1;k--)if(SX_DICT.has(t.substr(i,k))){L=k;break}out.push(t.substr(i,L));i+=L}
+  return out;
+}
+function autoSx(l){
+  const key=l._bi+':'+l.n;if(SX_CACHE[key])return SX_CACHE[key];
+  const b=DATA.books[l._bi],seen=new Set(),its=[];
+  (l.readings||[]).forEach(r=>r.lines.forEach(([who,hz,,vi])=>{
+    if(who==='*'||!vi||/[A-Za-z0-9０-９]/.test(hz))return;const t=hz.replace(/[（(][^）)]*[）)]/g,'').trim(),c=cjk(t);
+    if(/[。？！?!；].+/.test(t.replace(/[。？！?!」』”]+$/,''))||c.length<4||c.length>18||seen.has(c))return;   // chỉ câu đơn
+    const ps=sxSplit(c);if(ps.length<3||ps.length>9)return;seen.add(c);its.push([ps.join(' '),t,vi])}));
+  const pickN=Math.min(8,its.length),sel=Array.from({length:pickN},(_,i)=>its[Math.floor(i*its.length/pickN)]);
+  return SX_CACHE[key]=sel.length>=2?[{id:`sx${b.id}-${l.n}`,kind:'sapxep',title:'Ghép câu từ bài đọc',help:'Đọc nghĩa tiếng Việt rồi bấm các mảnh chữ Hán theo đúng thứ tự để ghép thành câu trong bài đọc.',audio:'',text:[],script:[],items:sel}]:[];
+}
 const EX_ROMAN=['I','II','III','IV','V','VI','VII','VIII','IX','X','XI','XII'];
 const exAudioId=e=>e.audio?e.audio:'';
-// thanh điệu: sinh 3 đáp án nhiễu bằng cách đổi dấu thanh của 1 âm tiết trong đáp án đúng
 const TONE_MAP={a:'āáǎà',e:'ēéěè',i:'īíǐì',o:'ōóǒò',u:'ūúǔù',ü:'ǖǘǚǜ'};
-function toneVariants(py){
-  const syl=py.split(' ').filter(Boolean),out=new Set([py]);
-  const swap=(s,k)=>[...s].map(ch=>{const base=ch.normalize('NFD').replace(/[̀-ͯ]/g,'').toLowerCase();const t=TONE_MAP[base==='ü'?'ü':base];
-    const idx=[...(TONE_MAP[base]||'')].indexOf(ch.toLowerCase());return (t&&idx>=0)?(ch===ch.toLowerCase()?t[k]:t[k].toUpperCase()):ch}).join('');
-  let guard=0;
-  while(out.size<4&&guard++<60){
-    const w=syl.slice(),i=Math.random()*w.length|0;
-    const marked=[...w[i]].map(ch=>[...Object.values(TONE_MAP).join('')].includes(ch.toLowerCase())).some(Boolean);
-    if(!marked)continue;
-    w[i]=swap(w[i],Math.random()*4|0);out.add(w.join(' '));
-  }
-  return [...out];
-}
+// thanh điệu: 3 đáp án nhiễu, mỗi cái đổi dấu thanh của MỘT nguyên âm (toneAlts ở 09a_listen.js — chạy cả pinyin viết liền, có ü)
+function toneVariants(py){return [py,...toneAlts(py,3).filter(x=>x!==py)]}
 // ghi nhận 1 câu bài tập vào nhật ký ngày (đúng/sai theo kiểu 'ex'); KHÔNG đụng tiến độ từng từ (store.p) vì câu bài tập không phải từ vựng
 function trackEx(ok){const d=day(today());d.m=d.m||{};(d.m.ex=d.m.ex||[0,0])[ok?0:1]++}
 function exercise(list,host){
   keyHandler=null;
   const root=host||$('#stage');
-  const items=list||deckExs(),multi=deckLessons.length>1;let lastL=null;
+  const items=list||deckExs(),multi=!list&&deckLessons.length>1;let lastL=null;
   const done=store.ex||(store.ex={});
   const hd=(e,idx)=>`<div class="ex-h"><span class="ex-no">${idx+1}</span><b>${esc(e.title)}</b><span class="pill ${done[e.id]&&done[e.id].s===done[e.id].n?'':'r'}" data-sc="${e.id}" ${done[e.id]?'':'hidden'}>${done[e.id]?`đúng ${done[e.id].s}/${done[e.id].n}`:''}</span></div>
     ${e.help?`<p class="muted small ex-help">${esc(e.help)}</p>`:''}
@@ -36,7 +44,7 @@ function exercise(list,host){
         <div class="ex-o ${m}">${opts.map((o,i)=>`<button class="ex-b" data-o="${i+1}" lang="zh-Hant">${esc(o)}</button>`).join('')}</div></div>`}).join('');
     if(e.kind==='tone')return e.items.map((it,j)=>`<div class="ex-q" data-k="${k}" data-j="${j}"><div class="ex-t"><span lang="zh-Hant" class="ex-hz">${esc(it[0])}</span></div>
         <div class="ex-o">${shuffle(toneVariants(it[1])).map(v=>`<button class="ex-b" data-v="${esc(v)}">${esc(v)}</button>`).join('')}</div></div>`).join('');
-    if(e.kind==='sapxep')return e.items.map((it,j)=>`<div class="ex-q so" data-k="${k}" data-j="${j}"><div class="ex-t muted">Câu ${j+1}: bấm các mảnh theo thứ tự để ghép thành câu</div>
+    if(e.kind==='sapxep')return e.items.map((it,j)=>`<div class="ex-q so" data-k="${k}" data-j="${j}"><div class="ex-t ${it[2]?'':'muted'}">Câu ${j+1}: ${it[2]?`<b>${esc(it[2])}</b>`:'bấm các mảnh theo thứ tự để ghép thành câu'}</div>
         <div class="so-ans" data-ans></div><div class="so-pool">${shuffle(it[0].split(' ').filter(Boolean)).map((t,i)=>`<button class="ex-b so-t" data-t="${esc(t)}" lang="zh-Hant">${esc(t)}</button>`).join('')}</div>
         <div class="row" style="gap:8px"><button class="btn" data-chk>Kiểm tra</button><button class="btn ghost" data-clr>Làm lại</button><span class="so-res" data-res></span></div></div>`).join('');
     if(e.kind==='theo')return `<div class="board rdb">${e.items.map((it,j)=>`<div class="rl" data-k="${k}" data-j="${j}"><div class="rtx"><div class="rhz" lang="zh-Hant">${j+1}. ${esc(it[0])}</div><div class="rpy">${esc(it[1])}</div><div class="rvi">${esc(it[2])}</div></div></div>`).join('')}</div>
@@ -47,7 +55,7 @@ function exercise(list,host){
     <label><input type="checkbox" id="exPy" ${S.rdPy?'checked':''}> Pinyin</label><label><input type="checkbox" id="exVi" ${S.rdVi?'checked':''}> Tiếng Việt</label></div>`}
     <div id="exAll" class="${S.rdPy?'py ':''}${S.rdVi?'vi':''}">${items.map(({e,l},idx)=>{
       const head=multi&&l!==lastL?`<h3 class="rl-h">Bài ${l.n} · ${esc(l.title||'')}</h3>`:'';lastL=l;
-      return `${head}<div class="card ex" data-ex="${idx}">${hd(e,(l.exercises||[]).indexOf(e))}${body(e,idx)}<div class="ex-sum" data-sum></div>${e.kind==='theo'?'':script(e)}</div>`}).join('')}</div>`;
+      return `${head}<div class="card ex" data-ex="${idx}">${hd(e,list?idx:items.filter(x=>x.l===l).findIndex(x=>x.e===e))}${body(e,idx)}<div class="ex-sum" data-sum></div>${e.kind==='theo'?'':script(e)}</div>`}).join('')}</div>`;
   const all=root.querySelector('#exAll');
   const xp=root.querySelector('#exPy'),xv=root.querySelector('#exVi');
   if(xp)xp.onchange=e=>{S.rdPy=e.target.checked;save();all.classList.toggle('py',S.rdPy)};
@@ -83,8 +91,8 @@ function exercise(list,host){
         q.querySelectorAll('.so-pool .so-t').forEach(b=>b.onclick=()=>{if(q.dataset.done)return;picked.push(b.dataset.t);b.disabled=true;put()});
         q.querySelector('[data-clr]').onclick=()=>{if(q.dataset.done)return;picked=[];q.querySelectorAll('.so-pool .so-t').forEach(b=>b.disabled=false);res.textContent='';put()};
         q.querySelector('[data-chk]').onclick=()=>{if(q.dataset.done||!picked.length)return;
-          const ok=picked.join('')===it[1].replace(/[，。？！、\s]/g,'');q.dataset.done=1;q.dataset.ok=ok?1:0;
-          res.innerHTML=ok?'<b style="color:#2e8b57">Đúng rồi!</b>':`<b style="color:#c0392b">Chưa đúng.</b> Đáp án: <span lang="zh-Hant">${esc(it[1])}</span>`;
+          const alts=it[1].split(';'),ok=alts.some(a=>picked.join('')===a.replace(/[，。？！、,.?!\s「」『』：:；;]/g,''));q.dataset.done=1;q.dataset.ok=ok?1:0;   // nhiều thứ tự đúng: "câu 1;câu 2"
+          res.innerHTML=ok?'<b style="color:#2e8b57">Đúng rồi!</b>':`<b style="color:#c0392b">Chưa đúng.</b> Đáp án: <span lang="zh-Hant">${esc(alts[0])}</span>`;
           logAns();const d=day(today());d.ex=(d.ex||0)+1;ok?sfx('ok'):sfx('no');trackEx(ok);save();finish(card,e)}})}
     else if(e.kind==='theo'){
       card.querySelectorAll('.rl[data-j]').forEach(el=>el.onclick=()=>{

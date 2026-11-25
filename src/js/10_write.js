@@ -11,7 +11,7 @@ function write(){
   let qs=order(),i=0,right=0,wrongs=[],state=0,t0=0;
   const draw=()=>{
     if(i>=qs.length){
-      celebrate();$('#stage').innerHTML=`<div class="card gold done">${ic('doll-cheer','done-doll')}<div class="score">${right}/${qs.length}</div><p>từ viết đúng pinyin</p>
+      keyHandler=null;celebrate();$('#stage').innerHTML=`<div class="card gold done">${ic('doll-cheer','done-doll')}<div class="score">${right}/${qs.length}</div><p>từ viết đúng pinyin</p>
       <div class="actions">${wrongs.length?`<button class="btn primary" id="again">Viết lại ${wrongs.length} từ sai</button>`:''}<button class="btn" id="restart">Làm lại tất cả</button></div></div>`;
       const a=$('#again');if(a)a.onclick=()=>{qs=shuffle(wrongs);wrongs=[];i=0;right=0;draw()};
       $('#restart').onclick=()=>write();return}
@@ -34,7 +34,7 @@ function write(){
       const v=normPy(inp.value);if(!give&&!v){inp.focus();return}
       state=1;t0=Date.now();
       const ok=!give&&pyVariants(w.py).has(v);const p=P(w.id);logAns();
-      if(ok){right++;p.k=1;fxGood($('#ans'))}else{p.w++;p.k=0;wrongs.push(w);fxBad($('#ans'))}srsPractice(w.id,ok,'write',give?'':inp.value);save();
+      if(ok){right++;fxGood($('#ans'))}else{p.w++;wrongs.push(w);fxBad($('#ans'))}srsPractice(w.id,ok,'write',give?'':inp.value);save();
       $('#fb').innerHTML=`<div class="feedback ${ok?'ok':'bad'}">${ok?plain('Đúng rồi! 🎀'):'Chưa đúng, đáp án:'}
         <div style="margin-top:6px"><b style="font-family:var(--hz);font-size:30px">${esc(w.hz)}</b> &nbsp;<b style="font-size:26px">${esc(w.py)}</b> — ${esc(w.vi)}</div></div>`;
       $('#chk').innerHTML='<span class="i">→</span><b>Từ tiếp theo</b><kbd>Enter</kbd>';$('#hint').style.display='none';$('#skip').style.display='none';speak(w.hz);

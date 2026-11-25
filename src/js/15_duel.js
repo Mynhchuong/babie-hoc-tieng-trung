@@ -50,33 +50,45 @@ function duelConnect(){
         if(ev==='put')duelApply(m.path,m.data);else for(const k in m.data)duelApply((m.path==='/'?'':m.path)+'/'+k,m.data[k]);
         duelStatus='on';
         // đối phương vừa vượt lên dẫn đầu hôm nay → nhắc 1 dòng
-        if(prev!=null&&duelLead==='me'&&duelRival&&duelRival.d===today()&&(duelRival.p||0)>duelDay(today()).pts&&(duelRival.p||0)!==prev)toast(`${duelRival.n||DUEL_NAMES[rivalOf()]} vừa vượt lên dẫn đầu hôm nay!`);
+        if(prev!=null&&duelLead==='me'&&duelRival&&duelRival.d===today()&&(+duelRival.p||0)>duelDay(today()).pts&&(+duelRival.p||0)!==+prev)toast(`${DUEL_NAMES[rivalOf()]} vừa vượt lên dẫn đầu hôm nay!`);
         renderDuel();
       }catch(x){}}));
     es.onerror=()=>{duelStatus='offline';renderDuel()};   // EventSource tự nối lại
   }catch(e){duelStatus='offline'}
 }
-function duelStop(){if(duelES){duelES.close();duelES=null}duelStatus='off'}
+function duelStop(){if(duelES){duelES.close();duelES=null}duelStatus='off';duelRival=null;duelLead=null}
 function duelStart(){if(!duelOn())return;duelConnect();duelPushSoon()}
 window.addEventListener('pagehide',()=>{if(duelES)duelES.close()});
 
 const duelAgo=t=>{const s=Math.max(0,(Date.now()-t)/1000);return s<90?'vừa xong':s<3600?Math.round(s/60)+' phút trước':s<86400?Math.round(s/3600)+' giờ trước':Math.round(s/86400)+' ngày trước'};
+const DUEL_WD=['CN','T2','T3','T4','T5','T6','T7'];
 function duelInner(){
-  const t=today(),me=duelDay(t),rn=DUEL_NAMES[rivalOf()],mn=DUEL_NAMES[S.who],rv=duelRival&&duelRival.d===t?duelRival:null;
-  const R={m:rv?rv.m||0:0,w:rv?rv.w||0:0,r:rv?rv.r||0:0,p:rv?rv.p||0:0,k:duelRival?duelRival.k||0:0};
+  const t=today(),me=duelDay(t),rk=rivalOf(),rn=DUEL_NAMES[rk],mn=DUEL_NAMES[S.who],rv=duelRival&&duelRival.d===t?duelRival:null;
+  // chuỗi ngày của đối phương chỉ còn giá trị nếu lần gửi cuối là hôm nay/hôm qua
+  const num=v=>Math.max(0,Math.round(+v||0)),R={m:num(rv&&rv.m),w:num(rv&&rv.w),r:num(rv&&rv.r),p:num(rv&&rv.p),k:duelRival&&(duelRival.d===t||duelRival.d===duelDayKey(1))?num(duelRival.k):0};   // số từ Firebase: ép về số (chống chèn HTML)
   const total=me.pts+R.p,mp=total?Math.round(me.pts*100/total):50,lead=me.pts>R.p?'me':me.pts<R.p?'rv':'eq';duelLead=lead;
-  const mw=duelSum(duelWeek()),rw=duelSum(duelRival&&duelRival.days),wl=mw>rw?mn:mw<rw?rn:null;
-  const live=duelRival&&duelRival.on&&duelRival.at&&Date.now()-duelRival.at<120000;
-  const rdo=live?`<span class="live"></span>đang học${duelRival.t?': '+esc(duelRival.t):''}`:duelRival&&duelRival.at?`học lần cuối ${duelAgo(duelRival.at)}`:`chưa có số liệu của ${rn}`;
+  const myWk=duelWeek(),rvWk={};for(const k in (duelRival&&duelRival.days)||{})rvWk[k]=num(duelRival.days[k]);const mw=duelSum(myWk),rw=duelSum(rvWk),wl=mw>rw?mn:mw<rw?rn:null;
+  const at=+(duelRival&&duelRival.at)||0,live=duelRival&&duelRival.on&&at&&Date.now()-at<120000;
+  const rdo=live?`<span class="live"></span>đang học${duelRival.t?': '+esc(String(duelRival.t)):''}`:at?`học lần cuối ${duelAgo(at)}`:`chưa có số liệu của ${rn}`;
   const st={on:'',connecting:'đang kết nối…',offline:'không kết nối được (mất mạng?)',off:''}[duelStatus]||'';
-  const col=(n,m,w,r,p,k,win,doing)=>`<div class="duel-col ${win?'win':''}"><div class="duel-av">${esc(n[0])}</div><b>${esc(n)}</b>
-    <div class="duel-pts">${p}</div><small>điểm hôm nay</small>
-    <ul><li>${m} phút học</li><li>${w} từ mới thuộc</li><li>${r} lượt ôn đúng</li><li>${isWork()?'':'🔥 '}${k} ngày liên tiếp</li></ul><div class="duel-doing">${doing}</div></div>`;
-  return `<div class="duel-h"><b>${isWork()?'':'⚔ '}Thi đua 1–1 · hôm nay</b><span class="duel-st ${duelStatus}">${st}</span></div>
-    <div class="duel-grid">${col(mn,me.m,me.w,me.r,me.pts,streak(),lead==='me',view==='study'?'đang học':'&nbsp;')}<div class="duel-vs">VS</div>${col(rn,R.m,R.w,R.r,R.p,R.k,lead==='rv',rdo)}</div>
-    <div class="duel-bar" title="${mn} ${me.pts} – ${R.p} ${rn}"><i style="width:${mp}%"></i></div>
-    <div class="duel-wk">7 ngày qua: <b>${mn} ${mw}</b> – <b>${rw} ${rn}</b>${wl?` · ${esc(wl)} đang dẫn${isWork()?'':' 👑'}`:' · đang hòa'}</div>
-    <div class="muted small">Điểm = phút học + 2 × từ mới thuộc + lượt ôn đúng. Chỉ gửi số tổng hợp, không gửi nội dung học.</div>`;
+  const pill=!duelRival||duelStatus==='offline'?'':lead==='eq'?`<span class="duel-lead">Đang hòa</span>`:`<span class="duel-lead p-${lead==='me'?S.who:rk}">${esc(lead==='me'?mn:rn)} dẫn +${Math.abs(me.pts-R.p)}${isWork()?'':' 👑'}</span>`;
+  const stat=(v,l)=>`<div><b>${v}</b><span>${l}</span></div>`;
+  const col=(who,n,x,k,win,doing)=>`<div class="duel-col p-${who} ${win?'win':''}">
+    <div class="duel-top"><div class="duel-av">${esc(n[0])}</div><div class="duel-who"><b>${esc(n)}</b><div class="duel-doing">${doing}</div></div>
+      <div class="duel-score"><div class="duel-pts">${x.p}</div><small>điểm</small></div></div>
+    <div class="duel-stats">${stat(x.m,'phút học')}${stat(x.w,'từ mới thuộc')}${stat(x.r,'lượt ôn đúng')}${stat((isWork()?'':'🔥')+k,'ngày liên tiếp')}</div></div>`;
+  // biểu đồ 7 ngày: mỗi ngày 2 cột (mình / đối phương)
+  const keys=Array.from({length:7},(_,i)=>duelDayKey(6-i)),mx=Math.max(1,...keys.map(k=>Math.max(+myWk[k]||0,+rvWk[k]||0)));
+  const h=v=>v?Math.max(4,Math.round(v*100/mx)):0;
+  const week=keys.map((k,i)=>{const a=+myWk[k]||0,b=+rvWk[k]||0,d=new Date(k+'T00:00');
+    return `<div class="dw-d" title="${k}: ${mn} ${a} – ${b} ${rn}"><div class="dw-b"><i class="p-${S.who}" style="height:${h(a)}%"></i><i class="p-${rk}" style="height:${h(b)}%"></i></div><span>${i===6?'Nay':DUEL_WD[d.getDay()]}</span></div>`}).join('');
+  return `<div class="duel-h"><b>${isWork()?'':'⚔ '}Thi đua 1–1 · hôm nay</b>${pill}<span class="duel-st ${duelStatus}">${st}</span></div>
+    <div class="duel-grid">${col(S.who,mn,{m:me.m,w:me.w,r:me.r,p:me.pts},streak(),lead==='me',view==='study'?'đang học':'bạn')}<div class="duel-vs"><span>VS</span></div>${col(rk,rn,R,R.k,lead==='rv',rdo)}</div>
+    <div class="duel-bar" title="${mn} ${me.pts} – ${R.p} ${rn}"><i class="p-${S.who}" style="width:${mp}%"></i><i class="p-${rk}"></i></div>
+    <div class="duel-foot"><div class="duel-week">${week}</div>
+      <div class="duel-wk"><div class="muted small">7 ngày qua</div><div class="duel-wks"><b class="c-${S.who}">${mn} ${mw}</b> – <b class="c-${rk}">${rw} ${rn}</b></div><div class="muted small">${wl?`${esc(wl)} đang dẫn${isWork()?'':' 👑'}`:'đang hòa'}</div>
+        <div class="duel-lg"><i class="p-${S.who}"></i>${mn} <i class="p-${rk}"></i>${rn}</div></div></div>
+    <div class="muted small duel-note">Điểm = phút học + 2 × từ mới thuộc + lượt ôn đúng. Chỉ gửi số tổng hợp, không gửi nội dung học.</div>`;
 }
 function duelCard(){
   if(!DUEL.url||!DUEL.room)return '';

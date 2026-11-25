@@ -94,6 +94,7 @@ html[data-theme=work] .bk-p i{background:#2e8b57}
 html[data-theme=work] .board{box-shadow:0 2px 8px rgba(4,30,66,.25)}
 html[data-theme=work] .big-hz{text-shadow:none}
 html[data-theme=work] .vi,html[data-theme=work] .done .score{text-shadow:none}
+html[data-theme=work] .done .score{color:var(--ink)}
 html[data-theme=work] .face .corner{background:rgba(255,255,255,.14)}
 html[data-theme=work] .spk{background:rgba(255,255,255,.12);box-shadow:none;border:1px solid rgba(255,255,255,.5)}
 html[data-theme=work] .choice{font-family:var(--ui);font-weight:600;color:var(--ink);background:#fff;border:1px solid var(--line);border-radius:10px;box-shadow:0 1px 2px rgba(31,41,51,.06)}
@@ -125,6 +126,7 @@ html[data-theme=work] .modal h3{font-family:var(--ui);color:var(--ink)}
 html[data-theme=work] .logrow{border-bottom:1px solid #e3e8ef} html[data-theme=work] .logrow b{color:var(--deep);font-family:var(--ui)}
 html[data-theme=work] .field input[type=number]{border:1px solid var(--line);border-radius:8px;font-family:var(--ui);color:var(--ink)}
 html[data-theme=work] .note{background:#f3f5f8;border:1px solid var(--line);border-radius:8px}
+html[data-theme=work] .rl.note{background:none;border:0;border-bottom:1px solid rgba(255,255,255,.12);border-radius:0}
 html[data-theme=work] .banner{border-radius:10px}
 html[data-theme=work] .toast{background:#364b63;border-radius:8px;font-family:var(--ui);font-weight:500}
 html[data-theme=work] .combo{display:none}
@@ -147,12 +149,13 @@ html[data-theme=work] .rl .who{color:#c9d6e6}
 html[data-theme=work] .legend i:nth-of-type(1){background:#d6e2f0!important}
 html[data-theme=work] .legend i:nth-of-type(2){background:#7fa3c9!important}
 html[data-theme=work] .legend i:nth-of-type(3){background:#2f5d8c!important}
-html[data-theme=work] .duel-col{background:#f3f5f8}
-html[data-theme=work] .duel-col.win{background:#eaf2fb;border-color:#2f5d8c}
-html[data-theme=work] .duel-av{background:#2f5d8c} html[data-theme=work] .duel-col+.duel-vs+.duel-col .duel-av{background:#6b7785}
-html[data-theme=work] .duel-pts{color:var(--ink);font-family:var(--ui)}
-html[data-theme=work] .duel-bar{background:#c9d3de} html[data-theme=work] .duel-bar i{background:#2f5d8c}
-html[data-theme=work] .duel-h{font-family:var(--ui);color:var(--ink)}
+html[data-theme=work] .duel .p-ken{--c:#2f5d8c;--cs:#eef4fa} html[data-theme=work] .duel .p-babie{--c:#9a5a86;--cs:#f8f0f5}
+html[data-theme=work] .duel .c-ken{color:#2f5d8c} html[data-theme=work] .duel .c-babie{color:#9a5a86}
+html[data-theme=work] .duel-col{background:#f6f8fa;border-width:1.5px}
+html[data-theme=work] .duel-stats div{border:1px solid #e6eaef}
+html[data-theme=work] .duel-h,html[data-theme=work] .duel-who b,html[data-theme=work] .duel-wks{font-family:var(--ui);color:var(--ink)}
+html[data-theme=work] .duel-pts{font-family:var(--ui);font-weight:700}
+html[data-theme=work] .duel-vs span{font-family:var(--ui);border-width:1px}
 html[data-theme=work] .ex-no{background:#2f5d8c}
 html[data-theme=work] .ex-b{border:1px solid var(--line);border-radius:8px;font-weight:500}
 html[data-theme=work] .ex-b.ok{background:#e6f4ec;border-color:#2e8b57} html[data-theme=work] .ex-b.bad{background:#fbeaea;border-color:#c0392b}
@@ -161,3 +164,8 @@ html[data-theme=work] .so-ans{border:1px dashed #8aa4c2}
 html[data-theme=work] .lesson .exbadge{background:#eef2f7;color:#2f5d8c;font-family:var(--ui);font-weight:600}
 html[data-theme=work] .gp-t{background:#fff7dd;color:#7a5a00}
 html[data-theme=work] .gp-h b{font-family:var(--ui),var(--hz)}
+html[data-theme=work] .plan-box,html[data-theme=work] .plan-bar{border:1px solid var(--line);border-radius:10px;box-shadow:0 1px 3px rgba(31,41,51,.07)}
+html[data-theme=work] .plan-box b,html[data-theme=work] .plan-bar>b,html[data-theme=work] .set-adv summary,html[data-theme=work] .modal h4{font-family:var(--ui);color:var(--ink)}
+html[data-theme=work] .plan-box span i.ok,html[data-theme=work] .plan-bar li.ok{background:#e6f4ec;color:#2e7d4f}
+html[data-theme=work] .modal .set-h{border-top:1px solid var(--line)} html[data-theme=work] .set-adv{border:1px solid var(--line);border-radius:8px}
+html[data-theme=work] .modal select{border:1px solid var(--line);border-radius:8px}

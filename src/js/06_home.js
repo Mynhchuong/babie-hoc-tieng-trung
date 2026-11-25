@@ -1,7 +1,8 @@
 /* ================= HOME ================= */
 function home(){
   if(view==='study')setTimeout(()=>sendReport(true),300);
-  view='home';gen++;save();
+  if(view==='study')window.scrollTo(0,0);
+  view='home';gen++;PLAN_ON=false;save();
   const b=DATA.books[S.book];
   const stars=ALL.filter(w=>P(w.id).st).length, hard=ALL.filter(w=>P(w.id).w>0&&!P(w.id).k).length, knownN=ALL.filter(w=>P(w.id).k).length;
   const td=LOG[today()]||{s:0,a:0},pct=Math.min(100,Math.round(td.s*100/(S.goal*60)));
@@ -12,11 +13,10 @@ function home(){
   <header class="top">
     ${ic('crown','brand-ic')}<div class="brand">${isWork()?'Ôn tiếng Trung':`Halken nhắc Babie học tiếng Trung ${ic('heart','',"width:.8em;height:.8em;vertical-align:-.05em")}`}</div>
     <div class="spacer"></div>
-    <span class="timer" id="fstat"></span>${REPORT_URL&&!isWork()?`<span class="timer" title="Tiến độ học được gửi cho Halken mỗi ngày">📤 ${isWork()?'Báo cáo':'Báo cáo cho Halken'}</span>`:""}
-    <button class="btn primary" id="bRep">📈 Báo cáo</button>
-    <button class="btn" id="bLog">📒 Nhật ký</button>
-    <button class="btn" id="bTheme" title="Đổi giao diện hồng / làm việc">◐ ${isWork()?'Giao diện hồng':'Giao diện làm việc'}</button>
-    <button class="btn" id="bSet">⚙️ Cài đặt</button>
+    <span class="timer" id="fstat"></span>
+    <button class="btn" id="bRep" title="Báo cáo học tập">📈<span class="hl"> Báo cáo</span></button>
+    <button class="btn" id="bLog" title="Nhật ký học">📒<span class="hl"> Nhật ký</span></button>
+    <button class="btn" id="bSet" title="Cài đặt">⚙️<span class="hl"> Cài đặt</span></button>
   </header>
   ${fileBanner()}
   <div class="dash">
@@ -30,12 +30,10 @@ function home(){
           <div><b>${known}</b>từ đã thuộc</div>
           <div><b>${Math.round(total/60)}</b>phút tổng</div>
         </div>
-        ${S.last?`<button class="btn primary" id="bCont" style="margin-top:14px">Học tiếp ${esc(S.last.name)} →</button>`:''}
       </div>
     </div>
-    ${calendar()}
+    ${planBox()}
   </div>
-  ${duelCard()}
   ${srsCard()}
   <div class="row">
     <div class="books">${DATA.books.map((x,i)=>{const t=ALL.filter(w=>w.book===i),k=t.filter(w=>P(w.id).k).length;
@@ -58,6 +56,7 @@ function home(){
       <div class="bar"><i style="width:${p}%"></i></div></div>`}).join('')}</div>
   ${sel.size?`<div class="card selbar">${ic('heart','',"width:30px;height:30px")}<b>Đã chọn ${sel.size} bài</b><span class="muted small">(${selWords().length} từ)</span><div class="spacer"></div>
     <button class="btn ghost" id="bClr">Bỏ chọn</button><button class="btn primary" id="bGo">Ôn các bài đã chọn →</button></div>`:''}
+  <div class="dash2">${duelCard()}${calendar()}</div>
   `;
   document.querySelectorAll('[data-b]').forEach(t=>t.onclick=()=>{S.book=+t.dataset.b;save();home()});
   document.querySelectorAll('.lesson').forEach(el=>el.onclick=e=>{
@@ -67,7 +66,7 @@ function home(){
     S.last={b:S.book,n:l.n,name:`Bài ${l.n}`};save();
     openDeck(l._w,`${b.short||b.name} · Bài ${l.n} ${l.title||''}`,[l]);
   });
-  const cont=$('#bCont');if(cont)cont.onclick=()=>{const bb=DATA.books[S.last.b];const l=bb&&bb.lessons.find(x=>x.n==S.last.n);if(l)openDeck(l._w,`${bb.short||bb.name} · Bài ${l.n} ${l.title||''}`,[l])};
+  const bp=$('#bPlan');if(bp)bp.onclick=planStart;
   const g=$('#bGo');if(g)g.onclick=()=>openDeck(selWords(),`Ôn ${sel.size} bài`,selLessons());
   const c=$('#bClr');if(c)c.onclick=()=>{sel.clear();home()};
   const bs=$('#bStar');if(bs)bs.onclick=()=>openDeck(ALL.filter(w=>P(w.id).st),'★ Từ đánh dấu');
@@ -76,17 +75,13 @@ function home(){
   $('#cP').onclick=()=>{calM.setMonth(calM.getMonth()-1);home()};
   $('#cN').onclick=()=>{calM.setMonth(calM.getMonth()+1);home()};
   $('#bRep').onclick=()=>showReport();$('#bLog').onclick=showLog;checkBadges();$('#bSet').onclick=showSettings;bindBanner();bindSrs();bindDuel();duelConnect();renderDuel();showFileStatus();
-  const bt=$('#bTheme');if(bt)bt.onclick=()=>{setTheme(isWork()?'pink':'work');home()};
   const hd=$('#homeDoll');if(hd)hd.onclick=()=>{sfx('pop');burst(hd,12);const b=hd.querySelector('.bubble');b.textContent=pick(MSG.hi.concat(MSG.good));hd.classList.remove('bounce');void hd.offsetWidth;hd.classList.add('bounce')};
   const rg=$('.ring');if(rg){const p=rg.style.getPropertyValue('--p');rg.style.setProperty('--p',0);requestAnimationFrame(()=>requestAnimationFrame(()=>rg.style.setProperty('--p',p)))}
-  document.querySelectorAll('.stats b').forEach(el=>{const m=el.textContent.match(/(\D*)(\d+)/);if(!m)return;const end=+m[2],pre=m[1];let t0=null;
-    const st=ts=>{t0=t0||ts;const k=Math.min(1,(ts-t0)/700);el.textContent=pre+Math.round(end*k*(2-k));if(k<1)requestAnimationFrame(st)};requestAnimationFrame(st)});
-  document.querySelectorAll('.lesson').forEach(c=>{c.onmousemove=e=>{const r=c.getBoundingClientRect(),x=(e.clientX-r.left)/r.width-.5,y=(e.clientY-r.top)/r.height-.5;
-    c.style.transform=`perspective(600px) rotateY(${x*10}deg) rotateX(${-y*10}deg) translateY(-4px)`};c.onmouseleave=()=>c.style.transform=''});
 }
 function modal(html){
   const m=document.createElement('div');m.className='modal';m.innerHTML=`<div class="card">${html}<div class="actions"><button class="btn primary" data-x>Đóng</button></div></div>`;
-  m.onclick=e=>{if(e.target===m||e.target.closest('[data-x]')){m.remove();home()}};
+  const close=()=>{m.remove();document.removeEventListener('keydown',esc_);home()},esc_=e=>{if(e.key==='Escape'&&m.isConnected)close()};
+  m.onclick=e=>{if(e.target===m||e.target.closest('[data-x]'))close()};document.addEventListener('keydown',esc_);
   document.body.appendChild(m);return m;
 }
 function showLog(){
@@ -105,34 +100,38 @@ function showLog(){
 function dl(name,text,type='text/plain'){const a=document.createElement('a');a.href=URL.createObjectURL(new Blob([text],{type}));a.download=name;document.body.appendChild(a);a.click();a.remove()}
 function showSettings(){
   const m=modal(`<h3>${ic('bow','',"width:36px;height:36px;vertical-align:-9px")} Cài đặt</h3>
+  <h3 class="set-h">📖 Học tập</h3>
   <div class="field">Mục tiêu mỗi ngày: <input type="number" id="goal" min="1" max="240" value="${S.goal}"> phút</div>
-  <div class="field" style="margin-top:10px">📚 Đã học sẵn: sách <select id="preBk">${DATA.books.map((x,i)=>`<option value="${i}">${esc(x.name)}</option>`).join('')}</select> tới bài <select id="preLs"></select> <button class="btn" id="preGo">Đánh dấu</button></div>
-  <div class="muted small">Dùng khi đã tự học ngoài app: từ trong các bài đó được đánh dấu "đã thuộc" và đưa dần vào lịch ôn. Không tính vào điểm thi đua.</div>
+  <div class="field" style="margin-top:10px">✨ "Học hôm nay": mỗi ngày học <input type="number" id="newPer" min="1" max="30" value="${S.newPer}"> từ mới</div>
   <div class="field" style="margin-top:10px">🔁 Mỗi lượt ôn tập tối đa: <input type="number" id="srsMax" min="5" max="200" value="${S.srsMax}"> từ</div>
   <div class="field" style="margin-top:12px">🔊 Giọng đọc: <select id="vSel"></select> <button class="btn" id="vTry">▶ Nghe thử</button></div>
   <div class="muted small">Mặc định tự chọn giọng nam tiếng Đài Loan nếu máy có (Windows: Zhiwei · Edge: YunJhe · Mac: Eddy, Reed…).</div>
+  <div class="field" style="margin-top:10px">📚 Đã học sẵn: sách <select id="preBk">${DATA.books.map((x,i)=>`<option value="${i}">${esc(x.name)}</option>`).join('')}</select> tới bài <select id="preLs"></select> <button class="btn" id="preGo">Đánh dấu</button></div>
+  <div class="muted small">Dùng khi đã tự học ngoài app: từ trong các bài đó được đánh dấu "đã thuộc" và đưa dần vào lịch ôn. Không tính vào điểm thi đua.</div>
+  <h3 class="set-h">⏰ Nhắc học trên máy tính</h3>
+  <div class="note">Máy tự chào trong ngày (T2–T6: <b>10:30</b> sáng, <b>12:00</b> trưa, <b>13:40</b> chiều, <b>18:00</b> lúc về — im lặng, chỉ hiện chữ) và <b>22:00</b> nhắc học tiếng Trung (nút <b>"Học ngay"</b> mở trang này 🎀). Mỗi mốc chỉ hiện <b>1 lần</b>, không nhắc đi nhắc lại.<br>
+  Muốn <b>đổi giờ / lời nhắn</b> hoặc <b>tắt nhắc</b>: bấm nút <b>Start</b> (cửa sổ Windows) → gõ <b>đổi giờ</b> → mở <b>"Đổi giờ nhắc học"</b>.<br>
+  <span class="muted small">Nếu không thấy thông báo: kiểm tra Windows đã bật Thông báo và không ở chế độ Không làm phiền.</span></div>
+  <h3 class="set-h">💾 Lưu tiến độ</h3>
+  ${FS_OK?`<div class="note">${fileState==='on'?`✅ Đang tự lưu vào file <b>${esc(fh.name)}</b> mỗi khi học.`:fileState==='need'?`Đã có file <b>${esc(fh.name)}</b>, cần bấm cho phép lại.`:'Chưa bật.'}<br>
+    File <b>tien_do_hoc.json</b> nằm trong <b>Tài liệu (Documents)</b>. Khi anh gửi bản mới, cài đè lên là tiến độ vẫn còn.</div>
+    <div class="row" style="margin-top:10px">${fileState==='need'?'<button class="btn primary" id="sRes">Cho phép lưu</button>':''}<button class="btn ${fileState==='none'?'primary':''}" id="sNew">${fileState==='none'?'Bật tự lưu (tạo file)':'Đổi file lưu'}</button><button class="btn" id="sOld">📂 Mở file tiến độ cũ</button></div>`
+  :'<p class="muted small">Trình duyệt này không hỗ trợ tự lưu ra file — dùng Chrome hoặc Edge nha. Vẫn có thể sao lưu tay bên dưới.</p>'}
+  <h4>🛟 Sao lưu tự động</h4>
+  <div class="note">App tự giữ bản sao tiến độ mỗi ngày (14 ngày gần nhất) và <b>trước mỗi lần cập nhật app</b>. Lỡ mất tiến độ thì bấm <b>Khôi phục</b> ở bản mong muốn.</div>
+  <div id="bkList" class="muted small" style="margin-top:8px">Đang đọc…</div>
+  <h4>📦 Sao lưu tay</h4>
+  <div class="row"><button class="btn" id="bk">⬇ Tải bản sao lưu</button><label class="btn">⬆ Khôi phục<input type="file" id="rs" accept=".json" hidden></label></div>
+  <details class="set-adv" ${isWork()?'open':''}><summary>⚙️ Nâng cao (giao diện, thi đua, cập nhật)</summary>
   <div class="field" style="margin-top:12px">🎨 Giao diện: <span class="seg"><button data-th="pink" class="${isWork()?'':'on'}">Hồng</button><button data-th="work" class="${isWork()?'on':''}">Làm việc (trung tính, im lặng)</button></span></div>
   <div class="field"><label><input type="checkbox" id="workSpeak" ${S.workSpeak?'checked':''}> Giao diện làm việc: <b>tự đọc to khi lật thẻ</b> (nên cắm tai nghe)</label></div>
   <div class="muted small">Giao diện làm việc: màu xám xanh, không búp bê, không tiếng hiệu ứng; mặc định không tự đọc to (chỉ đọc khi bấm 🔊), bật ô trên nếu dùng tai nghe. Mẹo: mở trang bằng đường link có đuôi <b>?theme=work</b> để vào thẳng giao diện này.</div>
   ${DUEL.url&&DUEL.room?`<div class="field" style="margin-top:12px">⚔ Thi đua 1–1: <label><input type="checkbox" id="duelChk" ${S.duelOn!==false?'checked':''}> Bật</label> · Mình là: <span class="seg"><button data-who="ken" class="${S.who==='ken'?'on':''}">Halken</button><button data-who="babie" class="${S.who==='babie'?'on':''}">Babie</button></span> <button class="btn" id="duelTest">Thử kết nối</button> <span id="duelRes" class="muted small"></span></div>
   <div class="muted small">Chỉ gửi số tổng hợp của hôm nay (phút, từ mới thuộc, điểm), không gửi nội dung học. Tắt bất cứ lúc nào.</div>`:''}
-  <h3 style="margin-top:18px">⏰ Nhắc học trên máy tính</h3>
-  <div class="note">Máy tự chào trong ngày (T2–T6: <b>10:30</b> sáng, <b>12:00</b> trưa, <b>13:40</b> chiều, <b>18:00</b> lúc về — im lặng, chỉ hiện chữ) và <b>22:00</b> nhắc học tiếng Trung (nút <b>"Học ngay"</b> mở trang này 🎀). Mỗi mốc chỉ hiện <b>1 lần</b>, không nhắc đi nhắc lại.<br>
-  Muốn <b>đổi giờ / lời nhắn</b> hoặc <b>tắt nhắc</b>: bấm nút <b>Start</b> (cửa sổ Windows) → gõ <b>đổi giờ</b> → mở <b>"Đổi giờ nhắc học"</b>.<br>
-  <span class="muted small">Nếu không thấy thông báo: kiểm tra Windows đã bật Thông báo và không ở chế độ Không làm phiền.</span></div>
-  <h3 style="margin-top:18px">💾 Tự lưu tiến độ ra file</h3>
-  ${FS_OK?`<div class="note">${fileState==='on'?`✅ Đang tự lưu vào file <b>${esc(fh.name)}</b> mỗi khi học.`:fileState==='need'?`Đã có file <b>${esc(fh.name)}</b>, cần bấm cho phép lại.`:'Chưa bật.'}<br>
-    File <b>tien_do_hoc.json</b> nằm trong <b>Tài liệu (Documents)</b>. Khi anh gửi bản mới, cài đè lên là tiến độ vẫn còn.</div>
-    <div class="row" style="margin-top:10px">${fileState==='need'?'<button class="btn primary" id="sRes">Cho phép lưu</button>':''}<button class="btn ${fileState==='none'?'primary':''}" id="sNew">${fileState==='none'?'Bật tự lưu (tạo file)':'Đổi file lưu'}</button><button class="btn" id="sOld">📂 Mở file tiến độ cũ</button></div>`
-  :'<p class="muted small">Trình duyệt này không hỗ trợ tự lưu ra file — dùng Chrome hoặc Edge nha. Vẫn có thể sao lưu tay bên dưới.</p>'}
-  <h3 style="margin-top:18px">🛟 Sao lưu tự động</h3>
-  <div class="note">App tự giữ bản sao tiến độ mỗi ngày (14 ngày gần nhất) và <b>trước mỗi lần cập nhật app</b>. Lỡ mất tiến độ thì bấm <b>Khôi phục</b> ở bản mong muốn.</div>
-  <div id="bkList" class="muted small" style="margin-top:8px">Đang đọc…</div>
-  <h3 style="margin-top:18px">🔄 Cập nhật app</h3>
+  <h4>🔄 Cập nhật app</h4>
   <div class="note">Phiên bản đang dùng: <b>${esc(fmtVer(APP_VER))}</b>.<br>${UPDATE_URL?'Máy tự cập nhật khi có bản mới (cần có mạng) — tiến độ học vẫn giữ nguyên. Muốn cập nhật ngay: menu Start → <b>Cập nhật app ngay</b>.':'Bản cài này chưa bật tự cập nhật.'}
     ${UPDATE_URL?'<div class="row" style="margin-top:8px"><button class="btn" id="upChk">🔍 Kiểm tra bản mới</button><span id="upRes" class="muted small"></span></div>':''}</div>
-  <h3 style="margin-top:18px">📦 Sao lưu tay</h3>
-  <div class="row"><button class="btn" id="bk">⬇ Tải bản sao lưu</button><label class="btn">⬆ Khôi phục<input type="file" id="rs" accept=".json" hidden></label></div>`);
+  </details>`);
   const sn=$('#sNew');if(sn)sn.onclick=()=>{m.remove();pickNewFile().then(home)};
   const so=$('#sOld');if(so)so.onclick=()=>pickOldFile();
   const sr=$('#sRes');if(sr)sr.onclick=()=>{m.remove();resumeFile().then(home)};
@@ -156,6 +155,7 @@ function showSettings(){
     const todo=b.lessons.filter(l=>l.n<=n).reduce((a,l)=>a+(l._w||[]).filter(w=>!P(w.id).k).length,0);
     if(!todo){toast('Các từ đó đã được đánh dấu thuộc rồi');return}
     if(confirm(`Đánh dấu ${todo} từ (bài 1–${n} của ${b.name}) là ĐÃ THUỘC và đưa vào lịch ôn?\n(Từ đã có tiến độ vẫn giữ nguyên.)`)){const c=markLearnedUpTo(bi,n);toast(`Đã đánh dấu ${c} từ là đã thuộc ♥`);m.remove();home()}};
+  $('#newPer').onchange=e=>{S.newPer=Math.max(1,Math.min(30,+e.target.value||8));save();toast('Mỗi ngày học '+S.newPer+' từ mới')};
   $('#srsMax').onchange=e=>{S.srsMax=Math.max(5,Math.min(200,+e.target.value||30));save();toast('Mỗi lượt ôn '+S.srsMax+' từ')};
   $('#goal').onchange=e=>{S.goal=Math.max(1,Math.min(240,+e.target.value||15));save();toast('Đã lưu mục tiêu '+S.goal+' phút')};
   $('#bk').onclick=()=>dl(`Sao_luu_tieng_Trung_${today()}.json`,JSON.stringify(store),'application/json');

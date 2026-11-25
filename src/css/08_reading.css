@@ -18,7 +18,7 @@
 .rl .rpy,.rl .rvi{display:none;color:rgba(255,255,255,.9);font-family:var(--ui);font-weight:500;text-shadow:none;letter-spacing:0;font-size:17px;line-height:1.55;margin-top:3px}
 .rl .rvi{color:#cfe3ff;font-style:italic;font-size:16px}
 #rdAll.py .rpy,#rdAll.vi .rvi,.rl.open .rpy,.rl.open .rvi{display:block}
-.rl.note{cursor:default}.rl.note .rhz{font-size:20px;font-weight:400;color:rgba(255,255,255,.75)}
+.rl.note{cursor:default;background:none;border:0;border-bottom:1px solid rgba(255,255,255,.12);border-radius:10px;padding:12px 0;font-size:inherit;line-height:inherit}.rl.note .rhz{font-size:20px;font-weight:400;color:rgba(255,255,255,.75)}
 .rl.note .rpy,.rl.note .rvi{font-size:15px}
 .rl .who:empty{display:none}
 .rl:not([data-r]) .rhz{padding-left:90px}

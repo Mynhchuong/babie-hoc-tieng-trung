@@ -95,10 +95,37 @@ ok('Mặt trước tiếng Việt',!!await p.$('#fc .face.front .vi'));
 await p.click('[data-m=quiz]');ok('Trắc nghiệm Việt→Hán: đáp án là chữ Hán',!!await p.$('.choice.hzc'));
 await p.click('[data-f=hz]');
 // reload persistence
-const known1=await p.evaluate(()=>ALL.filter(w=>(store.p[w.id]||{}).k).length);
+const known1=await p.evaluate(()=>ALL.filter(w=>inSrs(store.p[w.id])).length);
 await p.reload();await p.waitForTimeout(500);
-const known2=await p.evaluate(()=>ALL.filter(w=>(store.p[w.id]||{}).k).length);
+const known2=await p.evaluate(()=>ALL.filter(w=>inSrs(store.p[w.id])).length);
 ok('Lưu tiến độ sau khi tải lại trang',known1===known2&&known2>0,known1+' → '+known2);
+// luật "đã thuộc" mới: đúng lúc học chỉ vào sổ ở bước "đang học"; nhớ lại được ở Ôn tập mới thành đã thuộc
+const kr=await p.evaluate(()=>{const w=ALL[40];delete store.p[w.id];srsPractice(w.id,true,'quiz');const a={k:P(w.id).k,s:P(w.id).s,due:isDue(P(w.id))};
+  srsGrade(w.id,2);const b={k:P(w.id).k,s:P(w.id).s};srsPractice(w.id,false,'quiz');const c={k:P(w.id).k};return {a,b,c}});
+ok('Đúng lúc học: chưa tính thuộc (đang học, ôn lại ngay trong phiên) → nhớ ở Ôn tập: đã thuộc → sai lúc học không gỡ thuộc',
+  kr.a.k===0&&kr.a.s==='l'&&kr.a.due&&kr.b.k===1&&kr.b.s==='r'&&kr.c.k===1,JSON.stringify(kr));
+// Học hôm nay: ôn → từ mới → luyện nghe → ôn lại
+await p.evaluate(()=>{delete S.plan;home()});await p.waitForTimeout(300);
+ok('Trang chủ có nút "▶ Học hôm nay" kèm kế hoạch',!!await p.$('#bPlan')&&(await p.textContent('.plan-box')).includes('từ mới'));
+await p.click('#bPlan');await p.waitForTimeout(400);
+const pl=await p.evaluate(()=>({steps:S.plan.steps,ids:S.plan.ids.length,bar:!!document.querySelector('.plan-bar')}));
+ok('Bấm Học hôm nay: có thanh các bước, đúng số từ mới',pl.bar&&pl.ids===8&&pl.steps.includes('nw')&&pl.steps.includes('ln'),JSON.stringify(pl));
+for(let k=0;k<6&&await p.$('#planNext');k++){await p.click('#planNext');await p.waitForTimeout(350)}
+ok('Đi hết các bước → xong kế hoạch, về trang chủ báo đã xong',await p.evaluate(()=>view==='home'&&S.plan.done===1&&LOG[today()].pl===1)&&(await p.textContent('.plan-box')).includes('Đã xong'));
+await p.click('.lesson >> nth=0');await p.waitForTimeout(250);ok('Mở bài khác ngoài kế hoạch: không hiện thanh kế hoạch',!await p.$('.plan-bar'));await p.click('#bBack');await p.waitForTimeout(250);
+// TOCFL + ghép câu tự sinh
+const tc=await p.evaluate(()=>{const st=tocStats();return {rows:st.length,a1:st[1].n,app:st[1].app,w:Object.keys(DATA.toc.w).length}});
+ok('TOCFL: từ được gắn cấp (6 nhóm cấp, cấp A1 có ~347 từ, app có phần lớn từ A1)',tc.rows===6&&tc.a1>300&&tc.app>150&&tc.w>1000,JSON.stringify(tc));
+await p.click('#bRep');await p.waitForTimeout(250);await p.click('[data-rp="4"]');await p.waitForTimeout(250);
+ok('Báo cáo có tab TOCFL + nút ôn theo cấp',(await p.textContent('#rpBody')).includes('入門級')&&!!await p.$('[data-toc]'));
+await p.click('[data-toc] >> nth=0');await p.waitForTimeout(300);ok('Bấm ôn theo cấp → mở bộ thẻ TOCFL',await p.evaluate(()=>view==='study'&&deckName.includes('TOCFL')&&deck.length>0));
+const sx=await p.evaluate(()=>{const l=DATA.books[0].lessons[0],e=autoSx(l)[0];if(!e)return null;return {n:e.items.length,ok:e.items.every(it=>it[0].split(' ').join('')===it[1].replace(/[^\u3400-\u9fff]/g,'')&&it[2])}});
+ok('Ghép câu tự sinh từ bài đọc: có câu, các mảnh ghép lại đúng câu gốc, có nghĩa Việt',sx&&sx.n>=2&&sx.ok,JSON.stringify(sx));
+await p.evaluate(()=>{const l=DATA.books[0].lessons[0];openDeck(l._w,'t',[l]);mode='ex';study()});await p.waitForTimeout(300);
+{const q=await p.$('.card.ex:last-child .ex-q.so');const ans=await p.evaluate(()=>{const it=autoSx(DATA.books[0].lessons[0])[0].items[0];return it[0].split(' ')});
+ for(const t of ans){await q.$$eval('.so-pool .so-t:not([disabled])',(bs,t)=>{bs.find(b=>b.dataset.t===t).click()},t)}
+ await (await q.$('[data-chk]')).click();await p.waitForTimeout(200);ok('Ghép đúng thứ tự → báo đúng',(await (await q.$('[data-res]')).textContent()).includes('Đúng'))}
+await p.click('#bBack');await p.waitForTimeout(250);
 ok('Không có lỗi JavaScript',errs.length===0,errs.join(' | '));
 // --- bài đọc
 const rdTotal=await p.evaluate(()=>DATA.books[0].lessons.reduce((a,l)=>a+(l.readings||[]).length,0));
@@ -165,9 +192,9 @@ ok('Lập lịch: độ dễ không xuống dưới 1.3; thẻ mới qua 2 bư�
 ok('Trang chủ có thẻ Ôn tập, chưa có từ thì chưa có nút bắt đầu',!!await r.$('.srs')&&!await r.$('#srsGo'));
 await r.click('.lesson >> nth=0');await r.waitForTimeout(300);
 for(let i=0;i<3;i++){await r.keyboard.press('2');await r.waitForTimeout(340)}
-ok('Trả lời ở Thẻ ghi nhớ → từ vào sổ ôn (hẹn ngày mai)',await r.evaluate(()=>{const l=ALL.filter(w=>store.p[w.id]&&store.p[w.id].due!==undefined);return l.length===3&&l.every(w=>store.p[w.id].s==='r'&&store.p[w.id].due>Date.now())}));
+ok('Trả lời đúng ở Thẻ ghi nhớ → từ vào sổ ôn ở bước đang học (hẹn 10 phút, chưa tính thuộc)',await r.evaluate(()=>{const l=ALL.filter(w=>store.p[w.id]&&store.p[w.id].due!==undefined);return l.length===3&&l.every(w=>{const c=store.p[w.id];return c.s==='l'&&c.ls===1&&!c.k&&c.due>Date.now()+9*60e3})}));
 await r.keyboard.press('1');await r.waitForTimeout(340);
-ok('Quên 1 từ mới → vào sổ ở trạng thái đang học, đến hạn ngay',await r.evaluate(()=>ALL.filter(w=>store.p[w.id]&&store.p[w.id].s==='l'&&isDue(store.p[w.id])).length===1));
+ok('Quên 1 từ mới → vào sổ ở trạng thái đang học, đến hạn ngay',await r.evaluate(()=>ALL.filter(w=>store.p[w.id]&&store.p[w.id].s==='l'&&store.p[w.id].ls===0&&store.p[w.id].due<=Date.now()).length===1));
 await r.click('#bBack');await r.waitForTimeout(250);
 ok('Thẻ bài hiện huy hiệu 🔁 số từ đến hạn',!!await r.$('.lesson .duebadge'));
 // 3) gộp nhiều sách: sách 2 đang học nhưng sách 1 đến hạn vẫn phải ôn
@@ -252,7 +279,8 @@ ok('Gộp với máy trống: lấy nguyên dữ liệu file (cả cài đặt)'
 // khôi phục không bị lưu đè lúc tải lại (lỗi cũ làm mất tiến độ)
 await r.evaluate(()=>replaceStoreAndReload(JSON.stringify({p:{'1-1-0':{k:1,w:0,st:0},'1-1-1':{k:1,w:0,st:0}},s:{goal:33},log:{}})));await r.waitForTimeout(900);
 ok('Khôi phục dữ liệu rồi tải lại: KHÔNG bị lưu đè bằng dữ liệu cũ',await r.evaluate(()=>S.goal===33&&ALL.filter(w=>(store.p[w.id]||{}).k).length>=2));
-// sao lưu tự động
+// sao lưu tự động (giả lập vừa cập nhật app: dữ liệu mang phiên bản cũ → phải cất bản "trước khi cập nhật")
+await r.evaluate(()=>{const o=JSON.parse(localStorage.getItem(KEY));o.ver='cu';noSave=true;localStorage.setItem(KEY,JSON.stringify(o));location.reload()});await r.waitForTimeout(900);
 await r.evaluate(()=>{ALL.slice(0,5).forEach(w=>{P(w.id).k=1});save();return snapNow()});await r.waitForTimeout(500);
 const bl=await r.evaluate(async()=>{const l=await bkList();return l.map(x=>x.kind+':'+x.words)});
 ok('Sao lưu tự động: có bản theo ngày + bản "trước khi cập nhật"',bl.some(x=>x.startsWith('day:'))&&bl.some(x=>x.startsWith('pre:')),bl.join(' '));
@@ -310,10 +338,10 @@ const uc=await b.newContext({viewport:{width:1200,height:850}});const u=await uc
 await u.route('https://script.google.com/**',x=>x.fulfill({status:200,body:'ok'}));
 let served='9'.repeat(8)+'-000000';await u.route('https://cap-nhat.test/**',x=>x.fulfill({status:200,contentType:'application/json',headers:{'access-control-allow-origin':'*'},body:JSON.stringify({ver:served,files:[]})}));
 await u.goto(url);await u.waitForTimeout(400);
-await u.click('#bSet');await u.waitForTimeout(300);
+await u.click('#bSet');await u.waitForTimeout(300);await u.evaluate(()=>{const e=document.querySelector('.set-adv');if(e)e.open=true});
 ok('Chưa có địa chỉ cập nhật: Cài đặt nói rõ chưa bật, không có nút kiểm tra',(await u.textContent('.modal')).includes('chưa bật tự cập nhật')&&!await u.$('#upChk'));
 await u.evaluate(()=>{document.querySelector('.modal').remove();UPDATE_URL='https://cap-nhat.test'});
-await u.click('#bSet');await u.waitForTimeout(300);
+await u.click('#bSet');await u.waitForTimeout(300);await u.evaluate(()=>{const e=document.querySelector('.set-adv');if(e)e.open=true});
 ok('Có địa chỉ cập nhật: hiện phiên bản + nút Kiểm tra bản mới',(await u.textContent('.modal')).includes('Phiên bản đang dùng')&&!!await u.$('#upChk'));
 await u.click('#upChk');await u.waitForTimeout(500);ok('Có bản mới trên mạng → báo có bản mới',(await u.textContent('#upRes')).includes('Có bản mới'));
 served='00000000-000000';await u.click('#upChk');await u.waitForTimeout(500);ok('Đã là bản mới nhất → báo đã mới nhất',(await u.textContent('#upRes')).includes('bản mới nhất'));
@@ -355,7 +383,7 @@ ok('Trong bài học: có bìa nhỏ của sách ở đầu trang',!!await t.$('
 await t.click('#bBack');await t.waitForTimeout(250);
 // giao diện làm việc
 ok('Mặc định giao diện hồng, tiêu đề tab có tên app',await t.evaluate(()=>S.theme==='pink'&&document.documentElement.dataset.theme==='pink')&&(await t.title()).includes('Babie'));
-await t.click('#bTheme');await t.waitForTimeout(300);
+await t.click('#bSet');await t.waitForTimeout(200);await t.evaluate(()=>document.querySelector('[data-th=work]').click());await t.waitForTimeout(300);
 ok('Bấm "Giao diện làm việc": đổi data-theme, tiêu đề tab trung tính, không còn chữ Babie/♥',await t.evaluate(()=>document.documentElement.dataset.theme==='work')&&(await t.title())==='Ôn tiếng Trung'&&!(await t.innerText('body')).includes('Babie')&&!(await t.innerText('header.top')).includes('♥'));
 ok('Giao diện làm việc: nền xám xanh, không còn hồng',await t.evaluate(()=>{const c=getComputedStyle(document.body).backgroundColor;const [r,g,b]=c.match(/\d+/g).map(Number);return Math.abs(r-g)<25&&b>=r-5&&b<=g+25}));
 ok('Giao diện làm việc: không búp bê, không hình trang trí',await t.evaluate(()=>!document.querySelector('#homeDoll')&&getComputedStyle(document.querySelector('.deco')).display==='none'));
@@ -363,13 +391,17 @@ ok('Nút hồng đã thành nút phẳng xanh xám',await t.evaluate(()=>{const 
 await t.click('.lesson >> nth=0');await t.waitForTimeout(300);
 ok('Học trong giao diện làm việc: không có búp bê',!await t.$('#mascot'));
 // im lặng: không phát tiếng, không tự đọc, không hiệu ứng
+{const ra=await t.evaluate(async()=>{const id=WA_HZ['你好'];let tts=0;const os=speechSynthesis.speak;speechSynthesis.speak=u=>{tts++};
+  speak('你好',true);const src=curAud&&curAud.src;WA_HZ['你好']='9-9-9';speak('你好',true);await new Promise(r=>setTimeout(r,500));speechSynthesis.speak=os;WA_HZ['你好']=id;return {id,src,tts}});
+ ok('Giọng thật từng từ: có file thì phát file của sách, thiếu file thì tự chuyển giọng máy',!!ra.id&&/audio\/w\d+-\d+-\d+\.mp3$/.test(ra.src)&&ra.tts===1,JSON.stringify(ra))}
+await t.evaluate(()=>{for(const k in WA_HZ)delete WA_HZ[k]});   // các test này đếm giọng máy → tắt giọng thật từng từ
 const quiet=await t.evaluate(()=>{let spoke=0,tones=0;const os=speechSynthesis.speak;speechSynthesis.speak=u=>{spoke++};speak('你好');const a=spoke;speak('你好',true);
   actx=null;sfx('ok');const noCtx=actx===null;burst(document.body);confetti();return {auto:a,manual:spoke-a,noCtx,fx:document.querySelectorAll('.fxp,.conf').length}});
 ok('Giao diện làm việc: không tự đọc to (chỉ đọc khi bấm 🔊), không phát tiếng, không hạt/pháo giấy',quiet.auto===0&&quiet.manual===1&&quiet.noCtx&&quiet.fx===0,JSON.stringify(quiet));
 const sp=await t.evaluate(()=>{let n=0;speechSynthesis.speak=u=>{n++};S.workSpeak=false;speak('你好');const off=n;S.workSpeak=true;speak('你好');const on=n-off;S.workSpeak=false;return {off,on}});
 ok('Giao diện làm việc: mặc định không tự đọc; bật "Tự đọc khi lật thẻ" (tai nghe) thì tự đọc',sp.off===0&&sp.on===1,JSON.stringify(sp));
 await t.click('#bBack');await t.waitForTimeout(250);
-await t.click('#bSet');await t.waitForTimeout(250);
+await t.click('#bSet');await t.waitForTimeout(250);await t.evaluate(()=>{const e=document.querySelector('.set-adv');if(e)e.open=true});
 ok('Cài đặt có công tắc "tự đọc khi lật thẻ" cho giao diện làm việc',!!await t.$('#workSpeak'));
 ok('Cài đặt có chọn giao diện (Hồng / Làm việc)',(await t.$$('[data-th]')).length===2&&await t.$eval('[data-th=work]',e=>e.classList.contains('on')));
 await t.click('[data-th=pink]');await t.waitForTimeout(300);
@@ -433,7 +465,7 @@ await d.evaluate(()=>{duelPush()});await d.waitForTimeout(400);
 ok('Mất mạng: thẻ đấu báo "không kết nối được", app vẫn dùng bình thường',(await d.textContent('#duel')).includes('không kết nối được')&&!!await d.$('.lesson'));
 offline=false;
 // tắt thi đua
-await d.click('#bSet');await d.waitForTimeout(250);ok('Cài đặt có công tắc thi đua + chọn mình là ai + thử kết nối',!!await d.$('#duelChk')&&!!await d.$('#duelTest')&&(await d.$$('.modal [data-who]')).length===2);
+await d.click('#bSet');await d.waitForTimeout(250);await d.evaluate(()=>{const e=document.querySelector('.set-adv');if(e)e.open=true});ok('Cài đặt có công tắc thi đua + chọn mình là ai + thử kết nối',!!await d.$('#duelChk')&&!!await d.$('#duelTest')&&(await d.$$('.modal [data-who]')).length===2);
 await d.click('#duelChk');await d.waitForTimeout(200);puts.length=0;await d.evaluate(()=>{document.querySelector('.modal').remove();home()});await d.waitForTimeout(400);
 ok('Tắt thi đua: không còn gửi số, thẻ chuyển sang "đang tắt" + nút bật lại',await d.$eval('#duel',e=>e.classList.contains('off'))&&!!await d.$('#duelTurn')&&puts.length===0);
 ok('Thi đua: không lỗi JS',derrs.length===0,derrs.join(' | '));
@@ -482,7 +514,7 @@ ok('Thẻ bài ở trang chủ có nhãn "📝 n bài tập nghe–đọc" (bài
 await e.click('.lesson >> nth=0');await e.waitForTimeout(300);
 ok('Bài 1 sách 3: có tab "Bài tập"',!!await e.$('[data-m=ex]'));
 await e.click('[data-m=ex]');await e.waitForTimeout(500);
-ok('Hiện đủ 9 bài tập của bài 1 (có mã nghe 01-1…01-5 cho các bài nghe)',(await e.$$('.card.ex')).length===9&&(await e.$$('.card.ex audio')).length===5);
+ok('Hiện đủ 9 bài tập của bài 1 + 1 bài ghép câu tự sinh (có mã nghe 01-1…01-5 cho các bài nghe)',(await e.$$('.card.ex')).length===10&&(await e.$$('.card.ex audio')).length===5);
 // thanh điệu: 4 lựa chọn, có đáp án đúng, bấm đúng/sai
 const tn=await e.evaluate(()=>{const c=document.querySelector('.card.ex');const q=c.querySelector('.ex-q');return {n:q.querySelectorAll('.ex-b').length,hz:q.querySelector('.ex-hz').textContent,vs:[...q.querySelectorAll('.ex-b')].map(b=>b.dataset.v),uniq:new Set([...q.querySelectorAll('.ex-b')].map(b=>b.dataset.v)).size}});
 ok('Thanh điệu: mỗi từ có 4 đáp án khác nhau, trong đó có pinyin đúng (客氣 → kèqi)',tn.n===4&&tn.uniq===4&&tn.hz==='客氣'&&tn.vs.includes('kèqi'),JSON.stringify(tn));
@@ -511,7 +543,7 @@ ok('Làm bài tập được tính vào nhật ký (số câu) và Báo cáo m�
 // giao diện làm việc + cả bài 9
 await e.evaluate(()=>{setTheme('work');home()});await e.waitForTimeout(200);
 await e.evaluate(()=>{const l=DATA.books[1].lessons.find(x=>x.n===9);openDeck(l._w,'t',[l])});await e.waitForTimeout(300);await e.click('[data-m=ex]');await e.waitForTimeout(400);
-ok('Bài 9 cũng có bài tập, giao diện làm việc hiển thị bình thường',(await e.$$('.card.ex')).length===9);
+ok('Bài 9 cũng có bài tập, giao diện làm việc hiển thị bình thường',(await e.$$('.card.ex')).length>=9);
 ok('Làm bài tập không làm bẩn tiến độ từ vựng (không tạo mục lạ trong store.p)',await e.evaluate(()=>Object.keys(store.p).every(k=>/^\d+-\d+-\d+$/.test(k)&&BYID[k])));
 ok('Bài tập: không lỗi JS',eerrs.length===0,eerrs.join(' | '));
 await ec.close();

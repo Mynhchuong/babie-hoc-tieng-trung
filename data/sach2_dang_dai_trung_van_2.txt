@@ -462,7 +462,7 @@
 偷|tōu|ăn trộm
 安全|ānquán|an toàn
 值得|zhíde|đáng, xứng đáng
-墾丁|Kěndìng|Kenting (Cảnh Đinh), cực nam Đài Loan, nổi tiếng bãi biển và rừng mưa nhiệt đới
+墾丁|Kěndīng|Kenting (Cảnh Đinh), cực nam Đài Loan, nổi tiếng bãi biển và rừng mưa nhiệt đới
 台中|Táizhōng|Đài Trung (miền trung Đài Loan)
 日月潭|Rìyuè Tán|Hồ Nhật Nguyệt (miền trung Đài Loan)
 水上活動|shuǐshàng huódòng|hoạt động trên nước
@@ -632,13 +632,13 @@
 國際關係|guójì guānxì|quan hệ quốc tế
 #2|15|過春節|Đón Tết Âm lịch
 春節|chūnjié|Tết Âm lịch, Tết Nguyên Đán
-伯伯|bóbó|bác (cách gọi người lớn tuổi, bạn của bố)
+伯伯|bóbo|bác (cách gọi người lớn tuổi, bạn của bố)
 年夜飯|niányèfàn|bữa cơm tất niên
 打擾|dǎrǎo|làm phiền
 女兒|nǚ'ér|con gái
 國外|guówài|nước ngoài
 圍爐|wéilú|quây quần ăn bữa cơm tất niên
-意思|yìsī|ý nghĩa
+意思|yìsi|ý nghĩa
 全家|quánjiā|cả nhà
 孩子|háizi|con cái, trẻ con
 吉祥|jíxiáng|cát tường, may mắn
