@@ -79,7 +79,7 @@ ok('Đổi chế độ khi trắc nghiệm đang tự chuyển câu',!!await p.$
 await p.click('#bBack');await p.waitForTimeout(400);
 ok('Nhật ký: đếm thời gian học hôm nay',await p.evaluate(()=>(LOG[today()]||{}).s>0),await p.evaluate(()=>(LOG[today()]||{}).s+'s'));
 ok('Nhật ký: ghi tên bài đã học',await p.evaluate(()=>(LOG[today()]||{}).l?.length>0));
-await p.click('#bLog');ok('Mở Nhật ký',!!await p.$('.modal .logrow'));await p.click('[data-x]');
+await p.click('#bRep');await p.click('[data-rp="6"]');ok('Mở Nhật ký (tab cuối của Báo cáo)',!!await p.$('.modal .logrow')&&!!await p.$('#csv'));await p.click('[data-rp="5"]');ok('Báo cáo có tab Ôn tập (thống kê sổ ôn)',(await p.textContent('#rpBody')).includes('từ trong sổ'));await p.click('[data-x]');
 await p.click('#bSet');await p.fill('#goal','20');await p.press('#goal','Tab');await p.click('[data-x]');
 ok('Đổi mục tiêu',await p.evaluate(()=>S.goal)===20);
 await p.click('.chk >> nth=0');await p.click('.chk >> nth=1');await p.click('#bGo');await p.waitForTimeout(300);
@@ -304,7 +304,7 @@ await r.waitForTimeout(300);await r.click('#bRep');await r.waitForTimeout(300);
 const t1=await r.textContent('#rpBody');
 ok('Báo cáo Hôm nay: phút, giờ học, số câu, % đúng, học bằng cách nào',t1.includes('25')&&t1.includes('19:00–19:30')&&t1.includes('Thẻ ghi nhớ')&&t1.includes('Viết pinyin')&&t1.includes('Từ sai nhiều nhất hôm nay'));
 await r.click('[data-rp="2"]');await r.waitForTimeout(250);const t2=await r.textContent('#rpBody');
-ok('Báo cáo Điểm mạnh / yếu: nêu điểm mạnh, điểm yếu, từ khó, kiểu nhầm pinyin',t2.includes('Điểm mạnh')&&t2.includes('Điểm cần cố gắng')&&t2.includes('Viết pinyin')&&t2.includes('Từ khó nhất')&&t2.includes('zh↔z'));
+ok('Báo cáo Điểm mạnh / yếu: nêu điểm mạnh, điểm yếu, từ khó, kiểu nhầm pinyin',t2.includes('Điểm mạnh')&&t2.includes('Điểm cần cố gắng')&&t2.includes('Viết pinyin')&&t2.includes('Từ yếu nhất')&&t2.includes('zh↔z'));
 ok('Điểm yếu nhất được chỉ ra là Viết pinyin (đúng thấp nhất)',await r.$eval('.rp-box.bad',e=>e.textContent.includes('Viết pinyin')));
 ok('Có nút Ôn các từ yếu',!!await r.$('#rpHard'));
 await r.click('[data-rp="3"]');await r.waitForTimeout(250);const t3=await r.textContent('#rpBody');

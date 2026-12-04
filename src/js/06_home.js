@@ -4,7 +4,7 @@ function home(){
   if(view==='study')window.scrollTo(0,0);
   view='home';gen++;PLAN_ON=false;save();
   const b=DATA.books[S.book];
-  const stars=ALL.filter(w=>P(w.id).st).length, hard=ALL.filter(w=>P(w.id).w>0&&!P(w.id).k).length, knownN=ALL.filter(w=>P(w.id).k).length;
+  const stars=ALL.filter(w=>P(w.id).st).length, hard=weakWords().length, knownN=ALL.filter(w=>P(w.id).k).length;
   const td=LOG[today()]||{s:0,a:0},pct=Math.min(100,Math.round(td.s*100/(S.goal*60)));
   const st=streak(),days=studied(),total=Object.values(LOG).reduce((x,d)=>x+d.s,0),known=ALL.filter(w=>P(w.id).k).length;
   const hr=new Date().getHours(),hi=hr<11?'Chào buổi sáng':hr<14?'Chào buổi trưa':hr<18?'Chào buổi chiều':'Chào buổi tối';
@@ -15,7 +15,6 @@ function home(){
     <div class="spacer"></div>
     <span class="timer" id="fstat"></span>
     <button class="btn" id="bRep" title="Báo cáo học tập">📈<span class="hl"> Báo cáo</span></button>
-    <button class="btn" id="bLog" title="Nhật ký học">📒<span class="hl"> Nhật ký</span></button>
     <button class="btn" id="bSet" title="Cài đặt">⚙️<span class="hl"> Cài đặt</span></button>
   </header>
   ${fileBanner()}
@@ -40,7 +39,7 @@ function home(){
       return `<button class="bk ${i==S.book?'on':''}" data-b="${i}" title="${esc(x.name)}">${coverHTML(x)}<span class="bk-n">${esc(x.name)}</span><span class="bk-p"><i style="width:${t.length?Math.round(k*100/t.length):0}%"></i></span><span class="bk-s">${k}/${t.length} từ thuộc</span></button>`}).join('')}</div>
     <div class="spacer"></div>
     ${stars?`<button class="btn" id="bStar">★ Đánh dấu (${stars})</button>`:''}
-    ${hard?`<button class="btn" id="bHard">💔 Hay sai (${hard})</button>`:''}
+    ${hard?`<button class="btn" id="bHard">💔 Từ yếu (${hard})</button>`:''}
     ${knownN>=4?`<button class="btn" id="bListen" title="Nghe rồi chọn nghĩa / thanh điệu / gõ pinyin, chỉ với từ đã thuộc">🎧 Luyện nghe (${knownN} từ)</button>`:''}
   </div>
   <p class="lead">Bấm vào bài để học · bấm nút tròn góc phải để chọn nhiều bài ôn chung</p>
@@ -71,10 +70,10 @@ function home(){
   const c=$('#bClr');if(c)c.onclick=()=>{sel.clear();home()};
   const bs=$('#bStar');if(bs)bs.onclick=()=>openDeck(ALL.filter(w=>P(w.id).st),'★ Từ đánh dấu');
   const bl=$('#bListen');if(bl)bl.onclick=()=>{openDeck(ALL.filter(w=>P(w.id).k),'🎧 Luyện nghe từ đã thuộc');mode='listen';study()};
-  const bh=$('#bHard');if(bh)bh.onclick=()=>openDeck(ALL.filter(w=>P(w.id).w>0&&!P(w.id).k),'💔 Từ hay sai');
+  const bh=$('#bHard');if(bh)bh.onclick=()=>openDeck(weakWords().map(r=>r.x),'💔 Từ yếu');
   $('#cP').onclick=()=>{calM.setMonth(calM.getMonth()-1);home()};
   $('#cN').onclick=()=>{calM.setMonth(calM.getMonth()+1);home()};
-  $('#bRep').onclick=()=>showReport();$('#bLog').onclick=showLog;checkBadges();$('#bSet').onclick=showSettings;bindBanner();bindSrs();bindDuel();duelConnect();renderDuel();showFileStatus();
+  $('#bRep').onclick=()=>showReport();checkBadges();$('#bSet').onclick=showSettings;bindBanner();bindSrs();bindDuel();duelConnect();renderDuel();showFileStatus();
   const hd=$('#homeDoll');if(hd)hd.onclick=()=>{sfx('pop');burst(hd,12);const b=hd.querySelector('.bubble');b.textContent=pick(MSG.hi.concat(MSG.good));hd.classList.remove('bounce');void hd.offsetWidth;hd.classList.add('bounce')};
   const rg=$('.ring');if(rg){const p=rg.style.getPropertyValue('--p');rg.style.setProperty('--p',0);requestAnimationFrame(()=>requestAnimationFrame(()=>rg.style.setProperty('--p',p)))}
 }
@@ -84,19 +83,20 @@ function modal(html){
   m.onclick=e=>{if(e.target===m||e.target.closest('[data-x]'))close()};document.addEventListener('keydown',esc_);
   document.body.appendChild(m);return m;
 }
-function showLog(){
-  const ks=Object.keys(LOG).filter(k=>LOG[k].s>0).sort().reverse();
-  const W=['CN','T2','T3','T4','T5','T6','T7'];
-  modal(`<h3>${ic('lipstick','',"width:34px;height:34px;vertical-align:-8px")} Nhật ký học</h3>
-  ${ks.length?ks.map(k=>{const d=LOG[k],[y,m,dd]=k.split('-');const wd=W[new Date(+y,m-1,+dd).getDay()];
+// Nhật ký: tab cuối của Báo cáo
+function rpLog(){
+  const ks=Object.keys(LOG).filter(k=>LOG[k].s>0).sort().reverse(),W=['CN','T2','T3','T4','T5','T6','T7'];
+  return `${ks.length?ks.map(k=>{const d=LOG[k],[y,m,dd]=k.split('-');const wd=W[new Date(+y,m-1,+dd).getDay()];
     return `<div class="logrow"><span>${wd}, ${dd}/${m}/${y} <span class="muted small">${d.f?d.f+' – '+d.t:''}</span></span><span><b>${fmt(d.s)}</b> <span class="muted small">· ${d.a} câu</span></span></div>`}).join('')
-  :'<p class="muted">Chưa có buổi học nào. Bắt đầu học là nhật ký tự ghi lại nha ♡</p>'}
-  <div class="actions" style="justify-content:flex-start"><button class="btn" id="csv">⬇ Tải nhật ký (Excel/CSV)</button></div>`);
-  $('#csv').onclick=()=>{
-    const rows=['Ngày,Bắt đầu,Kết thúc,Số phút,Số câu đã làm',...ks.slice().reverse().map(k=>{const d=LOG[k],[y,m,dd]=k.split('-');return `${dd}/${m}/${y},${d.f||''},${d.t||''},${(d.s/60).toFixed(1)},${d.a}`})];
-    dl('Nhat_ky_hoc_tieng_Trung.csv','﻿'+rows.join('\r\n'));
-  };
+  :plain('<p class="muted">Chưa có buổi học nào. Bắt đầu học là nhật ký tự ghi lại nha ♡</p>')}
+  <div class="actions" style="justify-content:flex-start"><button class="btn" id="csv">⬇ Tải nhật ký (Excel/CSV)</button></div>`;
 }
+function logCsv(){
+  const ks=Object.keys(LOG).filter(k=>LOG[k].s>0).sort();
+  const rows=['Ngày,Bắt đầu,Kết thúc,Số phút,Số câu đã làm',...ks.map(k=>{const d=LOG[k],[y,m,dd]=k.split('-');return `${dd}/${m}/${y},${d.f||''},${d.t||''},${(d.s/60).toFixed(1)},${d.a}`})];
+  dl('Nhat_ky_hoc_tieng_Trung.csv','\ufeff'+rows.join('\r\n'));
+}
+const showLog=()=>showReport(6);
 function dl(name,text,type='text/plain'){const a=document.createElement('a');a.href=URL.createObjectURL(new Blob([text],{type}));a.download=name;document.body.appendChild(a);a.click();a.remove()}
 function showSettings(){
   const m=modal(`<h3>${ic('bow','',"width:36px;height:36px;vertical-align:-9px")} Cài đặt</h3>

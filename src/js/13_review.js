@@ -90,21 +90,21 @@ function srsCard(){
       <div class="row" style="gap:8px;margin-top:8px">${st.due?`<button class="btn primary big-l" id="srsGo">▶ Bắt đầu ôn (${Math.min(st.due,S.srsMax)} từ)</button>`:''}<button class="btn" id="srsStat">📊 Thống kê</button></div></div>
     <div class="fcast" title="Số từ đến hạn trong 7 ngày tới">${bars}</div></div></div>`;
 }
-function showSrsStats(){
+// Thống kê ôn tập: tab "Ôn tập" của Báo cáo
+function rpSrs(){
   const st=srsStats(),ret7=srsRetention(7),ret30=srsRetention(30),W=['CN','T2','T3','T4','T5','T6','T7'];
   const days=[];for(let i=13;i>=0;i--){const d=new Date();d.setDate(d.getDate()-i);const v=LOG[dkey(d)]||{};days.push({w:W[d.getDay()],n:v.rv||0})}
-  const mx=Math.max(1,...days.map(x=>x.n)),hard=srsList(true).filter(w=>store.p[w.id].lp>0).sort((a,b)=>store.p[b.id].lp-store.p[a.id].lp).slice(0,8);
-  modal(`<h3>${ic('diamond','',"width:34px;height:34px;vertical-align:-8px")} Thống kê ôn tập</h3>
-  <div class="srs-stats"><div><b>${st.total}</b>từ trong sổ</div><div><b>${st.due}</b>đến hạn</div><div><b>${st.mature}</b>thuộc lâu</div>
+  const mx=Math.max(1,...days.map(x=>x.n));
+  return `<div class="srs-stats"><div><b>${st.total}</b>từ trong sổ</div><div><b>${st.due}</b>đến hạn</div><div><b>${st.mature}</b>thuộc lâu</div>
     <div><b>${ret30?ret30.pct+'%':'–'}</b>nhớ đúng 30 ngày</div><div><b>${ret7?ret7.pct+'%':'–'}</b>nhớ đúng 7 ngày</div><div><b>${streak()}</b>ngày liên tiếp</div></div>
   <p class="muted small" style="margin:14px 0 4px">Số từ đã ôn mỗi ngày (14 ngày gần nhất)</p>
   <div class="fcast wide">${days.map(x=>`<div><em>${x.n||''}</em><i style="height:${Math.round(x.n*50/mx)+3}px"></i><span>${x.w}</span></div>`).join('')}</div>
   <p class="muted small" style="margin:14px 0 4px">Theo từng sách</p>
   ${dueBy().map(x=>{const mt=ALL.filter(w=>w.book===DATA.books.indexOf(x.b)&&inSrs(store.p[w.id])&&store.p[w.id].s==='r'&&store.p[w.id].iv>=21).length,tot=ALL.filter(w=>w.book===DATA.books.indexOf(x.b)).length;
     return `<div class="logrow"><span><b>${esc(x.b.name)}</b></span><span>${x.t}/${tot} từ trong sổ · ${mt} thuộc lâu · <b>${x.n}</b> đến hạn</span></div>`}).join('')}
-  <p class="muted small" style="margin:14px 0 4px">Từ hay quên nhất</p>
-  ${hard.length?hard.map(w=>`<div class="logrow"><span><b style="font-family:var(--hz);font-size:18px">${esc(w.hz)}</b> ${esc(w.py)} <span class="muted small">${esc(w.vi)}</span></span><span>quên ${store.p[w.id].lp} lần</span></div>`).join(''):'<p class="muted">Chưa có từ nào bị quên ♡</p>'}`);
+  <p class="muted small" style="margin:14px 0 4px">Từ hay quên / hay sai: xem tab "Điểm mạnh · yếu".</p>`;
 }
+const showSrsStats=()=>showReport(5);
 function bindSrs(){
   const go=$('#srsGo');if(go)go.onclick=reviewStart;const ss=$('#srsStat');if(ss)ss.onclick=showSrsStats;
   document.querySelectorAll('[data-sb]').forEach(b=>b.onclick=()=>{S.srsBook=b.dataset.sb===''?'':+b.dataset.sb;save();home()});

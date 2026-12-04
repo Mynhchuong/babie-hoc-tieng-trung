@@ -2,7 +2,7 @@
 """Cắt giọng đọc thật của TỪNG TỪ từ track Từ vựng của sách (01-02 = Từ vựng I, 01-04 = Từ vựng II…) → audio/w<ID từ>.mp3
 Chạy:  python3 cat_tu_audio.py "<thư mục file nghe 課本: 01-02.mp3 …>" 3        (3 = ID sách 當代中文課程 1 trong data/)
 Track đọc theo nhịp: "生詞一" … rồi mỗi từ = [số thứ tự] nghỉ ngắn (~0,8s) [từ] nghỉ dài (~2,2s).
-→ đoạn tiếng có khoảng nghỉ dài phía sau là TỪ (bỏ đoạn đầu = tên mục). Từ của track 02 + 04 khớp đúng thứ tự từ trong data/ của bài;
+→ đoạn tiếng có khoảng nghỉ dài phía sau là TỪ (bỏ đoạn đầu = tên mục). Từ của track 02 + 04 khớp đúng thứ tự từ (STT) trong data/du_lieu.xlsx của bài;
 nếu tổng số đoạn ≠ số từ của bài thì BỎ QUA bài đó (không đoán bừa). Cần ffmpeg. File nghe có bản quyền → audio/ nằm trong .gitignore.
 """
 import sys, os, re, glob, subprocess
@@ -29,12 +29,8 @@ def words(f):
     sp = segs(f)
     return [(a, b) for i, (a, b) in enumerate(sp) if i > 0 and (sp[i + 1][0] - b if i + 1 < len(sp) else 9) >= 1.4][1:]   # [1:] bỏ "一/二" của tên mục
 
-lessons, cur = {}, None
-for f in glob.glob(os.path.join(ROOT, 'data', f'sach{book}_*.txt')):
-    for line in open(f, encoding='utf-8'):
-        line = line.rstrip('\n')
-        if line.startswith('#'): cur = int(line[1:].split('|')[1]); lessons[cur] = 0
-        elif cur and '|' in line and not line.startswith('//'): lessons[cur] += 1
+from du_lieu import load_xlsx   # số từ mỗi bài lấy từ data/du_lieu.xlsx
+lessons = {l['n']: len(l['words']) for l in load_xlsx()[int(book)]['lessons']}
 n = tot = 0
 for L, cnt in sorted(lessons.items()):
     ws = []

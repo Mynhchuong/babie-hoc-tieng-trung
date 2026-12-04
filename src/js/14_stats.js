@@ -36,7 +36,13 @@ function lessonStats(){
   return out;
 }
 function wordRank(){return ALL.map(x=>{const p=store.p[x.id]||{},att=(p.c||0)+(p.w||0);return {x,p,att,w:p.w||0,acc:att?(p.c||0)/att:null}}).filter(r=>r.att>=2)}
-const hardWords=()=>wordRank().filter(r=>r.w>=2&&r.acc<.7).sort((a,b)=>b.w-a.w||a.acc-b.acc).slice(0,10);
+// TỪ YẾU — 1 danh sách chung cho nút "💔 Từ yếu" ở trang chủ và Báo cáo: từng sai hoặc từng quên khi ôn, trừ từ đã thuộc vững (đúng ≥80%, chưa quên lần nào)
+function weakWords(){
+  return ALL.map(x=>{const p=store.p[x.id]||{},att=(p.c||0)+(p.w||0);return {x,p,att,w:p.w||0,lp:p.lp||0,acc:att?(p.c||0)/att:null}})
+    .filter(r=>(r.w>0||r.lp>0)&&!(r.p.k&&r.acc!==null&&r.acc>=.8&&!r.lp))
+    .sort((a,b)=>(b.lp*2+b.w)-(a.lp*2+a.w)||(a.acc??1)-(b.acc??1));
+}
+const hardWords=()=>weakWords().slice(0,10);
 const solidWords=()=>wordRank().filter(r=>r.att>=3&&r.acc>=.9&&r.p.k).sort((a,b)=>b.att-a.att).slice(0,8);
 function modeAcc(days){const r={};for(let i=0;i<days;i++){const d=new Date();d.setDate(d.getDate()-i);const v=(LOG[dkey(d)]||{}).m;if(v)for(const k in v){const t=r[k]||(r[k]=[0,0]);t[0]+=v[k][0];t[1]+=v[k][1]}}return r}
 function bestStreak(){let best=0,cur=0,prev=null;Object.keys(LOG).filter(k=>LOG[k].s>=60).sort().forEach(k=>{const d=new Date(k+'T00:00:00');
@@ -57,8 +63,8 @@ function insights(){
   if(ec&&ec[1]>=2){weak.push(`Hay nhầm pinyin ${ec[0]} (${ec[1]} lần)`);tips.push(`Luyện riêng cặp âm ${ec[0]}: nghe giọng đọc rồi gõ lại`)}
   let n7=0;for(let i=0;i<7;i++){const d=new Date();d.setDate(d.getDate()-i);if((LOG[dkey(d)]||{}).s>=60)n7++}
   if(n7>=5)strong.push(`Học đều đặn: ${n7}/7 ngày gần đây`);else if(n7<=2&&Object.keys(LOG).length>3)weak.push(`Tuần này mới học ${n7}/7 ngày — học đều mỗi ngày sẽ nhớ lâu hơn`);
-  const h=hardWords().length,due=srsDueList(true).length;
-  if(h)tips.push(`Có ${h} từ hay sai — bấm "Ôn các từ yếu" bên dưới`);
+  const h=weakWords().length,due=srsDueList(true).length;
+  if(h)tips.push(`Có ${h} từ yếu — bấm "Ôn các từ yếu" bên dưới`);
   if(due>=10)tips.push(`Có ${due} từ đến hạn ôn lại — vào "Ôn lại từ đã học" trước khi học bài mới`);
   const fresh=lessonStats().filter(x=>x.n&&!x.att&&!x.k).slice(0,3);if(fresh.length&&fresh.length<lessonStats().length)tips.push(`Chưa học: ${fresh.map(x=>'Bài '+x.l.n).join(', ')}`);
   return {strong,weak,tips};
@@ -104,13 +110,13 @@ function rpToday(){
 function rpSw(){
   const ins=insights(),ma=modeAcc(30),hard=hardWords(),solid=solidWords(),ec=Object.entries(store.ec||{}).sort((a,b)=>b[1]-a[1]).slice(0,4),ls=lessonStats().filter(x=>x.att>=8&&x.acc!==null).sort((a,b)=>a.acc-b.acc);
   const list=(a,empty)=>a.length?`<ul>${a.map(x=>`<li>${esc(x)}</li>`).join('')}</ul>`:`<p class="muted small">${empty}</p>`;
-  const row=w=>`<div class="logrow"><span><b class="hzs">${esc(w.x.hz)}</b> ${esc(w.x.py)} <span class="muted small">${esc(w.x.vi)}</span></span><span>${w.w} sai · đúng ${pct(w.acc)}</span></div>`;
+  const row=w=>`<div class="logrow"><span><b class="hzs">${esc(w.x.hz)}</b> ${esc(w.x.py)} <span class="muted small">${esc(w.x.vi)}</span></span><span>${w.w} sai${w.lp?` · quên ${w.lp} lần`:''}${w.acc!==null?` · đúng ${pct(w.acc)}`:''}</span></div>`,nWeak=weakWords().length;
   return `<div class="rp-cols"><div class="rp-box good"><h4>💪 Điểm mạnh</h4>${list(ins.strong,'Học thêm vài buổi để app nhận ra điểm mạnh của bồ nha.')}</div>
     <div class="rp-box bad"><h4>🌱 Điểm cần cố gắng</h4>${list(ins.weak,'Chưa thấy điểm yếu rõ rệt — tuyệt vời!')}</div></div>
   ${ins.tips.length?`<div class="rp-box tip"><h4>💡 Gợi ý</h4>${list(ins.tips,'')}</div>`:''}
   <h4>Đúng bao nhiêu % (30 ngày gần nhất)</h4>${Object.keys(ma).length?Object.entries(ma).map(([k,[r,w]])=>`<div class="rrow"><span>${KIND_NAME[k]||k}</span>${bar(r/(r+w||1),accCls(r/(r+w||1)))}<em>${pct(r/(r+w||1))} (${r+w} câu)</em></div>`).join(''):'<p class="muted small">Chưa đủ dữ liệu.</p>'}
   <h4>Theo từng bài</h4>${ls.length?`<p class="muted small">Yếu nhất → mạnh nhất (bài đã làm ≥ 8 câu)</p>`+ls.slice(0,3).concat(ls.length>6?ls.slice(-3):ls.slice(3)).map(x=>`<div class="rrow"><span>Bài ${x.l.n} · ${esc(x.l.title||'')}${DATA.books.length>1?` <span class="muted small">${esc(x.b.short||x.b.name)}</span>`:''}</span>${bar(x.acc,accCls(x.acc))}<em>${pct(x.acc)} · thuộc ${x.k}/${x.n}</em></div>`).join(''):'<p class="muted small">Làm thêm vài câu trong mỗi bài để so sánh.</p>'}
-  <h4>Từ khó nhất</h4>${hard.length?hard.map(row).join('')+`<button class="btn primary" id="rpHard" style="margin-top:10px">💔 Ôn các từ yếu (${hard.length})</button>`:'<p class="muted">Chưa có từ nào sai nhiều.</p>'}
+  <h4>Từ yếu nhất</h4>${hard.length?hard.map(row).join('')+`<button class="btn primary" id="rpHard" style="margin-top:10px">💔 Ôn tất cả từ yếu (${nWeak})</button>`:'<p class="muted">Chưa có từ nào sai hay quên.</p>'}
   <h4>Từ vững nhất</h4>${solid.length?solid.map(row).join(''):'<p class="muted small">Chưa đủ dữ liệu.</p>'}
   ${ec.length?`<h4>Hay nhầm pinyin</h4>${ec.map(([k,n])=>`<div class="logrow"><span><b>${esc(k)}</b></span><span>${n} lần</span></div>`).join('')}`:''}`;
 }
@@ -146,11 +152,12 @@ function rpToc(){
   <p class="muted small">Danh sách 8000 từ TOCFL bản 2023 (SC-TOP). Từ đã thuộc = nhớ lại được ở phần Ôn tập.</p>`;
 }
 function showReport(tab=1){
-  const T=[['Hôm nay',rpToday],['Điểm mạnh · yếu',rpSw],['Thành quả',rpAll],['🎓 TOCFL',rpToc]];
+  const T=[['Hôm nay',rpToday],['Điểm mạnh · yếu',rpSw],['Thành quả',rpAll],['🎓 TOCFL',rpToc],['Ôn tập',rpSrs],['Nhật ký',rpLog]];   // số tab cố định (test + nút gọi theo số)
   const m=modal(`<h3>${ic('diamond','',"width:34px;height:34px;vertical-align:-8px")} Báo cáo học tập</h3>
     <div class="tabs rp-tabs">${T.map((t,i)=>`<button class="tab ${i+1==tab?'on':''}" data-rp="${i+1}">${t[0]}</button>`).join('')}</div><div id="rpBody"></div>`);
   const show=n=>{m.querySelectorAll('[data-rp]').forEach(b=>b.classList.toggle('on',+b.dataset.rp===n));$('#rpBody').innerHTML=T[n-1][1]();
-    const hb=$('#rpHard');if(hb)hb.onclick=()=>{m.remove();openDeck(hardWords().map(r=>r.x),'💔 Từ yếu nhất')};
+    const hb=$('#rpHard');if(hb)hb.onclick=()=>{m.remove();openDeck(weakWords().map(r=>r.x),'💔 Từ yếu')};
+    const cv=$('#csv');if(cv)cv.onclick=logCsv;
     m.querySelectorAll('[data-toc]').forEach(b=>b.onclick=()=>{const r=tocStats()[+b.dataset.toc];m.remove();openDeck(r.ws,`🎓 TOCFL ${r.name} (${r.cefr})`)})};
   m.querySelectorAll('[data-rp]').forEach(b=>b.onclick=()=>show(+b.dataset.rp));show(tab);
 }

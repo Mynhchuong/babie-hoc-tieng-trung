@@ -29,6 +29,7 @@ function coverHTML(b){
 /* ---------- flatten words ---------- */
 const ALL=[];
 DATA.books.forEach((b,bi)=>b.lessons.forEach(l=>l.words.forEach((w,i)=>{
+  if(w[3])return;   // cột "Ẩn" trong du_lieu.xlsx: bỏ từ nhưng giữ chỗ (ID các từ sau không đổi)
   const id=`${b.id}-${l.n}-${i}`;const o={id,hz:w[0],py:w[1],vi:EDIT[id]||w[2],orig:w[2],book:bi,lesson:l.n};
   ALL.push(o);(l._w=l._w||[]).push(o);l._bi=bi;
 })));

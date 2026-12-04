@@ -18,10 +18,11 @@ Trang HTML **một file, chạy offline** để ôn từ vựng tiếng Trung �
 
 ## Cấu trúc
 ```
-data/sach1_thoi_dai_hoa_ngu_1.txt   Từ vựng 時代華語 1 (15 bài, 726 từ)
-data/sach3_dang_dai_trung_van_1.txt  Từ vựng 當代中文課程 1 (cuốn cơ bản, sách ID 3; 15 bài, 569 từ). Nghĩa Việt do Claude dịch → nên có người đọc lại.
-data/sach2_dang_dai_trung_van_2.txt  Từ vựng 當代中文課程 2 (15 bài, 657 từ; mỗi bài = Vocabulary I + II gồm cả mục People/Names/Phrases). Nghĩa Việt do Claude dịch từ bản Anh trong sách → nên có người đọc lại. Chưa có bài đọc/file nghe cho sách 2.
-data/bai_doc/*.txt                  Bài đọc/đối thoại (mã nghe 01-1-1…): chữ Hán|pinyin|nghĩa Việt; 短文 mỗi đoạn 1 dòng. Sách 1: 44 mục
+data/du_lieu.xlsx                   ⭐ NGUỒN DỮ LIỆU CHÍNH (12/2026): sheet Sách · Bài học · Từ vựng · Bài đọc · Bài tập · Ngữ pháp · BT ngữ pháp · Rà soát + "Hướng dẫn". build.py đọc thẳng file này (du_lieu.load_xlsx)
+du_lieu.py                          Đọc/ghi Excel + đọc định dạng .txt cũ; `python3 du_lieu.py nhap <file.txt>` = nhập dữ liệu mới soạn dạng .txt vào Excel
+kiem_tra_du_lieu.py                 Rà dữ liệu → điền cột TOCFL / Giọng thật / Cảnh báo (tô vàng) của sheet Từ vựng + sheet Rà soát (đóng Excel trước khi chạy)
+  (các file data/*.txt, data/bai_doc|bai_tap|ngu_phap/*.txt cũ đã gộp vào Excel và bị xoá 04/12/2026 — còn trong lịch sử git)
+  Nội dung: 時代華語 1 (sách ID 1, 15 bài, 726 từ, 44 bài đọc) · 當代中文課程 1 (ID 3, 569 từ, bài đọc + bài tập 作業本 + ngữ pháp) · 當代中文課程 2 (ID 2, 657 từ, chưa có bài đọc). Nghĩa Việt phần lớn do Claude dịch → cột "Đã rà".
 cat_tu_audio.py                     Cắt giọng thật TỪNG TỪ từ track Từ vựng (02/04) → audio/w<ID từ>.mp3 (xem mục Học hôm nay…)
 data/tocfl/tocfl_202307.txt         Danh sách TOCFL 華語八千詞 2023 (cấp|chữ Hán|pinyin) — build gắn cấp cho từ
 audio/                              File nghe <mã nghe>.mp3 — build chép vào dist/audio + bộ cài + dist/update; thiếu thì dùng giọng máy. ⚠️ NẰM TRONG .gitignore (bản quyền sách, repo public) — không commit/push. Tạo bằng `python3 nen_audio.py "<thư mục nguồn>" d1` (ffmpeg, mono 48kbps, ~27MB cho 60 file)
@@ -49,16 +50,13 @@ npm test                         # tất cả phải pass (test tự giả lập
 ```
 Gửi `dist/Babie_hoc_tieng_Trung.zip` cho bồ → bồ mở zip, bấm đúp `BAM_DUP_VAO_DAY_DE_CAI.bat` = cài/cập nhật đè (giữ tiến độ + giờ nhắc).
 
-## Dữ liệu từ vựng
-Định dạng `data/*.txt`:
-```
-#<sách>|<bài>|<tên bài chữ Hán>|<tên bài tiếng Việt>
-chữ Hán|pinyin|nghĩa tiếng Việt
-```
-- Pinyin theo **cách đọc Đài Loan** như trong sách (VD 星期 xīngqí, 垃圾 lèsè). Nhiều cách đọc: `nǎ / něi`; phần tuỳ chọn trong ngoặc: `yǒu (yì)diǎn (r)` — chế độ Viết chấp nhận mọi biến thể.
-- Dòng `//` = ghi chú. `BOOK_NAMES` trong build.py đặt tên cuốn theo số sách.
-- ⚠️ **ID từ = `sách-bài-thứ tự`** (VD `1-3-5`). Tiến độ, ★, nghĩa đã sửa gắn theo ID này → **chỉ thêm từ vào CUỐI bài, không chèn giữa/xóa/đổi thứ tự**. Sửa nghĩa/pinyin tại chỗ thì OK.
-- Trùng chữ Hán trong cùng bài là cố ý (2 nghĩa): Sách 1 Bài 4 `多`, Bài 7 `到`; Sách 2 Bài 11 `又` (2 mục). Trắc nghiệm đã loại đáp án nhiễu trùng chữ/trùng nghĩa.
+## Dữ liệu (data/du_lieu.xlsx)
+- Mỗi dòng 1 mục, khóa số (Sách · Bài · STT / Mục / BT / Điểm · Dòng) → thứ tự dòng không quan trọng, build tự xếp. Lỗi (STT thiếu số, Loại lạ, Excel tự đổi ô thành ngày…) → build dừng và báo "sheet X dòng Y".
+- ⚠️ **ID từ = `sách-bài-(STT−1)`** (VD `1-3-5` = STT 6). Tiến độ, ★, nghĩa đã sửa gắn theo ID → **không xoá dòng / không đổi STT**; bỏ từ = ghi `x` ở cột **Ẩn** (build gửi `w[3]=1`, `03_core.js` bỏ qua nhưng giữ chỗ). Thêm từ = STT tiếp theo của bài (STT phải liền 1..n). Cột ID trong Excel là công thức, chỉ để xem.
+- Id bài tập = `sách-bài-BT` (điểm cao nhất `store.ex` gắn theo đó) → không đổi số BT của bài tập cũ.
+- Pinyin theo **cách đọc Đài Loan** như sách (VD 星期 xīngqí, 垃圾 lèsè). Nhiều cách đọc: `nǎ / něi`; phần tuỳ chọn trong ngoặc: `yǒu (yì)diǎn (r)` — chế độ Viết chấp nhận mọi biến thể. Âm tiết bắt đầu a/e/o phải có `'` (kě'ài) — kiem_tra_du_lieu.py bắt lỗi này.
+- Trùng chữ Hán trong cùng bài là cố ý (2 nghĩa): Sách 1 Bài 4 `多`, Bài 7 `到`; Sách 2 Bài 11 `又`; Sách 3 `要`, `在`, `以後`, `工作`. Trắc nghiệm đã loại đáp án nhiễu trùng chữ/trùng nghĩa.
+- Sửa dữ liệu: mở Excel → sửa → lưu → `python3 kiem_tra_du_lieu.py` (tuỳ chọn) → `python3 build.py`. Soạn dữ liệu mới số lượng lớn (VD bài đọc sách 2): viết theo định dạng .txt cũ (docstring `load_txt` trong du_lieu.py) rồi `python3 du_lieu.py nhap file.txt` (giữ cột Đã rà/Ghi chú).
 - Sách 1 Bài 15 chỉ có 2 phần hội thoại (PDF hết ở đó), 31 từ.
 
 ## Mã nguồn app — bản đồ code (src/css, src/js)
@@ -69,7 +67,7 @@ Biến toàn cục (script thường, không module): `DATA` (thay `/*__DATA__*/
 - **Báo cáo**: `reportPayload()` gửi 14 ngày gần nhất; `sendReport()` POST `no-cors` text/plain khi về trang chủ, khi ẩn tab, mỗi 5 phút lúc học. Header hiện "📤 Báo cáo cho Halken" khi có URL.
 - **Nhật ký**: interval 1s cộng giây khi `view==='study'`, tab hiện và có thao tác trong 90s. `streak()` tính ngày ≥60s.
 - **Hiệu ứng**: `sfx()` WebAudio (tắt được: `S.sound`), `burst()`, `confetti()`, `shake()`, `comboUp()` (≥3 đúng liên tiếp), `mascot(mood)` búp bê đổi biểu cảm, `fxGood/fxBad/celebrate`.
-- `home()` → dashboard (vòng mục tiêu, thống kê đếm tăng, lịch, búp bê vẫy tay), lưới bài (tilt 3D), chọn nhiều bài, ★ Đánh dấu, 💔 Hay sai.
+- `home()` → dashboard (vòng mục tiêu, ô "Học hôm nay", búp bê vẫy tay), thẻ Ôn tập, lưới bài, chọn nhiều bài, ★ Đánh dấu, 💔 Từ yếu (`weakWords()` ở 14_stats.js — danh sách từ yếu DUY NHẤT, dùng cả ở Báo cáo); cuối trang: Thi đua + lịch.
 - `study()` → tabs + tùy chọn (⚙️: mặt trước Hán/Việt, hiện pinyin, trộn, âm thanh) + `#stage` + búp bê. Gọi `flash/quiz/write/list`.
 - **Quy tắc timer**: mọi `setTimeout` vẽ lại màn hình phải kiểm tra `gen===my` (gen tăng mỗi lần `home()`/`study()`), nếu không đổi chế độ sẽ bị vẽ đè.
 - Phím tắt qua `keyHandler` (global keydown bỏ qua INPUT trừ Enter; bỏ qua ô sửa nghĩa).
@@ -110,7 +108,7 @@ Biến toàn cục (script thường, không module): `DATA` (thay `/*__DATA__*/
 - **Ôn tập ngắt quãng kiểu Anki** (`src/js/13_review.js`): thẻ = `store.p[id]` thêm `due,iv,ef,s('l'|'r'),ls,rp,lp` (id = sách-bài-thứ tự nên **dùng chung mọi sách, gộp tất cả sách khi ôn**; chip lọc sách chỉ hiện khi >1 sách, báo cáo cho Ken luôn tính gộp). Từ vào sổ khi trả lời ở Thẻ/Trắc nghiệm/Viết (`srsPractice`); chỉ thẻ đến hạn mới được chấm lịch ở phiên ôn (`srsGrade`, `srsNext` = SM-2 rút gọn: bước học 1 & 10 phút, Quên ×0.3, Khó ×1.2, Nhớ ×ef, Dễ ×ef×1.3). Có 4 cách ôn: lật thẻ / trắc nghiệm / gõ pinyin / xen kẽ. Tiến độ cũ được nhập vào sổ một lần (`S.srs1`). Nhật ký ngày thêm `rv` (số lượt ôn), `rg` (đếm Quên/Khó/Nhớ/Dễ) → tỉ lệ nhớ.
 - **Combo**: tiết chế (chữ nhỏ từ x3); chuỗi đúng ≥5 thì búp bê nhảy (`dance()`), ≥8 nhanh hơn. Bồ đã bảo bản nhiều hiệu ứng quá "game" → đừng thêm viền sáng/pháo hoa/điểm bay.
 - **Lưu tiến độ chống mất** (`src/js/00_store.js`, `01_backup.js`, `01_autosave.js`): ⚠️ khôi phục dữ liệu PHẢI qua `replaceStoreAndReload(raw)` (đặt `noSave`), vì `beforeunload`/`pagehide` tự `save()`/`writeFile()` sẽ ghi đè dữ liệu cũ lên (lỗi cũ làm khôi phục không có tác dụng). Nối dữ liệu bằng `mergeStores` (bản mới làm gốc, bổ sung phần thiếu — không ghi đè). IndexedDB `kv` giữ `bk:latest`, `bk:d:<ngày>` (14 ngày), `bk:pre:<phiên bản>` (3 bản, cất nguyên dữ liệu cũ khi `APP_VER` đổi — build.py ghi dấu giờ). Máy trống mà có bản sao → `autoRecover()`. Cài đặt có danh sách bản sao + nút Khôi phục. "Để sau" của banner tự lưu file chỉ hoãn 3 ngày.
-- **Báo cáo học tập** (`src/js/14_stats.js`, nút 📈 Báo cáo): 3 tab Hôm nay / Điểm mạnh·yếu / Thành quả (huy hiệu, từ mới thuộc theo tuần). Dữ liệu theo dõi qua `track()`: `p.c` (đúng), `p.w` (sai), `p.kd` (ngày đầu thuộc), `LOG[ngày].m/tm/wr`, `store.ec` (nhầm pinyin theo luật `PY_RULES`). Thêm kiểu ôn mới thì gọi `srsPractice(id,ok,kind)` để vào báo cáo.
+- **Báo cáo học tập** (`src/js/14_stats.js`, nút 📈 Báo cáo): tab đánh số cố định `showReport(n)`: 1 Hôm nay · 2 Điểm mạnh·yếu · 3 Thành quả · 4 TOCFL · 5 Ôn tập (`rpSrs`, trước là hộp "Thống kê ôn tập") · 6 Nhật ký (`rpLog`, trước là nút 📒 riêng; `showLog`/`showSrsStats` giờ chỉ mở tab). Dữ liệu theo dõi qua `track()`: `p.c` (đúng), `p.w` (sai), `p.kd` (ngày đầu thuộc), `LOG[ngày].m/tm/wr`, `store.ec` (nhầm pinyin theo luật `PY_RULES`). Thêm kiểu ôn mới thì gọi `srsPractice(id,ok,kind)` để vào báo cáo.
 - **Tự cập nhật app (phương án A, thêm 11/2026)**: `build.py` tạo `dist/update/` (`manifest.json` = phiên bản + SHA256 từng file, `On_Tieng_Trung.html`, `audio/*`, `_headers` CORS) — đẩy nguyên thư mục này lên nơi đặt `update_url` trong `config.json` (để trống = tắt). Máy bồ: Task Scheduler `OnTiengTrung_CapNhat` (mỗi 2 giờ, chạy bù khi bật máy) → `chay_cap_nhat.vbs` → `cap_nhat.ps1`: tải manifest, chỉ tải file khác hash, kiểm SHA256, thay file (trang app sau cùng, giữ `.bak`), chỉ nhận đường dẫn `On_Tieng_Trung.html` / `audio/<tên an toàn>`; **không đụng tiến độ, giờ nhắc, biểu tượng, script `he_thong`** (đổi script Windows vẫn phải gửi zip). Menu Start có "Cập nhật app ngay" (`mo_cap_nhat.vbs` → `-Hien`). Trong app: Cài đặt → "🔄 Cập nhật app" (phiên bản + nút kiểm tra, `checkUpdate()`), mở bản mới lần đầu thì báo `thay_doi.txt` (dòng đầu). Đẩy lên GitHub Pages: `./publish_gh_pages.sh` (Ken tự chạy — công bố app ra mạng). ⚠️ **`cap_nhat.ps1` chưa được chạy thử trên PowerShell/Windows thật** (máy dev không có PowerShell) → thử trên máy bồ bằng bản thử trước.
 - **Giọng đọc**: ưu tiên giọng nam zh-TW (`MALE_VOICES`), chọn tay trong Cài đặt (`S.voice`). `S.shuffle` mặc định bật (migration `S.shuf2`).
 

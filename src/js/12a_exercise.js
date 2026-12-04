@@ -1,5 +1,5 @@
 /* ---- Bài tập (theo sách bài tập): nghe–chọn, đúng/sai, ghép câu, đọc hiểu, sắp xếp từ, nghe & đọc theo, phân biệt thanh điệu.
-   KHÔNG có bài viết/chép chữ Hán. Dữ liệu: data/bai_tap/*.txt (đáp án suy ra từ lời thoại của file nghe + kiến thức, xem CLAUDE.md). ---- */
+   KHÔNG có bài viết/chép chữ Hán. Dữ liệu: sheet "Bài tập" của data/du_lieu.xlsx (đáp án suy ra từ lời thoại của file nghe + kiến thức, xem CLAUDE.md). ---- */
 const deckExs=()=>deckLessons.flatMap(l=>[...(l.exercises||[]),...autoSx(l)].map(e=>({e,l})));
 // Ghép câu TỰ SINH từ bài đọc: câu 1 dòng (4–18 chữ) có nghĩa Việt → cắt mảnh theo từ vựng của app (khớp từ dài nhất), chữ lẻ liền nhau gộp 1 mảnh.
 // Không cần soạn thêm dữ liệu; id 'sx<sách>-<bài>' để lưu điểm cao nhất như bài tập thường.
