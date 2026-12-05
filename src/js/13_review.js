@@ -10,7 +10,7 @@ const dayStart=k=>{const d=new Date();return new Date(d.getFullYear(),d.getMonth
 const inSrs=c=>!!c&&c.due!==undefined;
 const isDue=c=>inSrs(c)&&c.due<=Date.now()+(c.s==='l'?LEARN_AHEAD:0);
 const inBook=w=>S.srsBook===''||w.book===S.srsBook;
-const srsList=all=>ALL.filter(w=>(all||inBook(w))&&inSrs(store.p[w.id]));   // all=true: bỏ qua bộ lọc sách
+const srsList=all=>UNI.filter(w=>(all||inBook(w))&&inSrs(store.p[w.id]));   // all=true: bỏ qua bộ lọc sách
 const srsDueList=all=>srsList(all).filter(w=>isDue(store.p[w.id]));
 const loc=w=>{const b=DATA.books[w.book];return `${b.short||b.name} · Bài ${w.lesson}`};
 function fmtIv(d){if(d<1)return '<1 ngày';if(d<30)return d+' ngày';if(d<365)return (d/30).toFixed(1).replace('.',',').replace(',0','')+' tháng';return (d/365).toFixed(1).replace('.',',').replace(',0','')+' năm'}
@@ -100,7 +100,7 @@ function rpSrs(){
   <p class="muted small" style="margin:14px 0 4px">Số từ đã ôn mỗi ngày (14 ngày gần nhất)</p>
   <div class="fcast wide">${days.map(x=>`<div><em>${x.n||''}</em><i style="height:${Math.round(x.n*50/mx)+3}px"></i><span>${x.w}</span></div>`).join('')}</div>
   <p class="muted small" style="margin:14px 0 4px">Theo từng sách</p>
-  ${dueBy().map(x=>{const mt=ALL.filter(w=>w.book===DATA.books.indexOf(x.b)&&inSrs(store.p[w.id])&&store.p[w.id].s==='r'&&store.p[w.id].iv>=21).length,tot=ALL.filter(w=>w.book===DATA.books.indexOf(x.b)).length;
+  ${dueBy().map(x=>{const mt=UNI.filter(w=>w.book===DATA.books.indexOf(x.b)&&inSrs(store.p[w.id])&&store.p[w.id].s==='r'&&store.p[w.id].iv>=21).length,tot=UNI.filter(w=>w.book===DATA.books.indexOf(x.b)).length;
     return `<div class="logrow"><span><b>${esc(x.b.name)}</b></span><span>${x.t}/${tot} từ trong sổ · ${mt} thuộc lâu · <b>${x.n}</b> đến hạn</span></div>`}).join('')}
   <p class="muted small" style="margin:14px 0 4px">Từ hay quên / hay sai: xem tab "Điểm mạnh · yếu".</p>`;
 }
@@ -168,12 +168,12 @@ function review(queue){
   };
   const drawFlip=(w,pp)=>{
     let flipped=false;
-    const front=S.front=='hz'?`<div class="big-hz">${esc(w.hz)}</div>${pyHtml(w)}`:`<div class="vi">${esc(w.vi)}</div>`;
+    const front=S.front=='hz'?`<div class="big-hz">${esc(w.hz)}</div>${pyHtml(w)}`:`${meanBlock(w)}`;
     $('#stage').innerHTML=`${head(w,pp)}
     <div class="flash enter" id="fc"><div class="in">
-      <div class="board face front"><span class="corner">${S.front=='hz'?'Chữ Hán':'Tiếng Việt'}</span>${front}<div class="tap-hint">👆 Nghĩ câu trả lời rồi bấm để xem đáp án</div></div>
+      <div class="board face front"><span class="corner">${S.front=='hz'?'Chữ Hán':'Nghĩa'}</span>${front}<div class="tap-hint">👆 Nghĩ câu trả lời rồi bấm để xem đáp án</div></div>
       <div class="board face back"><span class="corner">Đáp án</span><button class="spk" data-s title="Đọc lại">🔊</button>
-        <div class="big-hz sm">${esc(w.hz)}</div><div class="py">${esc(w.py)}</div><div class="divider"></div><div class="vi">${esc(w.vi)}</div></div>
+        <div class="big-hz sm">${esc(w.hz)}</div><div class="py">${esc(w.py)}</div><div class="divider"></div>${meanBlock(w)}</div>
     </div></div>
     <div class="fc-actions" id="acts"><button class="btn big primary" id="show"><span class="i">⟲</span><b>Hiện đáp án</b><kbd>Space</kbd></button></div>`;
     const fc=$('#fc');
@@ -204,8 +204,8 @@ function review(queue){
     const go=()=>{if(adv)return;adv=true;if(gen===my)draw()};
     $('#stage').innerHTML=`${head(w,pp)}
     <div class="board q"><button class="spk" data-s>🔊</button>
-      ${askHz?`<div class="big-hz" style="font-size:64px">${esc(w.hz)}</div>${pyHtml(w)}`:`<div class="vi">${esc(w.vi)}</div>`}</div>
-    <div class="choices">${opts.map((o,k)=>`<button class="choice ${askHz?'':'hzc'}" data-k="${k}"><span class="k">${k+1}</span><span>${esc(askHz?o.vi:o.hz)}${!askHz&&S.showPy?`<div class="small muted" style="font-family:var(--ui)">${esc(o.py)}</div>`:''}</span></button>`).join('')}</div>
+      ${askHz?`<div class="big-hz" style="font-size:64px">${esc(w.hz)}</div>${pyHtml(w)}`:`${meanBlock(w)}`}</div>
+    <div class="choices">${opts.map((o,k)=>`<button class="choice ${askHz?'':'hzc'}" data-k="${k}"><span class="k">${k+1}</span><span>${askHz?meanOpt(o):esc(o.hz)}${!askHz&&S.showPy?`<div class="small muted" style="font-family:var(--ui)">${esc(o.py)}</div>`:''}</span></button>`).join('')}</div>
     <div id="fb"></div>`;
     $('[data-s]').onclick=()=>speak(w.hz,true);
     const pick=k=>{
@@ -213,7 +213,7 @@ function review(queue){
       const ok=opts[k].id===w.id,btns=document.querySelectorAll('.choice');
       btns.forEach((b,j)=>{if(opts[j].id===w.id)b.classList.add('ok')});if(!ok)btns[k].classList.add('bad');
       const np=commit(ok?2:0,btns[k]);if(!ok)shake(btns[k]);
-      $('#fb').innerHTML=`<div class="feedback ${ok?'ok':'bad'}">${ok?'Nhớ rồi!':'Quên mất rồi.'} <b style="font-family:var(--hz)">${esc(w.hz)}</b> ${esc(w.py)} = ${esc(w.vi)} <span class="small">— gặp lại: ${when(np)}${ok?'':' · bấm <kbd>Enter</kbd> để tiếp'}</span></div>`;
+      $('#fb').innerHTML=`<div class="feedback ${ok?'ok':'bad'}">${ok?'Nhớ rồi!':'Quên mất rồi.'} <b style="font-family:var(--hz)">${esc(w.hz)}</b> ${esc(w.py)} = ${meanInline(w)} <span class="small">— gặp lại: ${when(np)}${ok?'':' · bấm <kbd>Enter</kbd> để tiếp'}</span></div>`;
       if(!askHz||!ok)speak(w.hz);
       if(ok)setTimeout(go,1000);
     };
@@ -231,13 +231,13 @@ function review(queue){
       <div class="fc-actions"><button class="btn big" id="hint"><span class="i">💡</span><b>Gợi ý nghĩa</b></button><button class="btn big no" id="skip"><span class="i">?</span><b>Không biết</b></button><button class="btn big primary" id="chk"><span class="i">✓</span><b>Kiểm tra</b><kbd>Enter</kbd></button></div>
     </div>`;
     const inp=$('#ans');inp.focus();$('[data-s]').onclick=()=>speak(w.hz,true);
-    $('#hint').onclick=()=>{$('#fb').innerHTML=`<div class="feedback" style="background:#fff;color:var(--hot)">Nghĩa: <b>${esc(w.vi)}</b></div>`;inp.focus()};
+    $('#hint').onclick=()=>{$('#fb').innerHTML=`<div class="feedback" style="background:#fff;color:var(--hot)">Nghĩa: <b>${meanInline(w)}</b></div>`;inp.focus()};
     const check=give=>{
       if(st){if(Date.now()-t0<400)return;go();return}
       const v=normPy(inp.value);if(!give&&!v){inp.focus();return}
       st=1;t0=Date.now();busy=true;const ok=!give&&pyVariants(w.py).has(v),np=commit(ok?2:0,inp);if(!ok)shake(inp);
       $('#fb').innerHTML=`<div class="feedback ${ok?'ok':'bad'}">${ok?plain('Đúng rồi! 🎀'):'Chưa đúng, đáp án:'}
-        <div style="margin-top:6px"><b style="font-family:var(--hz);font-size:30px">${esc(w.hz)}</b> &nbsp;<b style="font-size:26px">${esc(w.py)}</b> — ${esc(w.vi)}</div><div class="small">gặp lại: ${when(np)}</div></div>`;
+        <div style="margin-top:6px"><b style="font-family:var(--hz);font-size:30px">${esc(w.hz)}</b> &nbsp;<b style="font-size:26px">${esc(w.py)}</b> — ${meanInline(w)}</div><div class="small">gặp lại: ${when(np)}</div></div>`;
       $('#chk').innerHTML='<span class="i">→</span><b>Từ tiếp theo</b><kbd>Enter</kbd>';$('#hint').style.display='none';$('#skip').style.display='none';speak(w.hz);
     };
     $('#chk').onclick=()=>check(false);$('#skip').onclick=()=>check(true);

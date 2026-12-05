@@ -118,12 +118,38 @@ def tocfl_of(hz, of):
     hit = [of[f] for f in hz_forms(hz) if f in of]
     return min(hit) if hit else None
 
+# ---------- TỪ TRÙNG: cùng chữ Hán + cùng pinyin = cùng 1 từ → dùng chung tiến độ/thẻ ôn ----------
+def _pykey(py): return re.sub(r"[\s'’·]", '', py.lower())
+def _tok(s): return {t for t in re.split(r'[\s,;()/.…:\-–!?"\']+', (s or '').lower()) if len(t) > 1}
+def same_meaning(a, b):   # cùng nghĩa = nghĩa Việt có ít nhất 1 từ chung (KHÔNG so nghĩa Anh: CEDICT liệt kê nhiều nghĩa nên 會 "sẽ"/"biết" đều có "can")
+    return bool(_tok(a[2]) & _tok(b[2]))
+def dup_alias(books):
+    """-> {id từ trùng: id từ gốc}. Gốc = lần xuất hiện đầu tiên theo thứ tự sách (cột Thứ tự hiện) → bài → STT.
+       Cột "Trùng với": '-' = không ghép (cùng chữ nhưng khác nghĩa); 'S-B-I' (ID) = ghép vào từ đó."""
+    order = [(b, l, i, w) for b in sorted(books.values(), key=lambda x: (x.get('order', 99), x['id'])) for l in sorted(b['lessons'], key=lambda x: x['n'])
+             for i, w in enumerate(l['words']) if not (len(w) > 4 and w[4])]
+    first, alias = {}, {}
+    for b, l, i, w in order:
+        wid, ov = f"{b['id']}-{l['n']}-{i}", l.get('dup', {}).get(i, '')
+        if ov == '-': continue
+        if ov:
+            t = re.sub(r'[.\s/]+', '-', ov.strip()); assert re.fullmatch(r'\d+-\d+-\d+', t), f'Từ {wid}: cột Trùng với phải là "-" hoặc ID dạng 1-3-5, đang là "{ov}"'
+            if t != wid: alias[wid] = alias.get(t, t)
+            continue
+        k = (w[0].replace(' ', ''), _pykey(w[1]))
+        cands = [c for c in first.get(k, []) if not c[0].startswith(f"{b['id']}-{l['n']}-") and same_meaning(c[1], w)]   # trùng trong cùng 1 bài = cố ý 2 nghĩa
+        if cands: alias[wid] = cands[0][0]
+        else: first.setdefault(k, []).append((wid, w))   # khác nghĩa (會 biết / sẽ) → từ riêng, cũng có thể làm gốc cho lần sau
+    ids = {f"{b['id']}-{l['n']}-{i}" for b, l, i, w in order}
+    bad = [f'{a}→{c}' for a, c in alias.items() if c not in ids]; assert not bad, f'Cột Trùng với trỏ tới ID không có / đã ẩn: {bad}'
+    return alias
+
 # ---------- GHI / ĐỌC Excel ----------
 SHEETS = {   # tên sheet: (các cột, độ rộng)
     'Sách': (['ID', 'Tên', 'Tên ngắn', 'Thứ tự hiện'], [6, 22, 16, 12]),
     'Bài học': (['Sách', 'Bài', 'Tên chữ Hán', 'Tên tiếng Việt'], [6, 6, 26, 40]),
-    'Từ vựng': (['ID', 'Sách', 'Bài', 'STT', 'Chữ Hán', 'Pinyin', 'Nghĩa Việt', 'Ẩn', 'Đã rà', 'Ghi chú', 'TOCFL', 'Giọng thật', 'Cảnh báo'],
-                [9, 6, 6, 6, 16, 20, 46, 5, 7, 24, 9, 9, 40]),
+    'Từ vựng': (['ID', 'Sách', 'Bài', 'STT', 'Chữ Hán', 'Pinyin', 'Nghĩa Việt', 'Nghĩa Anh', 'Ẩn', 'Trùng với', 'Đã rà', 'Ghi chú', 'TOCFL', 'Giọng thật', 'Trùng (tự)', 'Cảnh báo'],
+                [9, 6, 6, 6, 16, 20, 40, 34, 5, 10, 7, 20, 9, 9, 10, 40]),
     'Bài đọc': (['Sách', 'Bài', 'Mục', 'Mã nghe', 'Loại', 'Tên chữ Hán', 'Tên tiếng Việt', 'Dòng', 'Người nói', 'Chữ Hán', 'Pinyin', 'Nghĩa Việt', 'Đã rà'],
                 [6, 6, 6, 12, 10, 18, 24, 6, 10, 40, 40, 50, 7]),
     'Bài tập': (['Sách', 'Bài', 'BT', 'Mã nghe', 'Loại', 'Tiêu đề', 'Hướng dẫn', 'Dòng', 'Kiểu dòng', 'Cột 1', 'Cột 2', 'Cột 3', 'Đã rà'],
@@ -134,6 +160,7 @@ SHEETS = {   # tên sheet: (các cột, độ rộng)
                     [6, 6, 5, 9, 26, 40, 6, 10, 40, 40, 10, 7]),
 }
 HZ_COLS = {'Chữ Hán', 'Tên chữ Hán', 'Cột 1', 'Cột 2'}
+OPTIONAL = {'Nghĩa Anh', 'Trùng với', 'Trùng (tự)'}   # cột thêm sau — file cũ thiếu vẫn đọc được
 GUIDE = [
     ('Dữ liệu học của app "Halken nhắc Babie học tiếng Trung"', ''),
     ('Sửa xong: lưu file rồi chạy  python3 build.py  (build đọc thẳng file này). Kiểm tra lỗi + điền cột tự động:  python3 kiem_tra_du_lieu.py', ''),
@@ -162,7 +189,8 @@ def _rows(books):
             B, N = b['id'], l['n']
             R['Bài học'].append([B, N, l['title'], l['titleVi']])
             for i, w in enumerate(l['words']):
-                R['Từ vựng'].append([f'{B}-{N}-{i}', B, N, i + 1, w[0], w[1], w[2], 'x' if len(w) > 3 and w[3] else '', '', '', '', '', ''])
+                R['Từ vựng'].append([f'{B}-{N}-{i}', B, N, i + 1, w[0], w[1], w[2], w[3] if len(w) > 3 else '', 'x' if len(w) > 4 and w[4] else '',
+                                     l.get('dup', {}).get(i, ''), '', '', '', '', '', ''])
             for m, r in enumerate(l.get('readings', []), 1):
                 head = [r['id'], r['kind'], r['title'], r['titleVi']]
                 if not r['lines']: R['Bài đọc'].append([B, N, m, *head, 0, '', '', '', '', ''])
@@ -251,7 +279,7 @@ def read_sheets(path=XLSX):
     for name, (cols, _) in SHEETS.items():
         assert name in wb.sheetnames, f'du_lieu.xlsx thiếu sheet "{name}"'
         ws = wb[name]; head = [_s(c.value) for c in ws[1]]
-        miss = [c for c in cols if c not in head]; assert not miss, f'Sheet "{name}" thiếu cột: {miss}'
+        miss = [c for c in cols if c not in head and c not in OPTIONAL]; assert not miss, f'Sheet "{name}" thiếu cột: {miss}'
         rows = []
         for i, row in enumerate(ws.iter_rows(min_row=2, values_only=True), 2):
             d = {h: v for h, v in zip(head, row) if h}
@@ -282,11 +310,13 @@ def load_xlsx(path=XLSX):
         hz, py, vi = _s(r['Chữ Hán']), _s(r['Pinyin']), _s(r['Nghĩa Việt'])
         assert hz and py and vi, f'{at("Từ vựng", r)}: thiếu Chữ Hán / Pinyin / Nghĩa Việt'
         assert '|' not in hz + py + vi, f'{at("Từ vựng", r)}: không dùng dấu |'
-        by[id(l)][stt] = ([hz, py, vi, 1] if _s(r['Ẩn']) else [hz, py, vi], l)
+        en = _s(r.get('Nghĩa Anh')); assert '|' not in en, f'{at("Từ vựng", r)}: không dùng dấu |'
+        by[id(l)][stt] = ([hz, py, vi, en, 1] if _s(r['Ẩn']) else [hz, py, vi, en], l, _s(r.get('Trùng với')))
     for d in by.values():
         ks = sorted(d); l = d[ks[0]][1]
         assert ks == list(range(1, len(ks) + 1)), f'Sách {next(b["id"] for b in books.values() if l in b["lessons"])} bài {l["n"]}: STT phải liền 1..{len(ks)}, đang thiếu {sorted(set(range(1, ks[-1] + 1)) - set(ks))}'
         l['words'] = [d[k][0] for k in ks]
+        l['dup'] = {k - 1: d[k][2] for k in ks if d[k][2]}   # cột "Trùng với" (tay): '-' = tách riêng, hoặc ID từ gốc
     # bài đọc
     grp = {}
     for r in S['Bài đọc']:
@@ -344,7 +374,7 @@ def keep_cols(path=XLSX):   # cột nhập tay cần giữ khi ghi lại file
     if not os.path.exists(path): return {}
     S = read_sheets(path); out = {}
     for name, rows in S.items():
-        cols = [c for c in ('Đã rà', 'Ghi chú') if c in SHEETS[name][0]]
+        cols = [c for c in ('Đã rà', 'Ghi chú', 'Nghĩa Anh', 'Trùng với') if c in SHEETS[name][0]]
         for r in rows:
             v = {c: r.get(c) for c in cols if r.get(c) not in (None, '')}
             if v: out.setdefault(name, {})[_key(name, r)] = v

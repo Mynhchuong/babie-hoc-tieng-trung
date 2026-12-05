@@ -54,11 +54,11 @@ function listen(){
     let tOpts=null;if(k==='tone'){const base=lnPy(w.py),alts=toneAlts(base);if(alts.length<2)k='mean';else tOpts=shuffle([base,...alts.slice(0,3)])}
     const okOpt=x=>x.id!==w.id&&x.vi!==w.vi&&x.hz!==w.hz;
     let opts=null,right_=null;
-    if(k==='mean'){let o=shuffle(pool.filter(okOpt)).slice(0,3);if(o.length<3)o=o.concat(shuffle(ALL.filter(x=>okOpt(x)&&!o.includes(x))).slice(0,3-o.length));opts=shuffle([w,...o]).map(x=>({t:x.vi,ok:x.id===w.id}))}
+    if(k==='mean'){let o=shuffle(pool.filter(okOpt)).slice(0,3);if(o.length<3)o=o.concat(shuffle(ALL.filter(x=>okOpt(x)&&!o.includes(x))).slice(0,3-o.length));opts=shuffle([w,...o]).map(x=>({t:meanTxt(x),ok:x.id===w.id}))}
     else if(k==='tone')opts=tOpts.map(t=>({t,ok:t===lnPy(w.py),py:true}));
     else if(k==='sent'){let o=shuffle(sents.filter(x=>x.vi!==w.vi)).slice(0,3);opts=shuffle([w,...o]).map(x=>({t:x.vi,ok:x.vi===w.vi}))}
     const hint=S.lnHint?`<div class="big-hz" style="font-size:${k==='sent'?30:64}px">${esc(w.hz)}</div>`:'';
-    const showHz=ans=>`<div class="feedback ${ans}"><b style="font-family:var(--hz);font-size:${k==='sent'?22:26}px">${esc(w.hz)}</b> &nbsp;<b>${esc(w.py)}</b> — ${esc(w.vi)}</div>`;
+    const showHz=ans=>`<div class="feedback ${ans}"><b style="font-family:var(--hz);font-size:${k==='sent'?22:26}px">${esc(w.hz)}</b> &nbsp;<b>${esc(w.py)}</b> — ${w.en!==undefined?meanInline(w):esc(w.vi)}</div>`;
     $('#stage').innerHTML=`${head()}
     <div class="progress"><span>Câu ${i+1} / ${qs.length}</span><div class="bar"><i style="width:${i*100/qs.length}%"></i></div><span>Đúng ${right}</span></div>
     <div class="board q ln"><button class="btn big primary" id="lnPlay"><span class="i">🔊</span><b>Nghe</b><kbd>Space</kbd></button>

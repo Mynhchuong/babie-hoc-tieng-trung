@@ -29,11 +29,20 @@ function coverHTML(b){
 /* ---------- flatten words ---------- */
 const ALL=[];
 DATA.books.forEach((b,bi)=>b.lessons.forEach(l=>l.words.forEach((w,i)=>{
-  if(w[3])return;   // cột "Ẩn" trong du_lieu.xlsx: bỏ từ nhưng giữ chỗ (ID các từ sau không đổi)
-  const id=`${b.id}-${l.n}-${i}`;const o={id,hz:w[0],py:w[1],vi:EDIT[id]||w[2],orig:w[2],book:bi,lesson:l.n};
+  if(w[4])return;   // cột "Ẩn" trong du_lieu.xlsx: bỏ từ nhưng giữ chỗ (ID các từ sau không đổi)
+  const id=`${b.id}-${l.n}-${i}`;const o={id,hz:w[0],py:w[1],vi:EDIT[id]||w[2],orig:w[2],en:w[3]||'',book:bi,lesson:l.n};
   ALL.push(o);(l._w=l._w||[]).push(o);l._bi=bi;
 })));
-const P=id=>store.p[id]||(store.p[id]={k:0,w:0,st:0});
+// TỪ TRÙNG (cùng chữ + pinyin + nghĩa ở bài/sách khác, DATA.alias = {id trùng: id gốc}): các id cùng nhóm trỏ CHUNG 1 object tiến độ
+// → học ở bài trước rồi thì bài sau hiện đã thuộc, chỉ ôn. Đếm/ôn tập dùng UNI (mỗi từ 1 lần). Lưu file thì object bị chép ra từng id, tải lại thì nối lại.
+const ALIAS=DATA.alias||{},SIB={};
+for(const d in ALIAS){const c=ALIAS[d];(SIB[c]=SIB[c]||[c]).push(d)}for(const c in SIB)SIB[c].forEach(x=>{SIB[x]=SIB[c]});
+const UNI=ALL.filter(w=>!ALIAS[w.id]);
+const linkP=(id,o)=>{(SIB[id]||[id]).forEach(x=>{store.p[x]=o});return o};
+const P=id=>store.p[id]||linkP(id,{k:0,w:0,st:0});
+{const seen=new Set();for(const c in SIB){if(seen.has(SIB[c]))continue;seen.add(SIB[c]);   // nối tiến độ cũ: lấy bản nhiều lịch sử nhất, giữ ★ nếu bản nào có
+  const os=SIB[c].map(x=>store.p[x]).filter(Boolean);if(!os.length)continue;const best=os.reduce((a,b)=>cardWt(b)>cardWt(a)?b:a);
+  if(os.some(o=>o.st))best.st=1;best.w=Math.max(...os.map(o=>o.w||0));linkP(c,best)}}
 
 /* ---------- helpers ---------- */
 const $=s=>document.querySelector(s);
@@ -61,6 +70,13 @@ if('speechSynthesis' in window){pickVoice();speechSynthesis.onvoiceschanged=pick
 // giọng thật của sách cho từng từ (DATA.wa = id có file audio/w<id>.mp3) — tra theo chữ Hán nên từ trùng ở sách khác cũng dùng được
 const WA_HZ={};{const wa=new Set(DATA.wa||[]);ALL.forEach(w=>{if(wa.has(w.id)&&!WA_HZ[w.hz])WA_HZ[w.hz]=w.id})}
 let curAud=null;
+// NGHĨA: S.lang = 'both' (Anh + Việt, mặc định — tiếng Anh đứng trước theo ý Ken) · 'vi' · 'en'; từ chưa có nghĩa Anh thì luôn hiện Việt
+const LANG=()=>S.lang||'both';
+const meanTxt=w=>LANG()==='en'&&w.en?w.en:w.vi;
+const meanBlock=w=>{const L=LANG();if(!w.en||L==='vi')return `<div class="vi">${esc(w.vi)}</div>`;if(L==='en')return `<div class="vi en">${esc(w.en)}</div>`;
+  return `<div class="vi en">${esc(w.en)}</div><div class="vi vi2">${esc(w.vi)}</div>`};
+const meanInline=w=>{const L=LANG();if(!w.en||L==='vi')return esc(w.vi);if(L==='en')return esc(w.en);return `${esc(w.en)} <span class="mi-vi">· ${esc(w.vi)}</span>`};
+const meanOpt=w=>{const L=LANG();if(!w.en||L==='vi')return esc(w.vi);if(L==='en')return esc(w.en);return `${esc(w.vi)}<small class="en-o">${esc(w.en)}</small>`};
 function speak(t,manual,rate){
   if(isWork()&&manual!==true&&!S.workSpeak)return;   // giao diện làm việc: mặc định không tự đọc to (chỉ đọc khi bấm 🔊); bật "Tự đọc" trong Cài đặt khi dùng tai nghe
   const id=WA_HZ[t];

@@ -28,7 +28,7 @@ function write(){
     const inp=$('#ans');inp.focus();
     $('[data-s]').onclick=()=>speak(w.hz,true);
     if(S.auto)speak(w.hz);
-    $('#hint').onclick=()=>{$('#fb').innerHTML=`<div class="feedback" style="background:#fff;color:var(--hot)">Nghĩa: <b>${esc(w.vi)}</b></div>`;inp.focus()};
+    $('#hint').onclick=()=>{$('#fb').innerHTML=`<div class="feedback" style="background:#fff;color:var(--hot)">Nghĩa: <b>${meanInline(w)}</b></div>`;inp.focus()};
     const check=give=>{
       if(state){if(Date.now()-t0<400)return;i++;draw();return}
       const v=normPy(inp.value);if(!give&&!v){inp.focus();return}
@@ -36,7 +36,7 @@ function write(){
       const ok=!give&&pyVariants(w.py).has(v);const p=P(w.id);logAns();
       if(ok){right++;fxGood($('#ans'))}else{p.w++;wrongs.push(w);fxBad($('#ans'))}srsPractice(w.id,ok,'write',give?'':inp.value);save();
       $('#fb').innerHTML=`<div class="feedback ${ok?'ok':'bad'}">${ok?plain('Đúng rồi! 🎀'):'Chưa đúng, đáp án:'}
-        <div style="margin-top:6px"><b style="font-family:var(--hz);font-size:30px">${esc(w.hz)}</b> &nbsp;<b style="font-size:26px">${esc(w.py)}</b> — ${esc(w.vi)}</div></div>`;
+        <div style="margin-top:6px"><b style="font-family:var(--hz);font-size:30px">${esc(w.hz)}</b> &nbsp;<b style="font-size:26px">${esc(w.py)}</b> — ${meanInline(w)}</div></div>`;
       $('#chk').innerHTML='<span class="i">→</span><b>Từ tiếp theo</b><kbd>Enter</kbd>';$('#hint').style.display='none';$('#skip').style.display='none';speak(w.hz);
     };
     $('#chk').onclick=()=>check(false);$('#skip').onclick=()=>check(true);

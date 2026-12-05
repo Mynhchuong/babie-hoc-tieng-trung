@@ -44,7 +44,7 @@ await p.click('#fc .face.front');await p.waitForTimeout(500);ok('Bấm vào th�
 await p.click('[data-m=quiz]');await p.waitForTimeout(300);
 const qn=await p.evaluate(()=>deck.length);
 for(let i=0;i<qn;i++){
-  const idx=await p.evaluate(()=>{const h=document.querySelector('.board .big-hz').textContent;const w=ALL.find(x=>x.hz===h&&deck.includes(x));return [...document.querySelectorAll('.choice')].findIndex(c=>c.textContent.slice(1)===w.vi)});
+  const idx=await p.evaluate(()=>{const h=document.querySelector('.board .big-hz').textContent;const w=ALL.find(x=>x.hz===h&&deck.includes(x));return [...document.querySelectorAll('.choice')].findIndex(c=>c.querySelector('span:last-child').firstChild.textContent===w.vi)});
   if(idx<0){ok('Trắc nghiệm: tìm được đáp án đúng',false,'câu '+i);break}
   await p.keyboard.press(String(idx+1));await p.waitForTimeout(80);await p.keyboard.press('Enter');await p.waitForTimeout(80);
 }
@@ -72,7 +72,7 @@ await p.fill('#q','');await p.waitForTimeout(100);
 await p.click('[data-m=flash]');await p.waitForTimeout(300);await p.keyboard.press('2');await p.click('[data-m=list]');await p.waitForTimeout(600);
 ok('Đổi chế độ khi thẻ đang bay: không bị nhảy lại thẻ',!!await p.$('table.list'));
 await p.click('[data-m=quiz]');await p.waitForTimeout(200);
-const idx0=await p.evaluate(()=>{const h=document.querySelector('.board .big-hz').textContent;const w=ALL.find(x=>x.hz===h&&deck.includes(x));return [...document.querySelectorAll('.choice')].findIndex(c=>c.textContent.slice(1)===w.vi)});
+const idx0=await p.evaluate(()=>{const h=document.querySelector('.board .big-hz').textContent;const w=ALL.find(x=>x.hz===h&&deck.includes(x));return [...document.querySelectorAll('.choice')].findIndex(c=>c.querySelector('span:last-child').firstChild.textContent===w.vi)});
 await p.keyboard.press(String(idx0+1));await p.click('[data-m=write]');await p.waitForTimeout(1100);
 ok('Đổi chế độ khi trắc nghiệm đang tự chuyển câu',!!await p.$('#ans'));
 // --- home features
@@ -113,6 +113,14 @@ ok('Bấm Học hôm nay: có thanh các bước, đúng số từ mới',pl.bar
 for(let k=0;k<6&&await p.$('#planNext');k++){await p.click('#planNext');await p.waitForTimeout(350)}
 ok('Đi hết các bước → xong kế hoạch, về trang chủ báo đã xong',await p.evaluate(()=>view==='home'&&S.plan.done===1&&LOG[today()].pl===1)&&(await p.textContent('.plan-box')).includes('Đã xong'));
 await p.click('.lesson >> nth=0');await p.waitForTimeout(250);ok('Mở bài khác ngoài kế hoạch: không hiện thanh kế hoạch',!await p.$('.plan-bar'));await p.click('#bBack');await p.waitForTimeout(250);
+// Từ trùng cùng nghĩa dùng chung tiến độ; nghĩa Anh
+const td=await p.evaluate(()=>{const d=Object.keys(ALIAS)[0],c=ALIAS[d];const pd=P(d);pd.st=1;const shared=P(c)===pd&&store.p[c].st===1;pd.st=0;
+  const cnt=srsList(true).filter(w=>w.id===d).length;return {n:Object.keys(ALIAS).length,shared,inUni:UNI.some(w=>w.id===d),cnt,en:ALL.filter(w=>w.en).length,all:ALL.length}});
+ok('Từ trùng cùng nghĩa: dùng chung 1 thẻ tiến độ, không đếm 2 lần, không ôn 2 lần',td.n>300&&td.shared&&!td.inUni&&td.cnt===0,JSON.stringify(td));
+ok('Mọi từ đều có nghĩa tiếng Anh',td.en===td.all,JSON.stringify(td));
+await p.evaluate(()=>{S.lang='both';const l=DATA.books[0].lessons[0];openDeck(l._w,'t',[l]);mode='flash';study()});await p.waitForTimeout(300);
+ok('Thẻ ghi nhớ mặt sau: nghĩa Anh trước, nghĩa Việt sau',!!await p.$('#fc .back .vi.en')&&!!await p.$('#fc .back .vi.vi2'));
+await p.click('#bBack');await p.waitForTimeout(200);
 // TOCFL + ghép câu tự sinh
 const tc=await p.evaluate(()=>{const st=tocStats();return {rows:st.length,a1:st[1].n,app:st[1].app,w:Object.keys(DATA.toc.w).length}});
 ok('TOCFL: từ được gắn cấp (6 nhóm cấp, cấp A1 có ~347 từ, app có phần lớn từ A1)',tc.rows===6&&tc.a1>300&&tc.app>150&&tc.w>1000,JSON.stringify(tc));
@@ -192,9 +200,9 @@ ok('Lập lịch: độ dễ không xuống dưới 1.3; thẻ mới qua 2 bư�
 ok('Trang chủ có thẻ Ôn tập, chưa có từ thì chưa có nút bắt đầu',!!await r.$('.srs')&&!await r.$('#srsGo'));
 await r.click('.lesson >> nth=0');await r.waitForTimeout(300);
 for(let i=0;i<3;i++){await r.keyboard.press('2');await r.waitForTimeout(340)}
-ok('Trả lời đúng ở Thẻ ghi nhớ → từ vào sổ ôn ở bước đang học (hẹn 10 phút, chưa tính thuộc)',await r.evaluate(()=>{const l=ALL.filter(w=>store.p[w.id]&&store.p[w.id].due!==undefined);return l.length===3&&l.every(w=>{const c=store.p[w.id];return c.s==='l'&&c.ls===1&&!c.k&&c.due>Date.now()+9*60e3})}));
+ok('Trả lời đúng ở Thẻ ghi nhớ → từ vào sổ ôn ở bước đang học (hẹn 10 phút, chưa tính thuộc)',await r.evaluate(()=>{const l=UNI.filter(w=>store.p[w.id]&&store.p[w.id].due!==undefined);return l.length===3&&l.every(w=>{const c=store.p[w.id];return c.s==='l'&&c.ls===1&&!c.k&&c.due>Date.now()+9*60e3})}));
 await r.keyboard.press('1');await r.waitForTimeout(340);
-ok('Quên 1 từ mới → vào sổ ở trạng thái đang học, đến hạn ngay',await r.evaluate(()=>ALL.filter(w=>store.p[w.id]&&store.p[w.id].s==='l'&&store.p[w.id].ls===0&&store.p[w.id].due<=Date.now()).length===1));
+ok('Quên 1 từ mới → vào sổ ở trạng thái đang học, đến hạn ngay',await r.evaluate(()=>UNI.filter(w=>store.p[w.id]&&store.p[w.id].s==='l'&&store.p[w.id].ls===0&&store.p[w.id].due<=Date.now()).length===1));
 await r.click('#bBack');await r.waitForTimeout(250);
 ok('Thẻ bài hiện huy hiệu 🔁 số từ đến hạn',!!await r.$('.lesson .duebadge'));
 // 3) gộp nhiều sách: sách 2 đang học nhưng sách 1 đến hạn vẫn phải ôn
@@ -481,7 +489,7 @@ await m.click('#bSet');await m.waitForTimeout(300);
 ok('Cài đặt có mục "Đã học sẵn" (chọn sách + bài)',!!await m.$('#preBk')&&(await m.$$('#preLs option')).length>=1);
 await m.selectOption('#preBk','1');await m.waitForTimeout(100);await m.selectOption('#preLs','9');await m.click('#preGo');await m.waitForTimeout(500);
 const r=await m.evaluate(()=>{const ws=DATA.books[1].lessons.filter(l=>l.n<=9).flatMap(l=>l._w),w10=DATA.books[1].lessons[9]._w;const t=today();
-  return {n:ws.length,known:ws.filter(w=>P(w.id).k).length,l10:w10.filter(w=>(store.p[w.id]||{}).k).length,inSrs:ws.filter(w=>inSrs(store.p[w.id])).length,
+  return {n:ws.length,known:ws.filter(w=>P(w.id).k).length,l10:w10.filter(w=>!ALIAS[w.id]&&(store.p[w.id]||{}).k).length,inSrs:ws.filter(w=>inSrs(store.p[w.id])).length,
    keep:P(DATA.books[1].lessons[2]._w[0].id).kd,old:ws.filter(w=>P(w.id).kd==='2000-01-01').length,duel:duelDay(t),dueNow:srsDueList(true).length,spread:new Set(ws.map(w=>Math.round((store.p[w.id].due-dayStart(0))/864e5))).size}});
 ok('Đánh dấu tới bài 9 sách 當代中文 1: đủ 339 từ bài 1–9 thành "đã thuộc", bài 10 không bị đụng',r.n===339&&r.known===339&&r.l10===0,JSON.stringify(r));
 ok('Từ đã có tiến độ sẵn được giữ nguyên (ngày thuộc cũ không bị ghi đè)',r.keep==='2026-11-01'&&r.old===338);

@@ -44,3 +44,9 @@
 .tab-ic{width:32px;height:32px}
 header.top .btn,.studyhead .btn{font-size:15px}
 
+/* nghĩa Anh + Việt (S.lang) */
+.board .vi.en{font-size:clamp(22px,4vw,30px)}
+.board .vi.vi2{font-size:clamp(17px,3vw,22px);opacity:.82;margin-top:4px;font-weight:700}
+.choice .en-o{display:block;font-family:var(--ui);font-size:12px;font-weight:600;opacity:.7;margin-top:1px}
+.mi-vi{opacity:.85;font-weight:600}
+table.list .en-c{font-size:13px;color:var(--muted);min-width:120px;max-width:220px}

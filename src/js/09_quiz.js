@@ -16,9 +16,9 @@ function quiz(){
     $('#stage').innerHTML=`
     <div class="progress"><span>Câu ${i+1} / ${qs.length}</span><div class="bar"><i style="width:${i*100/qs.length}%"></i></div><span>Đúng ${right}</span></div>
     <div class="board q"><button class="spk" data-s>🔊</button>
-      ${askHz?`<div class="big-hz" style="font-size:64px">${esc(w.hz)}</div>${pyHtml(w)}`:`<div class="vi">${esc(w.vi)}</div>`}
+      ${askHz?`<div class="big-hz" style="font-size:64px">${esc(w.hz)}</div>${pyHtml(w)}`:`${meanBlock(w)}`}
     </div>
-    <div class="choices">${opts.map((o,k)=>`<button class="choice ${askHz?'':'hzc'}" data-k="${k}"><span class="k">${k+1}</span><span>${esc(askHz?o.vi:o.hz)}${!askHz&&S.showPy?`<div class="small muted" style="font-family:var(--ui)">${esc(o.py)}</div>`:''}</span></button>`).join('')}</div>
+    <div class="choices">${opts.map((o,k)=>`<button class="choice ${askHz?'':'hzc'}" data-k="${k}"><span class="k">${k+1}</span><span>${askHz?meanOpt(o):esc(o.hz)}${!askHz&&S.showPy?`<div class="small muted" style="font-family:var(--ui)">${esc(o.py)}</div>`:''}</span></button>`).join('')}</div>
     <div id="fb"></div>`;
     $('[data-s]').onclick=()=>speak(w.hz,true);
     if(S.auto&&askHz)speak(w.hz);
@@ -29,7 +29,7 @@ function quiz(){
       const p=P(w.id);
       logAns();if(ok){right++;fxGood(btns[k])}else{btns[k].classList.add('bad');p.w++;wrongs.push(w);fxBad(btns[k])}
       srsPractice(w.id,ok,askHz?'quiz':'quizv');save();
-      $('#fb').innerHTML=`<div class="feedback ${ok?'ok':'bad'}">${ok?'Chính xác!':'Sai rồi.'} <b style="font-family:var(--hz)">${esc(w.hz)}</b> ${esc(w.py)} = ${esc(w.vi)} <span class="small">— bấm <kbd>Enter</kbd> để tiếp</span></div>`;
+      $('#fb').innerHTML=`<div class="feedback ${ok?'ok':'bad'}">${ok?'Chính xác!':'Sai rồi.'} <b style="font-family:var(--hz)">${esc(w.hz)}</b> ${esc(w.py)} = ${meanInline(w)} <span class="small">— bấm <kbd>Enter</kbd> để tiếp</span></div>`;
       if(!askHz)speak(w.hz);
       if(ok)setTimeout(()=>{if(gen===my&&locked&&qs[i]===w)next()},900);
     };

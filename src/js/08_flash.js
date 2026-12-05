@@ -10,16 +10,16 @@ function flash(q){
       <button class="btn big-l" id="restart">↺ Học lại từ đầu</button></div></div>`;
       const a=$('#again');if(a)a.onclick=()=>flash(shuffle(unknown));$('#restart').onclick=()=>flash();return}
     const w=cards[i];flipped=false;busy=false;
-    const front=S.front=='hz'?`<div class="big-hz">${esc(w.hz)}</div>${pyHtml(w)}`:`<div class="vi">${esc(w.vi)}</div>`;
+    const front=S.front=='hz'?`<div class="big-hz">${esc(w.hz)}</div>${pyHtml(w)}`:`${meanBlock(w)}`;
     $('#stage').innerHTML=`
     <div class="progress"><span>Thẻ ${i+1} / ${cards.length}</span><div class="bar"><i style="width:${i*100/cards.length}%"></i></div>
       ${P(w.id).k?'<span class="pill">đã thuộc</span>':''}</div>
     <div class="flash enter ${dir||''}" id="fc">
       <div class="stamp yes">NHỚ ✓</div><div class="stamp no">CHƯA NHỚ ✗</div>
       <div class="in">
-        <div class="board face front"><span class="corner">${S.front=='hz'?'Chữ Hán':'Tiếng Việt'}</span>${front}<div class="tap-hint">👆 Bấm để lật · kéo phải = nhớ · kéo trái = chưa</div></div>
+        <div class="board face front"><span class="corner">${S.front=='hz'?'Chữ Hán':'Nghĩa'}</span>${front}<div class="tap-hint">👆 Bấm để lật · kéo phải = nhớ · kéo trái = chưa</div></div>
         <div class="board face back"><span class="corner">Đáp án</span><button class="spk" data-s title="Đọc lại">🔊</button>
-          <div class="big-hz sm">${esc(w.hz)}</div><div class="py">${esc(w.py)}</div><div class="divider"></div><div class="vi">${esc(w.vi)}</div></div>
+          <div class="big-hz sm">${esc(w.hz)}</div><div class="py">${esc(w.py)}</div><div class="divider"></div>${meanBlock(w)}</div>
       </div></div>
     <div class="fc-actions">
       <button class="btn big" id="prev" ${i?'':'disabled'}><span class="i">←</span><b>Từ trước</b><kbd>←</kbd></button>

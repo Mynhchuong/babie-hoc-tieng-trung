@@ -20,7 +20,8 @@ function study(){
   <div class="tabs modes">${modes.map(m=>`<button class="tab ${m[0]==mode?'on':''}" data-m="${m[0]}">${ic(m[2],'tab-ic')}${m[1]}</button>`).join('')}</div>
   <div class="opts" id="opts" style="display:${S.optOpen?'flex':'none'}">
     <span>Mặt trước:</span>
-    <span class="seg"><button data-f="hz" class="${S.front=='hz'?'on':''}">Chữ Hán</button><button data-f="vi" class="${S.front=='vi'?'on':''}">Tiếng Việt</button></span>
+    <span class="seg"><button data-f="hz" class="${S.front=='hz'?'on':''}">Chữ Hán</button><button data-f="vi" class="${S.front=='vi'?'on':''}">Nghĩa</button></span>
+    <span>Nghĩa:</span><span class="seg">${[['both','Anh + Việt'],['vi','Việt'],['en','Anh']].map(([k,t])=>`<button data-lg="${k}" class="${LANG()===k?'on':''}">${t}</button>`).join('')}</span>
     <label><input type="checkbox" id="oPy" ${S.showPy?'checked':''}> Hiện pinyin</label>
     <label><input type="checkbox" id="oSh" ${S.shuffle?'checked':''}> Trộn thứ tự</label>
     <label><input type="checkbox" id="oSnd" ${S.sound?'checked':''}> Âm thanh hiệu ứng</label>
@@ -31,6 +32,7 @@ function study(){
   $('#bOpt').onclick=()=>{S.optOpen=!S.optOpen;save();$('#opts').style.display=S.optOpen?'flex':'none'};
   document.querySelectorAll('[data-m]').forEach(t=>t.onclick=()=>{mode=t.dataset.m;study()});
   document.querySelectorAll('[data-f]').forEach(t=>t.onclick=()=>{S.front=t.dataset.f;save();study()});
+  document.querySelectorAll('[data-lg]').forEach(t=>t.onclick=()=>{S.lang=t.dataset.lg;save();study()});
   $('#oPy').onchange=e=>{S.showPy=e.target.checked;save();study()};
   $('#oSh').onchange=e=>{S.shuffle=e.target.checked;save();study()};
   $('#oSnd').onchange=e=>{S.sound=e.target.checked;save()};

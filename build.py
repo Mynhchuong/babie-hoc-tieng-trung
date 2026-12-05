@@ -9,9 +9,10 @@ ROOT = os.path.dirname(os.path.abspath(__file__))
 DIST = os.path.join(ROOT, 'dist')
 
 # ---- 1. Dữ liệu học: data/du_lieu.xlsx (NGUỒN CHÍNH — từ vựng, bài đọc, bài tập, ngữ pháp; xem sheet "Hướng dẫn" và du_lieu.py) ----
-from du_lieu import load_xlsx
+from du_lieu import load_xlsx, dup_alias
 try:
     books = load_xlsx()
+    alias = dup_alias(books)   # từ trùng cùng nghĩa → dùng chung tiến độ (xem du_lieu.dup_alias)
 except AssertionError as e:
     raise SystemExit(f'❌ Lỗi trong data/du_lieu.xlsx: {e}')
 n_read = sum(len(l.get('readings', [])) for b in books.values() for l in b['lessons'])
@@ -22,7 +23,9 @@ for k, bk in books.items():
     p = os.path.join(ROOT, 'bia', f'bia_{k}.jpg')
     if os.path.exists(p):
         bk['cover'] = 'data:image/jpeg;base64,' + base64.b64encode(open(p, 'rb').read()).decode()
-data = {'books': [books[k] for k in sorted(books, key=lambda k: (books[k].pop('order'), k))]}   # thứ tự hiện: cột "Thứ tự hiện" ở sheet Sách
+for b in books.values():
+    for l in b['lessons']: l.pop('dup', None)
+data = {'books': [books[k] for k in sorted(books, key=lambda k: (books[k].pop('order'), k))], 'alias': alias}   # thứ tự hiện: cột "Thứ tự hiện" ở sheet Sách
 total = sum(len(l['words']) for b in data['books'] for l in b['lessons'])
 # giọng thật từng từ (cat_tu_audio.py → audio/w<ID từ>.mp3): app phát file này trước, thiếu mới dùng giọng máy
 data['wa'] = sorted(os.path.basename(f)[1:-4] for f in glob.glob(os.path.join(ROOT, 'audio', 'w*-*-*.mp3')))
@@ -98,7 +101,7 @@ with zipfile.ZipFile(buf, 'w', zipfile.ZIP_DEFLATED) as z:
         z.write(f, 'On_Tieng_Trung/audio/' + os.path.basename(f))
     for b in data['books']:
         for l in b['lessons']:
-            txt = '\n'.join(f'{h} ({p})\t{v}' for h, p, v in l['words'])
+            txt = '\n'.join(f'{h} ({p})\t{v}' for h, p, v, *_ in l['words'] if not (len(_) > 1 and _[1]))
             z.writestr(f"On_Tieng_Trung/Quizlet_Sach{b['id']}/Bai_{l['n']:02d}.txt", '﻿' + txt)
 
 # ---- 4. Bộ cài 1 file (.bat tự giải nén) ----

@@ -1,17 +1,17 @@
 /* ---- Danh sách ---- */
 function list(){
   const q=normVi(search),qp=normPy(search);
-  const rows=deck.filter(w=>!search||w.hz.includes(search.trim())||(qp&&normPy(w.py).includes(qp))||normVi(w.vi).includes(q));
+  const rows=deck.filter(w=>!search||w.hz.includes(search.trim())||(qp&&normPy(w.py).includes(qp))||normVi(w.vi).includes(q)||(w.en&&w.en.toLowerCase().includes(search.trim().toLowerCase())));
   $('#stage').innerHTML=`
   <div class="row" style="margin-bottom:10px">
-    <input class="search" id="q" placeholder="Tìm chữ Hán / pinyin / tiếng Việt" value="${esc(search)}">
+    <input class="search" id="q" placeholder="Tìm chữ Hán / pinyin / tiếng Việt / tiếng Anh" value="${esc(search)}">
     <button class="btn" id="cp">📋 Copy cho Quizlet</button>
     <button class="btn" id="dl">⬇ Tải file .txt</button>
   </div>
   <div class="card" style="padding:4px 12px;overflow-x:auto"><table class="list">
-    <tr><th></th><th>Chữ Hán</th><th>Pinyin</th><th>Tiếng Việt</th><th></th><th></th></tr>
+    <tr><th></th><th>Chữ Hán</th><th>Pinyin</th><th>Tiếng Anh</th><th>Tiếng Việt</th><th></th><th></th></tr>
     ${rows.map(w=>`<tr><td><button class="star ${P(w.id).st?'on':''}" data-st="${w.id}">★</button></td>
-      <td class="hz">${esc(w.hz)}</td><td class="py">${esc(w.py)}</td><td><input class="vi-ed ${w.vi!==w.orig?'edited':''}" data-ed="${w.id}" value="${esc(w.vi)}" title="Bấm để sửa nghĩa"></td>
+      <td class="hz">${esc(w.hz)}</td><td class="py">${esc(w.py)}</td><td class="en-c">${esc(w.en||'')}</td><td><input class="vi-ed ${w.vi!==w.orig?'edited':''}" data-ed="${w.id}" value="${esc(w.vi)}" title="Bấm để sửa nghĩa"></td>
       <td>${P(w.id).k?'<span class="pill">thuộc</span>':P(w.id).w?'<span class="pill r">sai '+P(w.id).w+'</span>':''}</td>
       <td><button class="star" style="color:var(--muted)" data-sp="${esc(w.hz)}">🔊</button></td></tr>`).join('')}
   </table></div>

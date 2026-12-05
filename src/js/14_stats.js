@@ -35,10 +35,10 @@ function lessonStats(){
     out.push({b,bi,l,n:ws.length,k,c,w,att:c+w,acc:c+w?c/(c+w):null,due})}));
   return out;
 }
-function wordRank(){return ALL.map(x=>{const p=store.p[x.id]||{},att=(p.c||0)+(p.w||0);return {x,p,att,w:p.w||0,acc:att?(p.c||0)/att:null}}).filter(r=>r.att>=2)}
+function wordRank(){return UNI.map(x=>{const p=store.p[x.id]||{},att=(p.c||0)+(p.w||0);return {x,p,att,w:p.w||0,acc:att?(p.c||0)/att:null}}).filter(r=>r.att>=2)}
 // TỪ YẾU — 1 danh sách chung cho nút "💔 Từ yếu" ở trang chủ và Báo cáo: từng sai hoặc từng quên khi ôn, trừ từ đã thuộc vững (đúng ≥80%, chưa quên lần nào)
 function weakWords(){
-  return ALL.map(x=>{const p=store.p[x.id]||{},att=(p.c||0)+(p.w||0);return {x,p,att,w:p.w||0,lp:p.lp||0,acc:att?(p.c||0)/att:null}})
+  return UNI.map(x=>{const p=store.p[x.id]||{},att=(p.c||0)+(p.w||0);return {x,p,att,w:p.w||0,lp:p.lp||0,acc:att?(p.c||0)/att:null}})
     .filter(r=>(r.w>0||r.lp>0)&&!(r.p.k&&r.acc!==null&&r.acc>=.8&&!r.lp))
     .sort((a,b)=>(b.lp*2+b.w)-(a.lp*2+a.w)||(a.acc??1)-(b.acc??1));
 }
@@ -71,11 +71,11 @@ function insights(){
 }
 
 function badgeList(){
-  const k=ALL.filter(w=>(store.p[w.id]||{}).k).length,mat=ALL.filter(w=>{const c=store.p[w.id];return inSrs(c)&&c.s==='r'&&c.iv>=21}).length;
+  const k=UNI.filter(w=>(store.p[w.id]||{}).k).length,mat=UNI.filter(w=>{const c=store.p[w.id];return inSrs(c)&&c.s==='r'&&c.iv>=21}).length;
   const hours=sumLog(d=>d.s)/3600,answers=sumLog(d=>d.a),rv=sumLog(d=>d.rv),best=bestStreak(),done=lessonStats().filter(x=>x.n&&x.k===x.n).length,nl=lessonStats().length;
   const B=[],add=(id,icon,name,cur,need)=>B.push({id,icon,name,cur,need,have:cur>=need});
   [3,7,14,30,60].forEach(n=>add('st'+n,'🔥',`Chuỗi ${n} ngày`,best,n));
-  [...new Set([50,100,250,500,ALL.length])].filter(n=>n<=ALL.length).forEach(n=>add('w'+n,'📚',n===ALL.length?'Thuộc hết tất cả từ':`Thuộc ${n} từ`,k,n));
+  [...new Set([50,100,250,500,UNI.length])].filter(n=>n<=UNI.length).forEach(n=>add('w'+n,'📚',n===UNI.length?'Thuộc hết tất cả từ':`Thuộc ${n} từ`,k,n));
   [1,5,10,25,50].forEach(n=>add('h'+n,'⏱',`Học đủ ${n} giờ`,hours,n));
   [1,5,10,nl].filter(n=>n<=nl).forEach(n=>add('l'+n,'🎀',n===nl?'Thuộc hết mọi bài':`Thuộc trọn ${n} bài`,done,n));
   [100,500,1000].forEach(n=>add('r'+n,'🔁',`Ôn tập ${n} lượt`,rv,n));
@@ -121,15 +121,15 @@ function rpSw(){
   ${ec.length?`<h4>Hay nhầm pinyin</h4>${ec.map(([k,n])=>`<div class="logrow"><span><b>${esc(k)}</b></span><span>${n} lần</span></div>`).join('')}`:''}`;
 }
 function rpAll(){
-  const days=Object.keys(LOG).filter(k=>LOG[k].s>0).sort(),first=days[0],k=ALL.filter(w=>(store.p[w.id]||{}).k).length,mat=ALL.filter(w=>{const c=store.p[w.id];return inSrs(c)&&c.s==='r'&&c.iv>=21}).length;
+  const days=Object.keys(LOG).filter(k=>LOG[k].s>0).sort(),first=days[0],k=UNI.filter(w=>(store.p[w.id]||{}).k).length,mat=UNI.filter(w=>{const c=store.p[w.id];return inSrs(c)&&c.s==='r'&&c.iv>=21}).length;
   const att=ALL.reduce((a,w)=>{const p=store.p[w.id]||{};return [a[0]+(p.c||0),a[1]+(p.w||0)]},[0,0]),studied=days.filter(d=>LOG[d].s>=60).length,tot=sumLog(d=>d.s),top=[...days].sort((a,b)=>LOG[b].s-LOG[a].s)[0];
   const ls=lessonStats(),done=ls.filter(x=>x.n&&x.k===x.n).length,B=badgeList();
   // từ mới thuộc theo tuần (10 tuần gần nhất)
   const wk=[];for(let i=9;i>=0;i--){const e=new Date();e.setDate(e.getDate()-i*7);wk.push({e,n:0})}
-  ALL.forEach(w=>{const p=store.p[w.id];if(!p||!p.k||!p.kd)return;const t=new Date(p.kd+'T00:00:00');for(let i=wk.length-1;i>=0;i--){const s=new Date(wk[i].e);s.setDate(s.getDate()-6);if(t>=new Date(s.getFullYear(),s.getMonth(),s.getDate())&&t<=new Date(wk[i].e.getFullYear(),wk[i].e.getMonth(),wk[i].e.getDate(),23,59)){wk[i].n++;break}}});
+  UNI.forEach(w=>{const p=store.p[w.id];if(!p||!p.k||!p.kd)return;const t=new Date(p.kd+'T00:00:00');for(let i=wk.length-1;i>=0;i--){const s=new Date(wk[i].e);s.setDate(s.getDate()-6);if(t>=new Date(s.getFullYear(),s.getMonth(),s.getDate())&&t<=new Date(wk[i].e.getFullYear(),wk[i].e.getMonth(),wk[i].e.getDate(),23,59)){wk[i].n++;break}}});
   const wmx=Math.max(1,...wk.map(x=>x.n));
   return `<div class="srs-stats"><div><b>${first?dayLabel(first):'–'}</b>ngày bắt đầu học</div><div><b>${studied}</b>ngày đã học</div><div><b>${(tot/3600).toFixed(1)}</b>giờ học tổng</div>
-    <div><b>${k}/${ALL.length}</b>từ đã thuộc</div><div><b>${mat}</b>từ thuộc lâu</div><div><b>${att[0]+att[1]?pct(att[0]/(att[0]+att[1])):'–'}</b>đúng từ trước tới giờ</div>
+    <div><b>${k}/${UNI.length}</b>từ đã thuộc</div><div><b>${mat}</b>từ thuộc lâu</div><div><b>${att[0]+att[1]?pct(att[0]/(att[0]+att[1])):'–'}</b>đúng từ trước tới giờ</div>
     <div><b>${bestStreak()}</b>chuỗi dài nhất (ngày)</div><div><b>${streak()}</b>chuỗi hiện tại</div><div><b>${done}/${ls.length}</b>bài thuộc trọn</div>
     <div><b>${sumLog(d=>d.a)}</b>câu đã làm</div><div><b>${sumLog(d=>d.rv)}</b>lượt ôn lại</div><div><b>${top?Math.round(LOG[top].s/60):0}'</b>ngày học nhiều nhất</div></div>
   <h4>Từ mới thuộc theo tuần</h4><div class="fcast wide">${wk.map(x=>`<div><em>${x.n||''}</em><i style="height:${Math.round(x.n*50/wmx)+3}px"></i><span>${x.e.getDate()}/${x.e.getMonth()+1}</span></div>`).join('')}</div>

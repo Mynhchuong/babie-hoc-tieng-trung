@@ -28,7 +28,7 @@ function planRun(){
   if(k==='rv'||k==='rv2'){if(srsDueList().length)reviewStart();else{toast('Không còn từ nào cần ôn — sang bước tiếp');planNext()}return}
   const b=l&&DATA.books[l._bi],name=b?`${b.short||b.name} · Bài ${l.n}`:'';
   if(k==='nw'){if(l)S.last={b:l._bi,n:l.n,name:`Bài ${l.n}`};openDeck(ws,`✨ Từ mới · ${name}`,l?[l]:[]);return}
-  if(k==='ln'){const known=shuffle(ALL.filter(w=>P(w.id).k&&!p.ids.includes(w.id))).slice(0,8);
+  if(k==='ln'){const known=shuffle(UNI.filter(w=>P(w.id).k&&!p.ids.includes(w.id))).slice(0,8);
     openDeck([...ws,...known],'🎧 Luyện nghe hôm nay',l?[l]:[]);mode='listen';study();return}
 }
 function planNext(){

@@ -11,7 +11,7 @@ var duelRival=null,duelStatus='off',duelES=null,duelPushT=null,duelLastPush=0,du
 
 // điểm 1 ngày = phút học + 2 × từ mới thuộc + lượt ôn đúng (Nhớ/Dễ)
 function duelDay(k){
-  const d=LOG[k]||{};let w=0;for(const id in store.p){const c=store.p[id];if(c.kd===k&&c.k)w++}
+  const d=LOG[k]||{};let w=0;for(const c of new Set(Object.values(store.p)))if(c.kd===k&&c.k)w++;   // Set: từ trùng dùng chung 1 object → đếm 1 lần
   const m=Math.floor((d.s||0)/60),r=d.rg?(d.rg[2]||0)+(d.rg[3]||0):0;
   return {m,w,r,pts:m+2*w+r};
 }

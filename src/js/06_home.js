@@ -4,9 +4,9 @@ function home(){
   if(view==='study')window.scrollTo(0,0);
   view='home';gen++;PLAN_ON=false;save();
   const b=DATA.books[S.book];
-  const stars=ALL.filter(w=>P(w.id).st).length, hard=weakWords().length, knownN=ALL.filter(w=>P(w.id).k).length;
+  const stars=UNI.filter(w=>P(w.id).st).length, hard=weakWords().length, knownN=UNI.filter(w=>P(w.id).k).length;
   const td=LOG[today()]||{s:0,a:0},pct=Math.min(100,Math.round(td.s*100/(S.goal*60)));
-  const st=streak(),days=studied(),total=Object.values(LOG).reduce((x,d)=>x+d.s,0),known=ALL.filter(w=>P(w.id).k).length;
+  const st=streak(),days=studied(),total=Object.values(LOG).reduce((x,d)=>x+d.s,0),known=UNI.filter(w=>P(w.id).k).length;
   const hr=new Date().getHours(),hi=hr<11?'Chào buổi sáng':hr<14?'Chào buổi trưa':hr<18?'Chào buổi chiều':'Chào buổi tối';
   const msg=td.s<60?'Hôm nay mình chưa học nè, học một chút nha ♡':pct<100?`Còn ${Math.max(1,Math.ceil((S.goal*60-td.s)/60))} phút nữa là đủ mục tiêu rồi!`:'Hôm nay giỏi quá, đủ mục tiêu rồi 🎀';
   $('#app').innerHTML=`
@@ -68,8 +68,8 @@ function home(){
   const bp=$('#bPlan');if(bp)bp.onclick=planStart;
   const g=$('#bGo');if(g)g.onclick=()=>openDeck(selWords(),`Ôn ${sel.size} bài`,selLessons());
   const c=$('#bClr');if(c)c.onclick=()=>{sel.clear();home()};
-  const bs=$('#bStar');if(bs)bs.onclick=()=>openDeck(ALL.filter(w=>P(w.id).st),'★ Từ đánh dấu');
-  const bl=$('#bListen');if(bl)bl.onclick=()=>{openDeck(ALL.filter(w=>P(w.id).k),'🎧 Luyện nghe từ đã thuộc');mode='listen';study()};
+  const bs=$('#bStar');if(bs)bs.onclick=()=>openDeck(UNI.filter(w=>P(w.id).st),'★ Từ đánh dấu');
+  const bl=$('#bListen');if(bl)bl.onclick=()=>{openDeck(UNI.filter(w=>P(w.id).k),'🎧 Luyện nghe từ đã thuộc');mode='listen';study()};
   const bh=$('#bHard');if(bh)bh.onclick=()=>openDeck(weakWords().map(r=>r.x),'💔 Từ yếu');
   $('#cP').onclick=()=>{calM.setMonth(calM.getMonth()-1);home()};
   $('#cN').onclick=()=>{calM.setMonth(calM.getMonth()+1);home()};

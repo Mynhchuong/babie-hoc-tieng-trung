@@ -85,6 +85,16 @@ def main():
     hz_audio = {w[0] for b, n, i, w in words if f'{b}-{n}-{i}' in audio}
     py_of = defaultdict(set)
     for b, n, i, w in words: py_of[w[0]].add(w[1].lower())
+    alias = D.dup_alias(books); same_key = defaultdict(list)   # từ trùng: cột "Trùng (tự)"
+    for b, n, i, w in words: same_key[(w[0].replace(' ', ''), D._pykey(w[1]))].append(f'{b}-{n}-{i}')
+    dup_info = {}
+    for ids in same_key.values():
+        if len(ids) < 2: continue
+        for x in ids:
+            if x in alias: dup_info[x] = '= ' + alias[x]
+            else:
+                others = [y for y in ids if y != x and alias.get(y) != x and y not in alias]
+                if others: dup_info[x] = 'khác nghĩa với ' + ', '.join(others[:3])
     warn = {}
     for b, n, i, w in words:
         ws, hz, py = [], w[0], w[1]
@@ -108,7 +118,7 @@ def main():
                         ex_warn.append(f'{e["id"]}: mảnh "{it[0]}" không ghép được thành "{it[1]}"')
     # ghi vào Excel
     wb = load_workbook(D.XLSX); ws = wb['Từ vựng']; head = [c.value for c in ws[1]]
-    ci = {h: head.index(h) + 1 for h in ('Sách', 'Bài', 'STT', 'Chữ Hán', 'TOCFL', 'Giọng thật', 'Cảnh báo', 'Đã rà')}
+    ci = {h: head.index(h) + 1 for h in ('Sách', 'Bài', 'STT', 'Chữ Hán', 'TOCFL', 'Giọng thật', 'Cảnh báo', 'Đã rà', 'Trùng (tự)')}
     yellow = PatternFill('solid', fgColor='FFF2B3'); none = PatternFill(fill_type=None)
     n_warn = n_rev = 0
     for r in range(2, ws.max_row + 1):
@@ -119,6 +129,7 @@ def main():
         ws.cell(r, ci['TOCFL']).value = D.TOC_NAME[t[0]] if t else ''
         wid = f'{k[0]}-{k[1]}-{k[2] - 1}'
         ws.cell(r, ci['Giọng thật']).value = 'có' if wid in audio else ('cùng chữ' if hz in hz_audio else '')
+        ws.cell(r, ci['Trùng (tự)']).value = dup_info.get(wid, '')
         msg = ' · '.join(warn.get(k, [])); c = ws.cell(r, ci['Cảnh báo']); c.value = msg; c.fill = yellow if msg else none
         n_warn += bool(msg); n_rev += bool(str(ws.cell(r, ci['Đã rà']).value or '').strip())
     # sheet tổng hợp
@@ -138,6 +149,7 @@ def main():
     for i, w in enumerate([20, 8, 8, 12, 13, 13, 9, 9, 13], 1): rs.column_dimensions[rs.cell(1, i).column_letter].width = w
     try: wb.save(D.XLSX)
     except PermissionError: sys.exit('❌ Không ghi được du_lieu.xlsx — đóng file trong Excel rồi chạy lại.')
+    print(f'Từ trùng dùng chung tiến độ: {len(alias)} (cột "Trùng (tự)": "= ID gốc" / "khác nghĩa với …").')
     print(f'{len(words)} từ: {n_warn} từ có cảnh báo (tô vàng ở cột Cảnh báo), {n_rev} từ đã rà. Bài sắp xếp có vấn đề: {len(ex_warn)}. Xem sheet "Rà soát".')
 
 if __name__ == '__main__':
