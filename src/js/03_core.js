@@ -78,7 +78,7 @@ const meanBlock=w=>{const L=LANG();if(!w.en||L==='vi')return `<div class="vi">${
 const meanInline=w=>{const L=LANG();if(!w.en||L==='vi')return esc(w.vi);if(L==='en')return esc(w.en);return `${esc(w.en)} <span class="mi-vi">· ${esc(w.vi)}</span>`};
 const meanOpt=w=>{const L=LANG();if(!w.en||L==='vi')return esc(w.vi);if(L==='en')return esc(w.en);return `${esc(w.vi)}<small class="en-o">${esc(w.en)}</small>`};
 function speak(t,manual,rate){
-  if(isWork()&&manual!==true&&!S.workSpeak)return;   // giao diện làm việc: mặc định không tự đọc to (chỉ đọc khi bấm 🔊); bật "Tự đọc" trong Cài đặt khi dùng tai nghe
+  if(isWork()&&S.workMute&&manual!==true)return;   // giao diện làm việc + "Im lặng (chỗ làm)": không tự đọc, chỉ đọc khi bấm 🔊. Mặc định (12/2026, Ken học ở nhà): có tiếng
   const id=WA_HZ[t];
   if(id){
     if('speechSynthesis' in window)speechSynthesis.cancel();if(curAud)curAud.pause();

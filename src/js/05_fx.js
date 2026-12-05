@@ -5,7 +5,7 @@ function tone(f,t0,d,type='sine',vol=.12){const a=actx,o=a.createOscillator(),g=
   g.gain.setValueAtTime(0,a.currentTime+t0);g.gain.linearRampToValueAtTime(vol,a.currentTime+t0+.01);g.gain.exponentialRampToValueAtTime(.0001,a.currentTime+t0+d);
   o.connect(g).connect(a.destination);o.start(a.currentTime+t0);o.stop(a.currentTime+t0+d+.02)}
 function sfx(k){
-  if(!S.sound||isWork())return;try{actx=actx||new (window.AudioContext||window.webkitAudioContext)();if(actx.state==='suspended')actx.resume();
+  if(!S.sound||(isWork()&&S.workMute))return;try{actx=actx||new (window.AudioContext||window.webkitAudioContext)();if(actx.state==='suspended')actx.resume();
   if(k==='ok'){tone(880,0,.12);tone(1318,.09,.22)}
   else if(k==='no'){tone(260,0,.18,'triangle',.14);tone(196,.12,.25,'triangle',.12)}
   else if(k==='flip'){tone(620,0,.06,'sine',.06)}

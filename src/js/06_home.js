@@ -125,7 +125,7 @@ function showSettings(){
   <div class="row"><button class="btn" id="bk">⬇ Tải bản sao lưu</button><label class="btn">⬆ Khôi phục<input type="file" id="rs" accept=".json" hidden></label></div>
   <details class="set-adv" ${isWork()?'open':''}><summary>⚙️ Nâng cao (giao diện, thi đua, cập nhật)</summary>
   <div class="field" style="margin-top:12px">🎨 Giao diện: <span class="seg"><button data-th="pink" class="${isWork()?'':'on'}">Hồng</button><button data-th="work" class="${isWork()?'on':''}">Làm việc (trung tính, im lặng)</button></span></div>
-  <div class="field"><label><input type="checkbox" id="workSpeak" ${S.workSpeak?'checked':''}> Giao diện làm việc: <b>tự đọc to khi lật thẻ</b> (nên cắm tai nghe)</label></div>
+  <div class="field"><label><input type="checkbox" id="workMute" ${S.workMute?'checked':''}> Giao diện làm việc: <b>im lặng</b> (dùng ở chỗ làm — không tự đọc, không tiếng hiệu ứng; vẫn bấm 🔊 để nghe)</label></div>
   <div class="muted small">Giao diện làm việc: màu xám xanh, không búp bê, không tiếng hiệu ứng; mặc định không tự đọc to (chỉ đọc khi bấm 🔊), bật ô trên nếu dùng tai nghe. Mẹo: mở trang bằng đường link có đuôi <b>?theme=work</b> để vào thẳng giao diện này.</div>
   ${DUEL.url&&DUEL.room?`<div class="field" style="margin-top:12px">⚔ Thi đua 1–1: <label><input type="checkbox" id="duelChk" ${S.duelOn!==false?'checked':''}> Bật</label> · Mình là: <span class="seg"><button data-who="ken" class="${S.who==='ken'?'on':''}">Halken</button><button data-who="babie" class="${S.who==='babie'?'on':''}">Babie</button></span> <button class="btn" id="duelTest">Thử kết nối</button> <span id="duelRes" class="muted small"></span></div>
   <div class="muted small">Chỉ gửi số tổng hợp của hôm nay (phút, từ mới thuộc, điểm), không gửi nội dung học. Tắt bất cứ lúc nào.</div>`:''}
@@ -144,7 +144,7 @@ function showSettings(){
   const dc=$('#duelChk');if(dc)dc.onchange=()=>{S.duelOn=dc.checked;save();if(dc.checked)duelStart();else duelStop()};
   m.querySelectorAll('[data-who]').forEach(b=>b.onclick=()=>{S.who=b.dataset.who;save();duelStop();m.querySelectorAll('[data-who]').forEach(x=>x.classList.toggle('on',x===b));duelStart()});
   const dt=$('#duelTest');if(dt)dt.onclick=async()=>{$('#duelRes').textContent='Đang thử…';$('#duelRes').textContent=await duelTest()};
-  const ws=$('#workSpeak');if(ws)ws.onchange=()=>{S.workSpeak=ws.checked;save();toast(ws.checked?'Đã bật tự đọc khi lật thẻ':'Đã tắt tự đọc')};
+  const ws=$('#workMute');if(ws)ws.onchange=()=>{S.workMute=ws.checked;save();toast(ws.checked?'Giao diện làm việc: im lặng':'Giao diện làm việc: có âm thanh')};
   m.querySelectorAll('[data-th]').forEach(b=>b.onclick=()=>{setTheme(b.dataset.th);m.remove();home()});
   const vs=$('#vSel'),fillV=()=>{const l=zhVoices();vs.innerHTML=`<option value="">Tự động (ưu tiên giọng nam)</option>`+l.map(v=>`<option value="${esc(v.name)}" ${S.voice===v.name?'selected':''}>${esc(v.name)} · ${esc(v.lang)}</option>`).join('')};
   fillV();if(!zhVoices().length)vs.insertAdjacentHTML('afterend',' <span class="muted small">(máy chưa có giọng tiếng Trung)</span>');

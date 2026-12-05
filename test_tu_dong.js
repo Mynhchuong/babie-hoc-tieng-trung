@@ -415,14 +415,15 @@ ok('Học trong giao diện làm việc: không có búp bê',!await t.$('#masco
   speak('你好',true);const src=curAud&&curAud.src;WA_HZ['你好']='9-9-9';speak('你好',true);await new Promise(r=>setTimeout(r,500));speechSynthesis.speak=os;WA_HZ['你好']=id;return {id,src,tts}});
  ok('Giọng thật từng từ: có file thì phát file của sách, thiếu file thì tự chuyển giọng máy',!!ra.id&&/audio\/w\d+-\d+-\d+\.mp3$/.test(ra.src)&&ra.tts===1,JSON.stringify(ra))}
 await t.evaluate(()=>{for(const k in WA_HZ)delete WA_HZ[k]});   // các test này đếm giọng máy → tắt giọng thật từng từ
+await t.evaluate(()=>{S.workMute=true});   // chế độ im lặng (chỗ làm)
 const quiet=await t.evaluate(()=>{let spoke=0,tones=0;const os=speechSynthesis.speak;speechSynthesis.speak=u=>{spoke++};speak('你好');const a=spoke;speak('你好',true);
   actx=null;sfx('ok');const noCtx=actx===null;burst(document.body);confetti();return {auto:a,manual:spoke-a,noCtx,fx:document.querySelectorAll('.fxp,.conf').length}});
-ok('Giao diện làm việc: không tự đọc to (chỉ đọc khi bấm 🔊), không phát tiếng, không hạt/pháo giấy',quiet.auto===0&&quiet.manual===1&&quiet.noCtx&&quiet.fx===0,JSON.stringify(quiet));
-const sp=await t.evaluate(()=>{let n=0;speechSynthesis.speak=u=>{n++};S.workSpeak=false;speak('你好');const off=n;S.workSpeak=true;speak('你好');const on=n-off;S.workSpeak=false;return {off,on}});
-ok('Giao diện làm việc: mặc định không tự đọc; bật "Tự đọc khi lật thẻ" (tai nghe) thì tự đọc',sp.off===0&&sp.on===1,JSON.stringify(sp));
+ok('Giao diện làm việc + Im lặng: không tự đọc to (chỉ đọc khi bấm 🔊), không phát tiếng, không hạt/pháo giấy',quiet.auto===0&&quiet.manual===1&&quiet.noCtx&&quiet.fx===0,JSON.stringify(quiet));
+const sp=await t.evaluate(()=>{let n=0;speechSynthesis.speak=u=>{n++};S.workMute=true;speak('你好');const off=n;S.workMute=false;speak('你好');const on=n-off;actx=null;sfx('ok');const snd=actx!==null;return {off,on,snd}});
+ok('Giao diện làm việc: mặc định có tiếng (tự đọc + tiếng hiệu ứng); bật Im lặng thì không tự đọc',sp.off===0&&sp.on===1&&sp.snd,JSON.stringify(sp));
 await t.click('#bBack');await t.waitForTimeout(250);
 await t.click('#bSet');await t.waitForTimeout(250);await t.evaluate(()=>{const e=document.querySelector('.set-adv');if(e)e.open=true});
-ok('Cài đặt có công tắc "tự đọc khi lật thẻ" cho giao diện làm việc',!!await t.$('#workSpeak'));
+ok('Cài đặt có công tắc "im lặng" cho giao diện làm việc',!!await t.$('#workMute'));
 ok('Cài đặt có chọn giao diện (Hồng / Làm việc)',(await t.$$('[data-th]')).length===2&&await t.$eval('[data-th=work]',e=>e.classList.contains('on')));
 await t.click('[data-th=pink]');await t.waitForTimeout(300);
 ok('Chọn lại Hồng trong Cài đặt: trở về giao diện hồng',await t.evaluate(()=>document.documentElement.dataset.theme==='pink')&&(await t.title()).includes('Babie'));
