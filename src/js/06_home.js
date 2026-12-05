@@ -104,7 +104,6 @@ function showSettings(){
   <h3 class="set-h">📖 Học tập</h3>
   <div class="field">Mục tiêu mỗi ngày: <input type="number" id="goal" min="1" max="240" value="${S.goal}"> phút</div>
   <div class="field" style="margin-top:10px">✨ "Học hôm nay": mỗi ngày học <input type="number" id="newPer" min="1" max="30" value="${S.newPer}"> từ mới</div>
-  <div class="field" style="margin-top:10px">🔁 Mỗi lượt ôn tập tối đa: <input type="number" id="srsMax" min="5" max="200" value="${S.srsMax}"> từ</div>
   <div class="field" style="margin-top:12px">🔊 Giọng đọc: <select id="vSel"></select> <button class="btn" id="vTry">▶ Nghe thử</button></div>
   <div class="muted small">Mặc định tự chọn giọng nam tiếng Đài Loan nếu máy có (Windows: Zhiwei · Edge: YunJhe · Mac: Eddy, Reed…).</div>
   <div class="field" style="margin-top:10px">📚 Đã học sẵn: sách <select id="preBk">${DATA.books.map((x,i)=>`<option value="${i}">${esc(x.name)}</option>`).join('')}</select> tới bài <select id="preLs"></select> <button class="btn" id="preGo">Đánh dấu</button></div>
@@ -157,7 +156,6 @@ function showSettings(){
     if(!todo){toast('Các từ đó đã được đánh dấu thuộc rồi');return}
     if(confirm(`Đánh dấu ${todo} từ (bài 1–${n} của ${b.name}) là ĐÃ THUỘC và đưa vào lịch ôn?\n(Từ đã có tiến độ vẫn giữ nguyên.)`)){const c=markLearnedUpTo(bi,n);toast(`Đã đánh dấu ${c} từ là đã thuộc ♥`);m.remove();home()}};
   $('#newPer').onchange=e=>{S.newPer=Math.max(1,Math.min(30,+e.target.value||8));save();toast('Mỗi ngày học '+S.newPer+' từ mới')};
-  $('#srsMax').onchange=e=>{S.srsMax=Math.max(5,Math.min(200,+e.target.value||30));save();toast('Mỗi lượt ôn '+S.srsMax+' từ')};
   $('#goal').onchange=e=>{S.goal=Math.max(1,Math.min(240,+e.target.value||15));save();toast('Đã lưu mục tiêu '+S.goal+' phút')};
   $('#bk').onclick=()=>dl(`Sao_luu_tieng_Trung_${today()}.json`,JSON.stringify(store),'application/json');
   $('#rs').onchange=e=>{const f=e.target.files[0];if(!f)return;f.text().then(t=>{try{const o=JSON.parse(t);if(!o.p||!o.s)throw 0;

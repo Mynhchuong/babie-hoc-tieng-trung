@@ -102,8 +102,8 @@ ok('Lưu tiến độ sau khi tải lại trang',known1===known2&&known2>0,known
 // luật "đã thuộc" mới: đúng lúc học chỉ vào sổ ở bước "đang học"; nhớ lại được ở Ôn tập mới thành đã thuộc
 const kr=await p.evaluate(()=>{const w=ALL[40];delete store.p[w.id];srsPractice(w.id,true,'quiz');const a={k:P(w.id).k,s:P(w.id).s,due:isDue(P(w.id))};
   srsGrade(w.id,2);const b={k:P(w.id).k,s:P(w.id).s};srsPractice(w.id,false,'quiz');const c={k:P(w.id).k};return {a,b,c}});
-ok('Đúng lúc học: chưa tính thuộc (đang học, ôn lại ngay trong phiên) → nhớ ở Ôn tập: đã thuộc → sai lúc học không gỡ thuộc',
-  kr.a.k===0&&kr.a.s==='l'&&kr.a.due&&kr.b.k===1&&kr.b.s==='r'&&kr.c.k===1,JSON.stringify(kr));
+ok('Đúng lúc học: chưa tính thuộc, chưa phải ôn ngay (hẹn 10 phút như Anki) → nhớ ở Ôn tập: đã thuộc → sai lúc học không gỡ thuộc',
+  kr.a.k===0&&kr.a.s==='l'&&!kr.a.due&&kr.b.k===1&&kr.b.s==='r'&&kr.c.k===1,JSON.stringify(kr));
 // Học hôm nay: ôn → từ mới → luyện nghe → ôn lại
 await p.evaluate(()=>{delete S.plan;home()});await p.waitForTimeout(300);
 ok('Trang chủ có nút "▶ Học hôm nay" kèm kế hoạch',!!await p.$('#bPlan')&&(await p.textContent('.plan-box')).includes('từ mới'));
@@ -201,12 +201,16 @@ const rc=await b.newContext({viewport:{width:1300,height:850}});const r=await rc
 await r.route('https://script.google.com/**',x=>x.fulfill({status:200,body:'ok'}));const rerrs=[];r.on('pageerror',e=>rerrs.push(e.message));
 await r.goto(url);await r.waitForTimeout(500);
 // 1) thuật toán lập lịch
-const alg=await r.evaluate(()=>{const base={s:'r',iv:10,ef:2.5,ls:0,rp:0,lp:0,due:0};const o={};
-  o.good=srsNext(base,2).iv;o.hard=srsNext(base,1).iv;o.easy=srsNext(base,3).iv;const a=srsNext(base,0);o.again=[a.iv,a.s,a.lp];
+const alg=await r.evaluate(()=>{const base={s:'r',iv:10,ef:2.5,ls:0,rp:0,lp:0,due:dayStart(0)};const o={};
+  o.good=srsNext(base,2,true).iv;o.hard=srsNext(base,1,true).iv;o.easy=srsNext(base,3,true).iv;const a=srsNext(base,0);o.again=[a.iv,a.s,a.lp,a.rl,Math.round((a.due-Date.now())/6e4)];
+  o.late=srsNext(Object.assign({},base,{due:dayStart(-6)}),2,true).iv;const H=srsNext({s:'l',ls:0,ef:2.5,iv:0},1);o.hardStep=Math.round((H.due-Date.now())/6e3)/10;
+  const E=srsNext({s:'l',ls:0,ef:2.5,iv:0},3);o.easyNew=E.iv;const R=srsNext({s:'l',rl:1,ls:0,ef:2.3,iv:1},2);o.relearn=[R.s,R.iv];
+  const fz=new Set(Array.from({length:40},()=>srsNext(base,2).iv));o.fuzz=[Math.min(...fz),Math.max(...fz)];
   let c=Object.assign({},base);for(let i=0;i<12;i++)c=Object.assign(c,srsNext(Object.assign(c,{s:'r'}),0));o.efMin=c.ef;
   const L=srsNext({s:'l',ls:0,ef:2.5,iv:0},2);o.learn=[L.s,L.ls];const G=srsNext({s:'l',ls:1,ef:2.5,iv:0},2);o.grad=[G.s,G.iv];
   o.dueFuture=srsNext(base,2).due>Date.now();return o});
-ok('Lập lịch: Nhớ ×ef, Khó ×1.2, Dễ lâu hơn, Quên giảm khoảng cách + học lại',alg.good===25&&alg.hard===12&&alg.easy>alg.good&&alg.again[0]===3&&alg.again[1]==='l'&&alg.again[2]===1&&alg.dueFuture,JSON.stringify(alg));
+ok('Lập lịch kiểu Anki: Nhớ ×ef, Khó ×1.2, Dễ ×ef×1.3, Quên → học lại 10 phút rồi về 1 ngày',alg.good===25&&alg.hard===12&&alg.easy===33&&alg.again[0]===1&&alg.again[1]==='l'&&alg.again[2]===1&&alg.again[3]===1&&alg.again[4]===10&&alg.dueFuture,JSON.stringify(alg));
+ok('Lập lịch kiểu Anki: trễ hạn được cộng ngày trễ, Khó bước đầu = 5,5 phút, Dễ thẻ mới = 4 ngày, học lại xong giữ khoảng cách đã giảm, có lệch ngẫu nhiên ±10%',alg.late===33&&alg.hardStep===5.5&&alg.easyNew===4&&alg.relearn.join()==='r,1'&&alg.fuzz[0]>=22&&alg.fuzz[1]<=28&&alg.fuzz[1]>alg.fuzz[0],JSON.stringify(alg));
 ok('Lập lịch: độ dễ không xuống dưới 1.3; thẻ mới qua 2 bước rồi mới tốt nghiệp',alg.efMin>=1.3&&alg.learn.join()==='l,1'&&alg.grad.join()==='r,1');
 // 2) học bài → từ tự vào sổ ôn
 ok('Trang chủ có thẻ Ôn tập, chưa có từ thì chưa có nút bắt đầu',!!await r.$('.srs')&&!await r.$('#srsGo'));
@@ -214,7 +218,8 @@ await r.click('.lesson >> nth=0');await r.waitForTimeout(300);
 for(let i=0;i<3;i++){await r.keyboard.press('2');await r.waitForTimeout(340)}
 ok('Trả lời đúng ở Thẻ ghi nhớ → từ vào sổ ôn ở bước đang học (hẹn 10 phút, chưa tính thuộc)',await r.evaluate(()=>{const l=UNI.filter(w=>store.p[w.id]&&store.p[w.id].due!==undefined);return l.length===3&&l.every(w=>{const c=store.p[w.id];return c.s==='l'&&c.ls===1&&!c.k&&c.due>Date.now()+9*60e3})}));
 await r.keyboard.press('1');await r.waitForTimeout(340);
-ok('Quên 1 từ mới → vào sổ ở trạng thái đang học, đến hạn ngay',await r.evaluate(()=>UNI.filter(w=>store.p[w.id]&&store.p[w.id].s==='l'&&store.p[w.id].ls===0&&store.p[w.id].due<=Date.now()).length===1));
+ok('Quên 1 từ mới → vào sổ ở bước 1 (quay lại sau 1 phút); từ vừa học chưa phải ôn ngay',await r.evaluate(()=>UNI.filter(w=>store.p[w.id]&&store.p[w.id].s==='l'&&store.p[w.id].ls===0&&store.p[w.id].due>Date.now()&&store.p[w.id].due<=Date.now()+61e3).length===1&&srsDueList(true).length===0));
+await r.evaluate(()=>{UNI.filter(w=>store.p[w.id]&&store.p[w.id].ls===0&&store.p[w.id].s==='l').forEach(w=>store.p[w.id].due=Date.now()-1000);save()});   // giả lập đã qua 1 phút
 await r.click('#bBack');await r.waitForTimeout(250);
 ok('Thẻ bài hiện huy hiệu 🔁 số từ đến hạn',!!await r.$('.lesson .duebadge'));
 // 3) gộp nhiều sách: sách 2 đang học nhưng sách 1 đến hạn vẫn phải ôn
@@ -234,6 +239,7 @@ ok('Lật thẻ: hiện 4 nút Quên/Khó/Nhớ/Dễ kèm khoảng cách',(await
 let guard=0;while(!await r.$('.done')&&guard++<40){
   if(await r.$('#show')){await r.keyboard.press('Space');await r.waitForTimeout(200)}
   if(await r.$('#g2')){await r.keyboard.press('3')}
+  if(await r.$('#ahead')){await r.click('#ahead')}   // còn thẻ đang học chờ 1/10 phút → ôn sớm
   await r.waitForTimeout(380)}
 ok('Ôn hết (Nhớ): hiện màn tổng kết',!!await r.$('.done'),(await r.textContent('.done p:nth-of-type(2)').catch(()=>'')));
 ok('Sau khi ôn: mọi thẻ đã chấm đều có lịch hẹn ở tương lai',await r.evaluate(()=>ALL.filter(w=>store.p[w.id]&&store.p[w.id].rp>0).length>0&&ALL.filter(w=>store.p[w.id]&&store.p[w.id].rp>0).every(w=>store.p[w.id].due>Date.now())));
@@ -264,9 +270,12 @@ await r.reload();await r.waitForTimeout(500);
 ok('Tiến độ cũ: từ đã thuộc vào sổ ôn (rải nhiều ngày), từ hay sai ôn ngay',await r.evaluate(()=>srsList(true).length===12&&srsDueList(true).length===2&&new Set(ALL.slice(0,10).map(w=>Math.round((store.p[w.id].due-dayStart(0))/864e5))).size>=3));
 // 7) thẻ "Quên" (hẹn 1 phút) không được chen lại sau vài thẻ — chỉ gặp lại khi đến giờ hẹn
 await r.evaluate(()=>{Object.values(store.p).forEach(c=>{if(c&&c.due!==undefined)c.due=Date.now()+864e5});S.rvMode='flip';ALL.slice(0,6).forEach(w=>{Object.assign(P(w.id),{s:'l',iv:1,ef:2.5,ls:0,rp:0,lp:0,due:Date.now()-1000})});save();reviewStart()});await r.waitForTimeout(300);
-{const seq=[];for(let k=0;k<10;k++){if(await r.$('.done'))break;seq.push(await r.$eval('.board .big-hz',e=>e.textContent).catch(()=>'?'));await r.keyboard.press('Space');await r.waitForTimeout(150);await r.keyboard.press('1');await r.waitForTimeout(700)}
-ok('Ôn tập: thẻ Quên không quay lại sớm hơn giờ hẹn (6 thẻ → mỗi thẻ 1 lần rồi kết thúc)',seq.length===6&&new Set(seq).size===6&&!!await r.$('.done'),seq.join(' '));
-ok('Ôn tập: màn kết thúc báo còn từ đang học hẹn sau vài phút',/đang học, hẹn gặp lại sau/.test(await r.textContent('.done').catch(()=>'')))}
+{const seq=[];for(let k=0;k<10;k++){if(await r.$('.done')||await r.$('.wait-card'))break;seq.push(await r.$eval('.board .big-hz',e=>e.textContent).catch(()=>'?'));await r.keyboard.press('Space');await r.waitForTimeout(150);await r.keyboard.press('1');await r.waitForTimeout(700)}
+ok('Ôn tập: thẻ Quên không quay lại sớm hơn giờ hẹn (6 thẻ → mỗi thẻ 1 lần rồi chờ)',seq.length===6&&new Set(seq).size===6&&!!await r.$('.wait-card'),seq.join(' '));
+ok('Ôn tập: chỉ còn thẻ đang học → màn chờ đếm ngược tới giờ hẹn (không kết thúc phiên)',/Từ tiếp theo sau 0:[0-5]\d/.test(await r.textContent('.wait-card').catch(()=>''))&&!await r.$('.done'),await r.textContent('.wait-card').catch(()=>'-'));
+await r.click('#ahead');await r.waitForTimeout(250);ok('Ôn sớm: bấm "Ôn sớm luôn" thì thẻ quay lại ngay',!!await r.$('#fc'));
+ok('Ôn tập không giới hạn số từ (như Anki)',await r.evaluate(()=>{const ws=UNI.slice(100,160);ws.forEach(w=>Object.assign(P(w.id),{s:'r',iv:3,ef:2.5,ls:0,rp:1,lp:0,due:Date.now()-1000}));const n=srsDueList(true).length;reviewStart();const ok=document.querySelector('.studyhead').textContent.includes(n+' từ');ws.forEach(w=>delete store.p[w.id]);return n>=60&&ok}));
+await r.evaluate(()=>home());await r.waitForTimeout(200)}
 // 8) Luyện nghe: 4 kiểu, chữ Hán không lộ trước khi trả lời, ghi vào báo cáo
 await r.evaluate(()=>{const b=DATA.books.findIndex(x=>x.lessons.some(l=>(l.readings||[]).some(q=>q.lines.length)));const l=DATA.books[b].lessons.find(l=>(l.readings||[]).some(q=>q.lines.length));openDeck(l._w,'t',[l]);mode='listen';study()});await r.waitForTimeout(400);
 {const res={};

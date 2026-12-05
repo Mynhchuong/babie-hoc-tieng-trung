@@ -1,5 +1,5 @@
 /* ================= HỌC HÔM NAY: 1 nút, đi lần lượt từng bước =================
-   Ôn từ đến hạn → học S.newPer từ mới của bài đang học → luyện nghe các từ đó → ôn lại từ mới (bước học 10 phút, nằm trong LEARN_AHEAD).
+   Ôn từ đến hạn → học S.newPer từ mới của bài đang học → luyện nghe các từ đó → ôn lại từ mới (quay lại đúng bước 1 phút / 10 phút như Anki, có màn chờ đếm ngược).
    Kế hoạch lưu ở S.plan = {d:ngày, i:bước hiện tại, steps:[…], ids:[id từ mới], l:{b,n}, done} → tắt app mở lại vẫn học tiếp được.
    PLAN_ON = đang chạy trong kế hoạch (không lưu): về trang chủ thì tắt, để mở bài khác không bị dính thanh kế hoạch. */
 if(!S.newPer)S.newPer=8;
@@ -20,12 +20,12 @@ function planMake(){
   if(ids.length)steps.push('nw','ln','rv2');
   return {d:today(),i:0,steps,ids,l:l?{b:l._bi,n:l.n}:null};
 }
-const planDesc=p=>p.steps.map(k=>k==='rv'?`Ôn ${Math.min(srsDueList().length,S.srsMax)} từ đến hạn`:k==='nw'?`${p.ids.length} từ mới (Bài ${p.l.n})`:PLAN_STEP[k]);
+const planDesc=p=>p.steps.map(k=>k==='rv'?`Ôn ${srsDueList().length} từ đến hạn`:k==='nw'?`${p.ids.length} từ mới (Bài ${p.l.n})`:PLAN_STEP[k]);
 function planStart(){const p=planCur();if(!p||p.done)S.plan=planMake();save();if(!S.plan.steps.length){toast(plain('Hôm nay không còn gì để học thêm — giỏi quá ♥'));return}planRun()}
 function planRun(){
   const p=planCur();if(!p)return home();
   const k=p.steps[p.i],l=lessonOf(p.l),ws=p.ids.map(id=>BYID[id]).filter(Boolean);PLAN_ON=true;
-  if(k==='rv'||k==='rv2'){if(srsDueList().length)reviewStart();else{toast('Không còn từ nào cần ôn — sang bước tiếp');planNext()}return}
+  if(k==='rv'||k==='rv2'){if(srsDueList().length||(k==='rv2'&&srsSoonList().length))reviewStart();else{toast('Không còn từ nào cần ôn — sang bước tiếp');planNext()}return}   // rv2: từ mới vừa học quay lại đúng 1/10 phút (màn chờ đếm ngược)
   const b=l&&DATA.books[l._bi],name=b?`${b.short||b.name} · Bài ${l.n}`:'';
   if(k==='nw'){if(l)S.last={b:l._bi,n:l.n,name:`Bài ${l.n}`};openDeck(ws,`✨ Từ mới · ${name}`,l?[l]:[]);return}
   if(k==='ln'){const known=shuffle(UNI.filter(w=>P(w.id).k&&!p.ids.includes(w.id))).slice(0,8);
