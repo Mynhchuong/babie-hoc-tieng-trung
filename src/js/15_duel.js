@@ -102,8 +102,8 @@ function bindDuel(){
   const t=$('#duelTurn');if(t)t.onclick=()=>{S.duelOn=true;save();duelStart();home()};
 }
 function duelAskWho(){
-  const m=modal(`<h3>Thi đua 1–1</h3><p>Bạn là ai?</p><div class="actions" style="justify-content:flex-start"><button class="btn primary" data-who="ken">Mình là Halken</button><button class="btn primary" data-who="babie">Mình là Babie</button></div>`);
-  m.querySelectorAll('[data-who]').forEach(b=>b.onclick=e=>{e.stopPropagation();S.who=b.dataset.who;save();m.remove();duelStop();home();duelStart()});
+  const m=modal(`<h3>Bạn là ai?</h3><p class="muted small">Để đồng bộ tiến độ của bạn giữa các trình duyệt / máy và cho phần Thi đua 1–1.</p><div class="actions" style="justify-content:flex-start"><button class="btn primary" data-who="ken">Mình là Halken</button><button class="btn primary" data-who="babie">Mình là Babie</button></div>`);
+  m.querySelectorAll('[data-who]').forEach(b=>b.onclick=e=>{e.stopPropagation();S.who=b.dataset.who;save();m.remove();duelStop();home();duelStart();syncStart()});
 }
 // thử kết nối (nút trong Cài đặt): ghi số của mình rồi đọc lại → báo rõ lỗi bằng tiếng Việt
 async function duelTest(){

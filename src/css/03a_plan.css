@@ -35,3 +35,5 @@
 .aw #awHz{font-family:var(--hz);font-size:22px}
 .aw #awInfo{grid-column:1/-1;min-height:0}
 @media (max-width:640px){.aw{grid-template-columns:1fr}}
+.sync-line{text-align:center;margin:14px 0 4px}
+[data-sync].bad{color:#c0392b}

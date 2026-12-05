@@ -5,9 +5,25 @@ const _html=require('fs').readFileSync(require('path').resolve(__dirname,'dist/O
   .replace(/const DUEL = \{[^}]*\};/,"const DUEL = {url:'',room:''};").replace(/let UPDATE_URL = "[^"]*";/,'let UPDATE_URL = "";');
 require('fs').writeFileSync(require('path').resolve(__dirname,'dist/_test.html'),_html);
 const url='file://'+require('path').resolve(__dirname,'dist/_test.html');
+// bản sao riêng cho test đồng bộ: trỏ tới Firebase GIẢ (route fakeFb bên dưới trả lời thay)
+require('fs').writeFileSync(require('path').resolve(__dirname,'dist/_test_sync.html'),_html.replace("const DUEL = {url:'',room:''};","const DUEL = {url:'https://fake-fb.firebasedatabase.app',room:'phongthu'};"));
+const urlSync='file://'+require('path').resolve(__dirname,'dist/_test_sync.html');
 const results=[];const ok=(name,cond,info='')=>results.push(`${cond?'✅':'❌'} ${name}${info?' — '+info:''}`);
 (async()=>{
 const b=await chromium.launch();
+// Firebase GIẢ cho mọi trang test (bản build có địa chỉ Firebase thật — test KHÔNG BAO GIỜ được gọi tới, nhất là nhánh sync = tiến độ thật).
+// Nhánh /sync/ mặc định trả 401 (như Rules chưa mở); chỉ bài test đồng bộ bật FAKE_SYNC.on để các test khác không lẫn dữ liệu của nhau.
+const FAKE_DB={},FAKE_SYNC={on:false,puts:0};
+const fakeFb=async route=>{const rq=route.request(),u=new URL(rq.url()),path=u.pathname.replace(/\.json$/,'');
+  if((rq.headers()['accept']||'').includes('text/event-stream'))return route.abort();
+  const H={'access-control-allow-origin':'*','content-type':'application/json'};
+  if(path.startsWith('/sync/')&&!FAKE_SYNC.on)return route.fulfill({status:401,headers:H,body:'{"error":"Permission denied"}'});
+  if(rq.method()==='OPTIONS')return route.fulfill({status:200,headers:Object.assign({'access-control-allow-methods':'GET,PUT','access-control-allow-headers':'*'},H),body:''});
+  if(rq.method()==='PUT'){FAKE_DB[path]=JSON.parse(rq.postData()||'null');if(path.startsWith('/sync/'))FAKE_SYNC.puts++;return route.fulfill({status:200,headers:H,body:rq.postData()||'null'})}
+  const at=path.match(/^(.*)\/at$/);const v=at?(FAKE_DB[at[1]]||{}).at:FAKE_DB[path];
+  return route.fulfill({status:200,headers:H,body:JSON.stringify(v===undefined?null:v)})};
+{const nc=b.newContext.bind(b);b.newContext=async o=>{const c=await nc(o);await c.route(/firebasedatabase\.app|firebaseio\.com/,fakeFb);return c};
+ const np=b.newPage.bind(b);b.newPage=async o=>{const pg=await np(o);await pg.context().route(/firebasedatabase\.app|firebaseio\.com/,fakeFb);return pg}}
 const ctx=await b.newContext({viewport:{width:1300,height:850}});
 const p=await ctx.newPage();await p.route('https://script.google.com/**',r=>r.fulfill({status:200,body:'ok'}));const errs=[];p.on('pageerror',e=>errs.push(e.message));p.on('console',m=>{if(m.type()==='error')errs.push('console: '+m.text())});
 await p.goto(url);await p.waitForTimeout(600);
@@ -133,6 +149,26 @@ await p.evaluate(()=>{document.querySelectorAll('.modal').forEach(m=>m.remove())
 ok('Thêm từ: tải lại trang vẫn còn từ đã thêm',await p.evaluate(()=>ALL.some(x=>x.custom&&x.hz==='學期')));
 await p.evaluate(()=>{document.querySelectorAll('.modal').forEach(m=>m.remove());const w=ALL.find(x=>x.custom);cwDelete(w.id)});
 ok('Thêm từ: xoá được từ đã thêm',await p.evaluate(()=>!ALL.some(x=>x.custom)&&store.cw.length===0));
+// ☁️ Đồng bộ giữa trình duyệt: học ở "Brave" (ngữ cảnh 1) → mở "Safari" (ngữ cảnh 2, trống) chọn cùng người → có đủ tiến độ
+{FAKE_SYNC.on=true;
+ const mk=async()=>{const c=await b.newContext({viewport:{width:1200,height:850}});const pg=await c.newPage();await pg.route('https://script.google.com/**',x=>x.fulfill({status:200,body:'ok'}));
+   const er=[];pg.on('pageerror',e=>er.push(e.message));await pg.goto(urlSync);await pg.waitForTimeout(400);return {c,pg,er}};
+ const A=await mk();await A.pg.waitForTimeout(1300);
+ ok('Đồng bộ: trình duyệt mới chưa chọn người thì KHÔNG đẩy gì lên (không đè dữ liệu trên mạng)',FAKE_SYNC.puts===0&&await A.pg.evaluate(()=>!SYNC.ready));
+ await A.pg.click('[data-who=babie]');await A.pg.waitForTimeout(1500);
+ await A.pg.evaluate(()=>{UNI.slice(5,15).forEach(w=>Object.assign(P(w.id),{s:'r',k:1,iv:3,ef:2.5,ls:0,rp:1,lp:0,due:Date.now()+864e5,c:2}));store.cw=[{id:'ctest1',hz:'學期',py:'xuéqí',vi:'học kỳ',en:'semester',b:3,n:2}];save();syncSoon(0)});
+ await A.pg.waitForTimeout(1500);
+ const pushed=await A.pg.evaluate(()=>({ready:SYNC.ready,at:SYNC.at,err:SYNC.err}));
+ ok('Đồng bộ: trình duyệt 1 đẩy tiến độ lên (sau khi đã tải bản trên mạng)',pushed.ready&&pushed.at>0&&!pushed.err&&FAKE_SYNC.puts>=1,JSON.stringify(pushed));
+ const B=await mk();await B.pg.waitForTimeout(1300);await B.pg.click('[data-who=babie]');await B.pg.waitForTimeout(2500);
+ const got=await B.pg.evaluate(()=>({k:UNI.filter(w=>(store.p[w.id]||{}).k).length,cw:(store.cw||[]).length,who:S.who,ready:SYNC.ready,word:ALL.some(w=>w.custom)}));
+ ok('Đồng bộ: trình duyệt khác chọn cùng người → tự tải đủ tiến độ + từ tự thêm',got.k>=10&&got.cw===1&&got.word&&got.who==='babie'&&got.ready,JSON.stringify(got));
+ await B.pg.evaluate(()=>{Object.assign(P(UNI[40].id),{s:'r',k:1,iv:2,ef:2.5,ls:0,rp:1,lp:0,due:Date.now()+864e5});save();syncSoon(0)});await B.pg.waitForTimeout(1500);
+ await A.pg.evaluate(()=>{Object.assign(P(UNI[41].id),{s:'r',k:1,iv:2,ef:2.5,ls:0,rp:1,lp:0,due:Date.now()+864e5});save();syncSoon(0)});await A.pg.waitForTimeout(1800);
+ const key=Object.keys(FAKE_DB).find(k=>k.startsWith('/sync/')),both=JSON.parse(FAKE_DB[key].raw),ids=await A.pg.evaluate(()=>[UNI[40].id,UNI[41].id]);
+ ok('Đồng bộ: 2 trình duyệt cùng học vẫn gộp được, không mất của bên nào',key==='/sync/phongthu/babie'&&!!(both.p[ids[0]]||{}).k&&!!(both.p[ids[1]]||{}).k,key);
+ ok('Đồng bộ: không lỗi JS',A.er.length+B.er.length===0,A.er.concat(B.er).join(' | '));
+ await A.c.close();await B.c.close();FAKE_SYNC.on=false}
 // TOCFL + ghép câu tự sinh
 const tc=await p.evaluate(()=>{const st=tocStats();return {rows:st.length,a1:st[1].n,app:st[1].app,w:Object.keys(DATA.toc.w).length}});
 ok('TOCFL: từ được gắn cấp (6 nhóm cấp, cấp A1 có ~347 từ, app có phần lớn từ A1)',tc.rows===6&&tc.a1>300&&tc.app>150&&tc.w>1000,JSON.stringify(tc));
@@ -274,7 +310,7 @@ await r.evaluate(()=>{Object.values(store.p).forEach(c=>{if(c&&c.due!==undefined
 ok('Ôn tập: thẻ Quên không quay lại sớm hơn giờ hẹn (6 thẻ → mỗi thẻ 1 lần rồi chờ)',seq.length===6&&new Set(seq).size===6&&!!await r.$('.wait-card'),seq.join(' '));
 ok('Ôn tập: chỉ còn thẻ đang học → màn chờ đếm ngược tới giờ hẹn (không kết thúc phiên)',/Từ tiếp theo sau 0:[0-5]\d/.test(await r.textContent('.wait-card').catch(()=>''))&&!await r.$('.done'),await r.textContent('.wait-card').catch(()=>'-'));
 await r.click('#ahead');await r.waitForTimeout(250);ok('Ôn sớm: bấm "Ôn sớm luôn" thì thẻ quay lại ngay',!!await r.$('#fc'));
-ok('Ôn tập không giới hạn số từ (như Anki)',await r.evaluate(()=>{const ws=UNI.slice(100,160);ws.forEach(w=>Object.assign(P(w.id),{s:'r',iv:3,ef:2.5,ls:0,rp:1,lp:0,due:Date.now()-1000}));const n=srsDueList(true).length;reviewStart();const ok=document.querySelector('.studyhead').textContent.includes(n+' từ');ws.forEach(w=>delete store.p[w.id]);return n>=60&&ok}));
+ok('Ôn tập không giới hạn số từ (như Anki)',await r.evaluate(()=>{const ws=UNI.slice(100,160);ws.forEach(w=>Object.assign(P(w.id),{s:'r',iv:3,ef:2.5,ls:0,rp:1,lp:0,due:Date.now()-1000}));S.srsBook='';reviewStart();const n=+(document.querySelector('.studyhead').textContent.match(/(\d+) từ/)||[])[1];ws.forEach(w=>delete store.p[w.id]);return n>=60}));
 await r.evaluate(()=>home());await r.waitForTimeout(200)}
 // 8) Luyện nghe: 4 kiểu, chữ Hán không lộ trước khi trả lời, ghi vào báo cáo
 await r.evaluate(()=>{const b=DATA.books.findIndex(x=>x.lessons.some(l=>(l.readings||[]).some(q=>q.lines.length)));const l=DATA.books[b].lessons.find(l=>(l.readings||[]).some(q=>q.lines.length));openDeck(l._w,'t',[l]);mode='listen';study()});await r.waitForTimeout(400);

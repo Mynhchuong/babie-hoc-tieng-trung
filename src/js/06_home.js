@@ -2,7 +2,7 @@
 function home(){
   if(view==='study')setTimeout(()=>sendReport(true),300);
   if(view==='study')window.scrollTo(0,0);
-  view='home';gen++;PLAN_ON=false;save();
+  view='home';gen++;PLAN_ON=false;save();if(typeof syncAdoptOnHome==='function')setTimeout(syncAdoptOnHome,0);
   const b=DATA.books[S.book];
   const stars=UNI.filter(w=>P(w.id).st).length, hard=weakWords().length, knownN=UNI.filter(w=>P(w.id).k).length;
   const td=LOG[today()]||{s:0,a:0},pct=Math.min(100,Math.round(td.s*100/(S.goal*60)));
@@ -57,6 +57,7 @@ function home(){
   ${sel.size?`<div class="card selbar">${ic('heart','',"width:30px;height:30px")}<b>Đã chọn ${sel.size} bài</b><span class="muted small">(${selWords().length} từ)</span><div class="spacer"></div>
     <button class="btn ghost" id="bClr">Bỏ chọn</button><button class="btn primary" id="bGo">Ôn các bài đã chọn →</button></div>`:''}
   <div class="dash2">${duelCard()}${calendar()}</div>
+  <p class="muted small sync-line" data-sync>${syncLine()}</p>
   `;
   document.querySelectorAll('[data-b]').forEach(t=>t.onclick=()=>{S.book=+t.dataset.b;save();home()});
   document.querySelectorAll('.lesson').forEach(el=>el.onclick=e=>{
@@ -113,6 +114,8 @@ function showSettings(){
   Muốn <b>đổi giờ / lời nhắn</b> hoặc <b>tắt nhắc</b>: bấm nút <b>Start</b> (cửa sổ Windows) → gõ <b>đổi giờ</b> → mở <b>"Đổi giờ nhắc học"</b>.<br>
   <span class="muted small">Nếu không thấy thông báo: kiểm tra Windows đã bật Thông báo và không ở chế độ Không làm phiền.</span></div>
   <h3 class="set-h">💾 Lưu tiến độ</h3>
+  ${DUEL.url&&DUEL.room?`<div class="field">☁️ <b>Đồng bộ giữa trình duyệt / máy</b> (Brave, Safari, Edge…): <label><input type="checkbox" id="syncChk" ${S.syncOn!==false?'checked':''}> Bật</label> <button class="btn" id="syncNow">Đồng bộ ngay</button></div>
+  <p class="muted small" data-sync>${syncLine()}</p>`:''}
   ${FS_OK?`<div class="note">${fileState==='on'?`✅ Đang tự lưu vào file <b>${esc(fh.name)}</b> mỗi khi học.`:fileState==='need'?`Đã có file <b>${esc(fh.name)}</b>, cần bấm cho phép lại.`:'Chưa bật.'}<br>
     File <b>tien_do_hoc.json</b> nằm trong <b>Tài liệu (Documents)</b>. Khi anh gửi bản mới, cài đè lên là tiến độ vẫn còn.</div>
     <div class="row" style="margin-top:10px">${fileState==='need'?'<button class="btn primary" id="sRes">Cho phép lưu</button>':''}<button class="btn ${fileState==='none'?'primary':''}" id="sNew">${fileState==='none'?'Bật tự lưu (tạo file)':'Đổi file lưu'}</button><button class="btn" id="sOld">📂 Mở file tiến độ cũ</button></div>`
@@ -141,7 +144,8 @@ function showSettings(){
   const uc=$('#upChk');if(uc)uc.onclick=async()=>{const o=$('#upRes');o.textContent='Đang hỏi…';const r=await checkUpdate();
     o.textContent=r.err?'Không kiểm tra được (máy có mạng chưa?)':r.newer?`Có bản mới (${fmtVer(r.ver)}) — máy sẽ tự cập nhật trong vài giờ, hoặc bấm "Cập nhật app ngay" ở menu Start rồi mở lại app.`:'Đang là bản mới nhất rồi ♥'};
   const dc=$('#duelChk');if(dc)dc.onchange=()=>{S.duelOn=dc.checked;save();if(dc.checked)duelStart();else duelStop()};
-  m.querySelectorAll('[data-who]').forEach(b=>b.onclick=()=>{S.who=b.dataset.who;save();duelStop();m.querySelectorAll('[data-who]').forEach(x=>x.classList.toggle('on',x===b));duelStart()});
+  m.querySelectorAll('[data-who]').forEach(b=>b.onclick=()=>{S.who=b.dataset.who;save();duelStop();m.querySelectorAll('[data-who]').forEach(x=>x.classList.toggle('on',x===b));duelStart();syncStart()});
+  const syC=$('#syncChk');if(syC)syC.onchange=()=>{S.syncOn=syC.checked;save();syncStart()};const syN=$('#syncNow');if(syN)syN.onclick=()=>{if(SYNC.ready)syncSoon(0);else syncStart();toast('Đang đồng bộ…')};
   const dt=$('#duelTest');if(dt)dt.onclick=async()=>{$('#duelRes').textContent='Đang thử…';$('#duelRes').textContent=await duelTest()};
   const ws=$('#workMute');if(ws)ws.onchange=()=>{S.workMute=ws.checked;save();toast(ws.checked?'Giao diện làm việc: im lặng':'Giao diện làm việc: có âm thanh')};
   m.querySelectorAll('[data-th]').forEach(b=>b.onclick=()=>{setTheme(b.dataset.th);m.remove();home()});

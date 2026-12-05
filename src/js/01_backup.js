@@ -15,8 +15,8 @@ function mergeMax(x,y,k){   // gộp 2 giá trị cùng chỗ trong nhật ký n
   if(typeof x==='object'&&typeof y==='object'){const o=Object.assign({},x);for(const kk in y)o[kk]=mergeMax(x[kk],y[kk],kk);return o}
   return x;
 }
-function mergeStores(a,b){
-  const ra=rankOf(a),rb=rankOf(b),newer=ra&&!rb?a:rb&&!ra?b:((a.updated||0)>=(b.updated||0)?a:b),older=newer===a?b:a;
+function mergeStores(a,b,baseA){   // baseA: luôn lấy a làm gốc (đồng bộ: add = số mục b bổ sung cho máy này)
+  const ra=rankOf(a),rb=rankOf(b),newer=baseA?a:ra&&!rb?a:rb&&!ra?b:((a.updated||0)>=(b.updated||0)?a:b),older=newer===a?b:a;
   const m=JSON.parse(JSON.stringify(newer));let add=0;m.p=m.p||{};m.s=m.s||{};m.log=m.log||{};m.e=m.e||{};
   for(const id in (older.p||{})){const x=m.p[id],y=older.p[id];if(!y)continue;
     if(cardWt(y)>cardWt(x)){m.p[id]=Object.assign({},y,{st:(x&&x.st)||y.st||0});add++}
