@@ -14,6 +14,7 @@ function home(){
     ${ic('crown','brand-ic')}<div class="brand">${isWork()?'Ôn tiếng Trung':`Halken nhắc Babie học tiếng Trung ${ic('heart','',"width:.8em;height:.8em;vertical-align:-.05em")}`}</div>
     <div class="spacer"></div>
     <span class="timer" id="fstat"></span>
+    <button class="btn" id="bTab" title="Từ vựng & tiến độ (lọc, xem từng từ, tải Excel)">📊<span class="hl"> Từ vựng</span></button>
     <button class="btn" id="bRep" title="Báo cáo học tập">📈<span class="hl"> Báo cáo</span></button>
     <button class="btn" id="bSet" title="Cài đặt">⚙️<span class="hl"> Cài đặt</span></button>
   </header>
@@ -67,7 +68,7 @@ function home(){
     S.last={b:S.book,n:l.n,name:`Bài ${l.n}`};save();
     openDeck(l._w,`${b.short||b.name} · Bài ${l.n} ${l.title||''}`,[l]);
   });
-  const bp=$('#bPlan');if(bp)bp.onclick=planStart;$('#bAdd').onclick=showAddWord;
+  const bp=$('#bPlan');if(bp)bp.onclick=planStart;$('#bTab').onclick=()=>vocabTable();$('#bAdd').onclick=showAddWord;
   const g=$('#bGo');if(g)g.onclick=()=>openDeck(selWords(),`Ôn ${sel.size} bài`,selLessons());
   const c=$('#bClr');if(c)c.onclick=()=>{sel.clear();home()};
   const bs=$('#bStar');if(bs)bs.onclick=()=>openDeck(UNI.filter(w=>P(w.id).st),'★ Từ đánh dấu');

@@ -15,7 +15,7 @@ function planLesson(){
   return null;
 }
 function planMake(){
-  const l=planLesson(),ids=l?(l._w||[]).filter(w=>!inSrs(store.p[w.id])).slice(0,S.newPer).map(w=>w.id):[],steps=[];
+  const l=planLesson(),ids=newWords().map(w=>w.id),steps=[];   // newWords: tối đa S.newPer từ MỚI/ngày (trừ số đã học hôm nay), bỏ từ trùng đã học
   if(srsDueList().length)steps.push('rv');
   if(ids.length)steps.push('nw','ln','rv2');
   return {d:today(),i:0,steps,ids,l:l?{b:l._bi,n:l.n}:null};

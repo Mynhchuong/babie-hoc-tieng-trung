@@ -171,3 +171,5 @@ html[data-theme=work] .modal .set-h{border-top:1px solid var(--line)} html[data-
 html[data-theme=work] .modal select{border:1px solid var(--line);border-radius:8px}
 html[data-theme=work] .aw input{border:1px solid var(--line);border-radius:8px} html[data-theme=work] .aw label{color:var(--ink)}
 html[data-theme=work] .wait-t{font-family:var(--ui);color:var(--ink)}
+html[data-theme=work] .tf-bar select,html[data-theme=work] .tf-bar .search{border:1px solid var(--line);border-radius:8px}
+html[data-theme=work] table.tf th{font-family:var(--ui);color:var(--ink);border-bottom:1px solid var(--line)} html[data-theme=work] table.tf td{border-bottom:1px solid #eef1f5}

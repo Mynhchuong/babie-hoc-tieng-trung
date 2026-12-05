@@ -121,11 +121,12 @@ const kr=await p.evaluate(()=>{const w=ALL[40];delete store.p[w.id];srsPractice(
 ok('Đúng lúc học: chưa tính thuộc, chưa phải ôn ngay (hẹn 10 phút như Anki) → nhớ ở Ôn tập: đã thuộc → sai lúc học không gỡ thuộc',
   kr.a.k===0&&kr.a.s==='l'&&!kr.a.due&&kr.b.k===1&&kr.b.s==='r'&&kr.c.k===1,JSON.stringify(kr));
 // Học hôm nay: ôn → từ mới → luyện nghe → ôn lại
-await p.evaluate(()=>{delete S.plan;home()});await p.waitForTimeout(300);
+await p.evaluate(()=>{delete S.plan;new Set(Object.values(store.p)).forEach(c=>{if(c&&c.fd===today())c.fd='2026-01-01'});home()});await p.waitForTimeout(300);   // giới hạn từ mới/ngày đã bị các test trước dùng
 ok('Trang chủ có nút "▶ Học hôm nay" kèm kế hoạch',!!await p.$('#bPlan')&&(await p.textContent('.plan-box')).includes('từ mới'));
+const plExp=await p.evaluate(()=>newWords().length);
 await p.click('#bPlan');await p.waitForTimeout(400);
 const pl=await p.evaluate(()=>({steps:S.plan.steps,ids:S.plan.ids.length,bar:!!document.querySelector('.plan-bar')}));
-ok('Bấm Học hôm nay: có thanh các bước, đúng số từ mới',pl.bar&&pl.ids===8&&pl.steps.includes('nw')&&pl.steps.includes('ln'),JSON.stringify(pl));
+ok('Bấm Học hôm nay: có thanh các bước, đúng số từ mới',pl.bar&&pl.ids===plExp&&pl.ids<=8&&pl.steps.includes('nw')&&pl.steps.includes('ln'),JSON.stringify(pl));
 for(let k=0;k<6&&await p.$('#planNext');k++){await p.click('#planNext');await p.waitForTimeout(350)}
 ok('Đi hết các bước → xong kế hoạch, về trang chủ báo đã xong',await p.evaluate(()=>view==='home'&&S.plan.done===1&&LOG[today()].pl===1)&&(await p.textContent('.plan-box')).includes('Đã xong'));
 await p.click('.lesson >> nth=0');await p.waitForTimeout(250);ok('Mở bài khác ngoài kế hoạch: không hiện thanh kế hoạch',!await p.$('.plan-bar'));await p.click('#bBack');await p.waitForTimeout(250);
@@ -149,6 +150,27 @@ await p.evaluate(()=>{document.querySelectorAll('.modal').forEach(m=>m.remove())
 ok('Thêm từ: tải lại trang vẫn còn từ đã thêm',await p.evaluate(()=>ALL.some(x=>x.custom&&x.hz==='學期')));
 await p.evaluate(()=>{document.querySelectorAll('.modal').forEach(m=>m.remove());const w=ALL.find(x=>x.custom);cwDelete(w.id)});
 ok('Thêm từ: xoá được từ đã thêm',await p.evaluate(()=>!ALL.some(x=>x.custom)&&store.cw.length===0));
+// 📊 Từ vựng & tiến độ: lọc theo database, học/ôn đúng bộ lọc, tải Excel; trang chủ tách Mới · Đang học · Đến hạn
+await p.evaluate(()=>{S.newPer=8;new Set(Object.values(store.p)).forEach(c=>{if(c&&c.fd===today())c.fd='2026-01-01'});UNI.slice(0,10).forEach((w,i)=>Object.assign(P(w.id),{s:i<3?'l':'r',k:i<3?0:1,iv:i<6?3:30,ef:2.5,ls:1,rp:2,lp:i===4?1:0,c:3,w:i===4?2:0,due:i<5?Date.now()-1000:Date.now()+3*864e5,fd:'2026-01-01'}));save();home()});
+await p.waitForTimeout(300);
+const anki=await p.evaluate(()=>({exp:newWords().length,left:newLeft(),n:+$('.c-new b').textContent,l:+$('.c-learn b').textContent,d:+$('.c-due b').textContent,btnNew:!!$('#srsNew')}));
+ok('Trang chủ kiểu Anki: 3 số Mới · Đang học · Đến hạn + nút Học từ mới riêng',anki.n===anki.exp&&anki.exp>0&&anki.exp<=8&&anki.l>=3&&anki.d>=2&&anki.btnNew,JSON.stringify(anki));
+await p.click('#srsNew');await p.waitForTimeout(300);
+ok('Học từ mới: chỉ ra từ CHƯA học (tối đa số từ mới/ngày)',await p.evaluate(n=>deck.length===n&&deck.every(w=>!inSrs(store.p[w.id])),anki.exp));
+await p.evaluate(()=>{deck.forEach(w=>srsPractice(w.id,true,'flash'));home()});await p.waitForTimeout(200);
+ok('Học đủ từ mới hôm nay → hết từ mới (giới hạn mỗi ngày như Anki)',await p.evaluate(()=>newLeft()===0&&+$('.c-new b').textContent===0));
+await p.click('#bTab');await p.waitForTimeout(300);
+ok('Màn 📊 Từ vựng: có bộ lọc + bảng từng từ',!!await p.$('#tfB')&&(await p.$$('table.tf tr')).length>50);
+await p.selectOption('#tfS','due');await p.waitForTimeout(250);
+const tf=await p.evaluate(()=>({n:tfRows().length,due:srsDueList(true).length,rows:document.querySelectorAll('table.tf tr').length-1}));
+ok('Lọc "Đến hạn ôn": đúng số từ đến hạn',tf.n===tf.due&&tf.rows===tf.n,JSON.stringify(tf));
+await p.selectOption('#tfS','');await p.selectOption('#tfB','1');await p.waitForTimeout(250);await p.selectOption('#tfL','3');await p.waitForTimeout(250);
+ok('Lọc theo sách + bài: chỉ ra từ của bài đó (kể cả từ trùng)',await p.evaluate(()=>{const l=DATA.books[1].lessons.find(x=>x.n===3);return tfRows().length===l._w.length}));
+await p.click('[data-sk="hz"]');await p.waitForTimeout(200);ok('Bấm tiêu đề cột → sắp xếp',await p.evaluate(()=>S.tfSort[0]==='hz'));
+const dlp=p.waitForEvent('download');await p.click('#tfXls');const dlf=await dlp;const csv=require('fs').readFileSync(await dlf.path(),'utf8');
+ok('Tải Excel: file CSV có tiêu đề + đúng số dòng',csv.startsWith('\ufeffID,Sách,Bài,Chữ Hán')&&csv.trim().split('\r\n').length===await p.evaluate(()=>tfRows().length)+1,dlf.suggestedFilename());
+await p.click('#tfLearn');await p.waitForTimeout(300);ok('Học bộ này: mở bộ thẻ đúng các từ đang lọc',await p.evaluate(()=>view==='study'&&deck.length===tfRows().length));
+await p.evaluate(()=>{S.tf={b:'',l:'',t:'',st:'',q:''};UNI.slice(0,10).concat(deck).forEach(w=>delete store.p[w.id]);save();home()});await p.waitForTimeout(200);
 // ☁️ Đồng bộ giữa trình duyệt: học ở "Brave" (ngữ cảnh 1) → mở "Safari" (ngữ cảnh 2, trống) chọn cùng người → có đủ tiến độ
 {FAKE_SYNC.on=true;
  const mk=async()=>{const c=await b.newContext({viewport:{width:1200,height:850}});const pg=await c.newPage();await pg.route('https://script.google.com/**',x=>x.fulfill({status:200,body:'ok'}));
@@ -297,7 +319,7 @@ if(wq){await r.evaluate(()=>reviewStart());await r.waitForTimeout(300);
 else ok('Còn từ đến hạn để thử gõ pinyin',true);
 await r.evaluate(()=>{home()});await r.waitForTimeout(250);
 await r.evaluate(()=>{ALL.filter(w=>store.p[w.id]&&store.p[w.id].due!==undefined).forEach(w=>{store.p[w.id].lp=w.id.endsWith('-0')?2:0});save();home()});
-await r.click('#srsStat').catch(()=>{});await r.waitForTimeout(250);
+await r.evaluate(()=>showSrsStats());await r.waitForTimeout(250);
 ok('Thống kê ôn tập: có số liệu từng sách + từ hay quên',!!await r.$('.srs-stats')&&(await r.textContent('.modal')).includes('Từ hay quên'));
 await r.evaluate(()=>{document.querySelector('.modal')&&document.querySelector('.modal').remove()});
 // 6) máy đã có tiến độ cũ → tự đưa từ đã thuộc vào sổ ôn

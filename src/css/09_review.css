@@ -28,3 +28,9 @@
 /* màn chờ thẻ đang học (1 phút / 10 phút) */
 .wait-card{text-align:center;padding:30px 20px}
 .wait-t{font-family:var(--fun);font-weight:800;font-size:34px;color:var(--hot);margin-bottom:8px}
+/* 3 con số kiểu Anki: Mới (xanh dương) · Đang học (đỏ) · Đến hạn (xanh lá) */
+.srs-big.anki{flex-direction:row;gap:14px;min-width:0}
+.srs-big.anki>div{display:flex;flex-direction:column;align-items:center;min-width:56px}
+.srs-big.anki b{font-size:40px}
+.srs-big.anki .c-new b{color:#2f7fd0}.srs-big.anki .c-learn b{color:#d9363e}.srs-big.anki .c-due b{color:#2e9a3a}
+@media (max-width:640px){.srs-big.anki b{font-size:32px}}

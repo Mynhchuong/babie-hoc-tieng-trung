@@ -53,7 +53,7 @@ function srsGrade(id,g){
 // Thẻ đã có trong sổ: không đổi lịch (Anki không chấm ngoài phiên ôn), riêng trả lời SAI thì gọi ôn sớm.
 function srsPractice(id,ok,kind,typed){
   const p=P(id);track(id,ok,kind||'flash',typed);
-  if(!inSrs(p)){Object.assign(p,{s:'l',iv:1,ef:2.5,ls:ok?1:0,rp:0,lp:0,due:Date.now()+SRS_STEPS[ok?1:0]*60e3});p.k=0;return}
+  if(!inSrs(p)){Object.assign(p,{s:'l',iv:1,ef:2.5,ls:ok?1:0,rp:0,lp:0,fd:today(),due:Date.now()+SRS_STEPS[ok?1:0]*60e3});p.k=0;return}   // fd = ngày học lần đầu (đếm giới hạn từ mới/ngày)
   if(!ok&&p.due>Date.now())p.due=p.s==='l'?Math.min(p.due,Date.now()+SRS_STEPS[0]*60e3):Date.now();
 }
 // Máy đã có tiến độ từ trước: từ đã thuộc vào sổ (rải 1–5 ngày tới cho khỏi dồn), từ hay sai thì ôn ngay
@@ -86,19 +86,25 @@ const dueBy=()=>DATA.books.map((b,i)=>({b,n:srsDueList(true).filter(w=>w.book===
 function srsCard(){
   const soon=srsSoonList(),st=srsStats(),nb=DATA.books.length,WD=['CN','T2','T3','T4','T5','T6','T7'],ret=srsRetention();
   const chips=nb>1?`<div class="tabs srs-chips"><button class="tab ${S.srsBook===''?'on':''}" data-sb="">Tất cả sách</button>${DATA.books.map((b,i)=>`<button class="tab ${S.srsBook===i?'on':''}" data-sb="${i}">${esc(b.short||b.name)}</button>`).join('')}</div>`:'';
-  if(!st.total)return `<div class="card srs">${chips}<div class="srs-row"><div><h3>🔁 Ôn lại từ đã học</h3>
-    <p class="muted">${S.srsBook!==''?'Sách này chưa có từ nào trong sổ ôn.':'Chưa có từ nào trong sổ ôn.'} Học một bài ở bên dưới (thẻ ghi nhớ, trắc nghiệm hoặc viết) — từ nào bồ trả lời sẽ tự vào sổ ôn, đến hạn thì hiện ở đây để ôn lại. Nhớ lại được ở phần ôn này thì từ mới được tính là <b>đã thuộc</b>.</p></div></div></div>`;
+  // 3 con số như màn bộ thẻ của Anki: Mới (còn được học hôm nay) · Đang học (bước 1/10 phút) · Đến hạn (thẻ ôn)
+  const nw=newWords(),lrn=srsList().filter(w=>store.p[w.id].s==='l').length,rvDue=srsDueList().filter(w=>store.p[w.id].s!=='l').length,lrnDue=st.due-rvDue;
+  const counts=`<div class="srs-big anki"><div class="c-new" title="Từ mới còn được học hôm nay (tối đa ${S.newPer}/ngày — đổi ở Cài đặt)"><b>${nw.length}</b><span>Mới</span></div>
+    <div class="c-learn" title="Đang học: quay lại sau 1 phút / 10 phút"><b>${lrn}</b><span>Đang học</span></div><div class="c-due" title="Từ đã thuộc đến hạn ôn"><b>${rvDue}</b><span>Đến hạn</span></div></div>`;
+  const btns=`<div class="row" style="gap:8px;margin-top:8px">${st.due?`<button class="btn primary big-l" id="srsGo">🔁 Ôn tập (${st.due} từ)</button>`:soon.length?`<button class="btn primary big-l" id="srsGo">⏳ Ôn tiếp ${soon.length} từ đang học</button>`:''}
+    ${nw.length?`<button class="btn ${st.due?'':'primary'} big-l" id="srsNew">✨ Học từ mới (${nw.length})</button>`:''}<button class="btn" id="srsStat">📊 Từ vựng & tiến độ</button></div>`;
+  if(!st.total)return `<div class="card srs">${chips}<div class="srs-row">${counts}<div class="srs-mid"><h3>🔁 Học & ôn từ vựng</h3>
+    <p class="muted">${newToday()>=S.newPer?`Hôm nay đã học đủ ${S.newPer} từ mới rồi.`:'Bấm "Học từ mới" để bắt đầu: từ nào trả lời đúng sẽ quay lại sau 10 phút, nhớ lại được ở phần Ôn tập thì mới tính là <b>đã thuộc</b>.'}</p>${btns}</div></div></div>`;
   const mx=Math.max(1,...st.fc),bars=st.fc.map((v,i)=>`<div title="${v} từ"><em>${v||''}</em><i style="height:${Math.round(v*40/mx)+3}px"></i><span>${i?WD[(new Date().getDay()+i)%7]:'Nay'}</span></div>`).join('');
   const nxt=st.fc.slice(1).findIndex(v=>v>0),pc=n=>Math.round(n*100/st.total);
   const per=nb>1&&S.srsBook===''?`<p class="small srs-books">${dueBy().filter(x=>x.t).map(x=>`<span><b>${esc(x.b.short||x.b.name)}</b>: ${x.n?`<u>${x.n} đến hạn</u>`:'chưa đến hạn'}</span>`).join('')}</p>`:'';
   return `<div class="card srs">${chips}<div class="srs-row">
-    <div class="srs-big"><b>${st.due}</b><span>từ cần ôn</span></div>
-    <div class="srs-mid"><h3>🔁 Ôn lại từ đã học</h3>
+    ${counts}
+    <div class="srs-mid"><h3>🔁 Học & ôn từ vựng</h3>
       <p class="muted">${st.due?`Đến hạn ôn hôm nay${st.learn?` · ${st.learn} từ đang học`:''}${nb>1&&S.srsBook===''?' (gộp tất cả sách)':''}.`:`${soon.length?`⏳ ${soon.length} từ đang học quay lại sau ${Math.max(1,Math.ceil((Math.min(...soon.map(w=>store.p[w.id].due))-Date.now())/6e4))} phút. `:''}Hôm nay ôn xong rồi 🎀${nxt>=0?` Lần ôn tiếp theo: ${st.fc[nxt+1]} từ ${nxt?`sau ${nxt+1} ngày`:'ngày mai'}.`:''}`}</p>
       ${per}
       <div class="srs-state" title="Đang học · Đã nhớ (<21 ngày) · Thuộc lâu (≥21 ngày)"><i class="l" style="width:${pc(st.learn)}%"></i><i class="y" style="width:${pc(st.young)}%"></i><i class="m" style="width:${pc(st.mature)}%"></i></div>
       <p class="muted small">Sổ ôn ${st.total} từ: <b class="cl">${st.learn} đang học</b> · <b class="cy">${st.young} đã nhớ</b> · <b class="cm">${st.mature} thuộc lâu</b>${ret?` · nhớ đúng 30 ngày qua <b>${ret.pct}%</b>`:''}</p>
-      <div class="row" style="gap:8px;margin-top:8px">${st.due?`<button class="btn primary big-l" id="srsGo">▶ Bắt đầu ôn (${st.due} từ)</button>`:soon.length?`<button class="btn primary big-l" id="srsGo">⏳ Ôn tiếp ${soon.length} từ đang học</button>`:''}<button class="btn" id="srsStat">📊 Thống kê</button></div></div>
+      ${btns}</div>
     <div class="fcast" title="Số từ đến hạn trong 7 ngày tới">${bars}</div></div></div>`;
 }
 // Thống kê ôn tập: tab "Ôn tập" của Báo cáo
@@ -117,16 +123,24 @@ function rpSrs(){
 }
 const showSrsStats=()=>showReport(5);
 function bindSrs(){
-  const go=$('#srsGo');if(go)go.onclick=reviewStart;const ss=$('#srsStat');if(ss)ss.onclick=showSrsStats;
+  const go=$('#srsGo');if(go)go.onclick=()=>reviewStart();const ss=$('#srsStat');if(ss)ss.onclick=()=>vocabTable();
+  const sn=$('#srsNew');if(sn)sn.onclick=()=>{const ws=newWords(),l=planLesson();if(!ws.length)return;if(l)S.last={b:l._bi,n:l.n,name:`Bài ${l.n}`};openDeck(ws,'✨ Từ mới hôm nay',l?[l]:[])};
   document.querySelectorAll('[data-sb]').forEach(b=>b.onclick=()=>{S.srsBook=b.dataset.sb===''?'':+b.dataset.sb;save();home()});
 }
 
 // Phiên ôn như Anki: TẤT CẢ thẻ đến hạn (không giới hạn) — thẻ đang học trước, rồi thẻ ôn (hạn cũ trước, cùng ngày thì trộn);
 // thẻ đang học hẹn ≤20 phút nữa vào ngăn chờ (pend) → quay lại ĐÚNG giờ hẹn; chỉ còn thẻ chờ thì hiện đồng hồ đếm ngược + "Ôn sớm".
-function reviewStart(){
-  const list=shuffle(srsDueList()),isL=w=>store.p[w.id].s==='l',dk=w=>Math.floor((store.p[w.id].due-dayStart(0))/DAY_MS);
+// từ mới hôm nay (như Anki: giới hạn S.newPer từ MỚI/ngày, đếm theo ngày học lần đầu fd); scope = danh sách từ để chọn (mặc định: theo thứ tự bài của planLesson)
+const newToday=()=>UNI.filter(w=>(store.p[w.id]||{}).fd===today()).length;
+const newLeft=()=>Math.max(0,S.newPer-newToday());
+function newWords(scope,n){const src=scope||(()=>{const l=planLesson();if(!l)return [];const b=DATA.books[l._bi];return b.lessons.filter(x=>x.n>=l.n).flatMap(x=>x._w||[])})();
+  const lim=n===undefined?newLeft():n,seen=new Set(),out=[];if(lim<=0)return out;   // kiểm giới hạn TRƯỚC khi lấy (đủ số từ mới/ngày thì không ra từ nào)
+  for(const w of src){const c=store.p[w.id];if(inSrs(c)||ALIAS[w.id]||seen.has(w.id))continue;seen.add(w.id);out.push(w);if(out.length>=lim)break}return out}
+function reviewStart(ids){   // ids: chỉ ôn trong bộ từ này (màn 📊)
+  const only=ids?new Set(ids):null,inB=w=>!only||only.has(w.id);
+  const list=shuffle(srsDueList(!!only).filter(inB)),isL=w=>store.p[w.id].s==='l',dk=w=>Math.floor((store.p[w.id].due-dayStart(0))/DAY_MS);
   const q=[...list.filter(isL).sort((a,b)=>store.p[a.id].due-store.p[b.id].due),...list.filter(w=>!isL(w)).sort((a,b)=>dk(a)-dk(b))].map(w=>w.id);
-  q.pend=srsSoonList().map(w=>({id:w.id,due:store.p[w.id].due}));
+  q.pend=srsSoonList(!!only).filter(inB).map(w=>({id:w.id,due:store.p[w.id].due}));
   if(!q.length&&!q.pend.length){toast('Chưa có từ nào cần ôn ♡');return}
   const d=day(today());d.l=d.l||[];if(!d.l.includes('🔁 Ôn tập'))d.l.push('🔁 Ôn tập');
   view='study';gen++;deck=[];deckLessons=[];deckName='🔁 Ôn tập';mode='review';combo=0;
@@ -159,7 +173,7 @@ function review(queue){
       <p>Quên ${stat[0]} · Khó ${stat[1]} · Nhớ ${stat[2]} · Dễ ${stat[3]}${ret?` · nhớ đúng hôm nay ${ret.pct}%`:''}</p>
       ${more?'':`<p>Hôm nay ôn xong hết rồi!${nxt>=0?` Lần ôn tiếp theo: ${st.fc[nxt+1]} từ ${nxt?`sau ${nxt+1} ngày`:'ngày mai'}.`:''}</p>`}
       <div class="actions">${more?`<button class="btn primary big-l" id="more">▶ Ôn tiếp (${more} từ vừa đến hạn)</button>`:''}<button class="btn big-l" id="home2">← Trang chủ</button></div></div>`;
-    const m=$('#more');if(m)m.onclick=reviewStart;$('#home2').onclick=home;
+    const m=$('#more');if(m)m.onclick=()=>reviewStart();$('#home2').onclick=home;
   };
   // chấm lịch + hiệu ứng; thẻ chưa thuộc thì gặp lại sau vài thẻ
   const commit=(g,btn)=>{
