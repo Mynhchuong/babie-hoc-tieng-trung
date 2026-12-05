@@ -28,3 +28,10 @@
 .modal>.card>h3:first-child+.set-h{border-top:0;margin-top:4px;padding-top:0}
 .modal select{border:2px solid #ffc4df;border-radius:12px;padding:6px 10px;background:#fff;color:var(--ink);font:inherit;font-size:14px;max-width:100%}
 @media (max-width:760px){.dash .plan-box{order:-1}}
+/* ＋ Thêm từ */
+.aw{display:grid;grid-template-columns:1fr 1fr;gap:10px 14px;margin-top:8px}
+.aw label{display:flex;flex-direction:column;gap:4px;font-weight:700;font-size:13px;color:var(--deep)}
+.aw input{border:2px solid #ffc4df;border-radius:12px;padding:8px 10px;font:inherit;font-size:15px;color:var(--ink)}
+.aw #awHz{font-family:var(--hz);font-size:22px}
+.aw #awInfo{grid-column:1/-1;min-height:0}
+@media (max-width:640px){.aw{grid-template-columns:1fr}}

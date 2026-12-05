@@ -121,6 +121,18 @@ ok('Mọi từ đều có nghĩa tiếng Anh',td.en===td.all,JSON.stringify(td))
 await p.evaluate(()=>{S.lang='both';const l=DATA.books[0].lessons[0];openDeck(l._w,'t',[l]);mode='flash';study()});await p.waitForTimeout(300);
 ok('Thẻ ghi nhớ mặt sau: nghĩa Anh trước, nghĩa Việt sau',!!await p.$('#fc .back .vi.en')&&!!await p.$('#fc .back .vi.vi2'));
 await p.click('#bBack');await p.waitForTimeout(200);
+// ＋ Thêm từ: gõ chữ Hán → tự điền pinyin + nghĩa Anh; lưu vào bài đã chọn, tải lại vẫn còn
+await p.evaluate(()=>home());await p.waitForTimeout(200);
+await p.click('#bAdd');await p.waitForTimeout(200);await p.fill('#awHz','學期');await p.waitForTimeout(150);
+const aw=await p.evaluate(()=>({py:$('#awPy').value,en:$('#awEn').value}));
+ok('Thêm từ: gõ 學期 → tự điền pinyin xuéqí + nghĩa Anh',aw.py==='xuéqí'&&/semester|term/i.test(aw.en),JSON.stringify(aw));
+await p.fill('#awVi','học kỳ');await p.selectOption('#awL','3:2');await p.click('#awSave');await p.waitForTimeout(250);
+const aw2=await p.evaluate(()=>{const w=ALL.find(x=>x.custom&&x.hz==='學期');const l=DATA.books.find(b=>b.id===3).lessons.find(x=>x.n===2);return {w:!!w,inLesson:l._w.includes(w),cw:(store.cw||[]).length,uni:UNI.includes(w)}});
+ok('Thêm từ: lưu xong có trong Bài 2 sách 當代中文1, học/ôn như từ thường',aw2.w&&aw2.inLesson&&aw2.cw===1&&aw2.uni,JSON.stringify(aw2));
+await p.evaluate(()=>{document.querySelectorAll('.modal').forEach(m=>m.remove())});await p.reload();await p.waitForTimeout(700);
+ok('Thêm từ: tải lại trang vẫn còn từ đã thêm',await p.evaluate(()=>ALL.some(x=>x.custom&&x.hz==='學期')));
+await p.evaluate(()=>{document.querySelectorAll('.modal').forEach(m=>m.remove());const w=ALL.find(x=>x.custom);cwDelete(w.id)});
+ok('Thêm từ: xoá được từ đã thêm',await p.evaluate(()=>!ALL.some(x=>x.custom)&&store.cw.length===0));
 // TOCFL + ghép câu tự sinh
 const tc=await p.evaluate(()=>{const st=tocStats();return {rows:st.length,a1:st[1].n,app:st[1].app,w:Object.keys(DATA.toc.w).length}});
 ok('TOCFL: từ được gắn cấp (6 nhóm cấp, cấp A1 có ~347 từ, app có phần lớn từ A1)',tc.rows===6&&tc.a1>300&&tc.app>150&&tc.w>1000,JSON.stringify(tc));

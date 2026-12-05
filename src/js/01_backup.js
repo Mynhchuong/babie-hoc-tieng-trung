@@ -26,6 +26,7 @@ function mergeStores(a,b){
   for(const id in (older.e||{}))if(!m.e[id]){m.e[id]=older.e[id];add++}
   if(older.ex){m.ex=m.ex||{};for(const id in older.ex){const x=m.ex[id],y=older.ex[id];if(y&&(!x||(y.s||0)>(x.s||0))){m.ex[id]=y;add++}}}
   if(older.ec){m.ec=m.ec||{};for(const k in older.ec)if((older.ec[k]||0)>(m.ec[k]||0)){m.ec[k]=older.ec[k];add++}}
+  if(older.cw){m.cw=m.cw||[];const have=new Set(m.cw.map(c=>c.id));older.cw.forEach(c=>{if(!have.has(c.id)){m.cw.push(c);add++}})}   // từ tự thêm
   if(older.bd){const u=[...new Set([...(m.bd||[]),...older.bd])];if(u.length>(m.bd||[]).length){m.bd=u;add++}}
   m.updated=Math.max(a.updated||0,b.updated||0);
   return {m,add};

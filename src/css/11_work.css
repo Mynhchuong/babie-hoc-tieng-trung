@@ -169,3 +169,4 @@ html[data-theme=work] .plan-box b,html[data-theme=work] .plan-bar>b,html[data-th
 html[data-theme=work] .plan-box span i.ok,html[data-theme=work] .plan-bar li.ok{background:#e6f4ec;color:#2e7d4f}
 html[data-theme=work] .modal .set-h{border-top:1px solid var(--line)} html[data-theme=work] .set-adv{border:1px solid var(--line);border-radius:8px}
 html[data-theme=work] .modal select{border:1px solid var(--line);border-radius:8px}
+html[data-theme=work] .aw input{border:1px solid var(--line);border-radius:8px} html[data-theme=work] .aw label{color:var(--ink)}

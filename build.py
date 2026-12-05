@@ -73,6 +73,8 @@ html = html.replace("/*__UPDATE__*/''", json.dumps(update_url))
 notes = ''
 if os.path.exists(os.path.join(ROOT, 'thay_doi.txt')):
     notes = next((l.strip() for l in open(os.path.join(ROOT, 'thay_doi.txt'), encoding='utf8') if l.strip() and not l.startswith('#')), '')[:160]
+goiy_f = os.path.join(ROOT, 'data', 'tu_dien', 'goi_y.tsv')   # từ điển gợi ý cho "＋ Thêm từ" (cong_cu/tao_goi_y.py)
+html = html.replace("/*__GOIY__*/''", json.dumps(open(goiy_f, encoding='utf-8').read() if os.path.exists(goiy_f) else '', ensure_ascii=False))
 html = html.replace("/*__NOTES__*/''", json.dumps(notes, ensure_ascii=False))
 report_url = cfg.get('report_url', '').strip()
 html = html.replace("/*__REPORT__*/''", json.dumps(report_url))

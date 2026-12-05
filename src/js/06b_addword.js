@@ -1,0 +1,74 @@
+/* ================= ＋ THÊM TỪ (từ giáo viên dạy thêm trên lớp) =================
+   Gõ chữ Hán → tự điền pinyin + nghĩa Anh (từ điển gợi ý nhúng sẵn: TOCFL + CC-CEDICT, không cần mạng), nghĩa Việt nếu từ đã có trong app.
+   Lưu trong store.cw = [{id:'c<giờ>', hz, py, vi, en, b:<ID sách>, n:<bài>}] → có trong file tự lưu / sao lưu; học & ôn như từ thường.
+   Đọc: có mạng thì giọng Google Dịch (translate_tts), không thì giọng máy. */
+const GOIY_RAW=/*__GOIY__*/'';
+let GOIY=null;
+function goiy(){   // chữ Hán -> [pinyin, nghĩa Anh]
+  if(GOIY)return GOIY;GOIY={};
+  GOIY_RAW.split('\n').forEach(l=>{if(!l||l[0]==='#')return;const [h,p,e]=l.split('\t');if(!GOIY[h])GOIY[h]=[p,e||'']});
+  ALL.forEach(w=>{const h=w.hz.split('/')[0].replace(/[（(][^）)]*[）)]/g,'');if(!GOIY[h]||!w.custom)GOIY[h]=[w.py,w.en||(GOIY[h]||[])[1]||'']});
+  return GOIY;
+}
+// gợi ý cho 1 từ: khớp nguyên từ; không có thì ghép pinyin từng đoạn dài nhất
+function suggest(hz){
+  const D=goiy(),t=hz.replace(/\s/g,'');if(!t)return null;
+  const known=ALL.find(w=>w.hz===t||w.hz.split('/').includes(t));
+  if(D[t])return {py:D[t][0],en:D[t][1],vi:known?known.vi:'',known};
+  const py=[];let i=0;
+  while(i<t.length){let L=0;for(let k=Math.min(4,t.length-i);k>0;k--)if(D[t.substr(i,k)]){L=k;break}
+    if(!L){py.push('?');i++;continue}py.push(D[t.substr(i,L)][0]);i+=L}
+  return {py:py.join(' '),en:'',vi:'',known:null,guess:true};
+}
+// nạp từ thêm vào ALL / UNI / bài học lúc khởi động và khi vừa thêm
+function cwWord(c){
+  const bi=DATA.books.findIndex(b=>b.id===c.b),l=bi>=0&&DATA.books[bi].lessons.find(x=>x.n===c.n);
+  return {id:c.id,hz:c.hz,py:c.py,vi:EDIT[c.id]||c.vi,orig:c.vi,en:c.en||'',book:bi>=0?bi:0,lesson:l?l.n:0,custom:1,_l:l||null};
+}
+function cwLoad(c){const w=cwWord(c);ALL.push(w);UNI.push(w);if(w._l)(w._l._w=w._l._w||[]).push(w);try{BYID[w.id]=w}catch(e){}return w}   // lúc khởi động BYID (13_review) chưa có → nó tự lấy từ ALL
+(store.cw=store.cw||[]).forEach(cwLoad);
+const customWords=()=>ALL.filter(w=>w.custom);
+function cwDelete(id){
+  store.cw=store.cw.filter(c=>c.id!==id);delete store.p[id];
+  const w=ALL.find(x=>x.id===id);if(!w)return;
+  [ALL,UNI,w._l?w._l._w:null].forEach(a=>{if(a){const i=a.indexOf(w);if(i>=0)a.splice(i,1)}});
+  try{delete BYID[id]}catch(e){}save();
+}
+const gTTS=t=>`https://translate.google.com/translate_tts?ie=UTF-8&client=tw-ob&tl=zh-TW&q=${encodeURIComponent(t)}`;
+
+function showAddWord(){
+  const lsn=S.last&&DATA.books[S.last.b]?{b:DATA.books[S.last.b].id,n:S.last.n}:{b:DATA.books[S.book].id,n:1};
+  const opt=DATA.books.map(b=>b.lessons.map(l=>`<option value="${b.id}:${l.n}" ${b.id===lsn.b&&l.n===lsn.n?'selected':''}>${esc(b.short||b.name)} · Bài ${l.n}</option>`).join('')).join('');
+  const m=modal(`<h3>${ic('wand','',"width:34px;height:34px;vertical-align:-8px")} Thêm từ mới</h3>
+    <p class="muted small">Từ giáo viên dạy thêm trên lớp: gõ chữ Hán, app tự điền pinyin + nghĩa Anh; kiểm tra lại rồi bấm Lưu. Từ mới vào bài đã chọn, học và ôn như từ trong sách.</p>
+    <div class="aw">
+      <label>Chữ Hán<input id="awHz" lang="zh-Hant" autocomplete="off" placeholder="VD: 學期"></label>
+      <div id="awInfo" class="muted small"></div>
+      <label>Pinyin<input id="awPy" autocomplete="off" placeholder="tự điền"></label>
+      <label>Nghĩa Anh<input id="awEn" autocomplete="off" placeholder="tự điền (nếu có trong từ điển)"></label>
+      <label>Nghĩa Việt<input id="awVi" autocomplete="off" placeholder="gõ nghĩa tiếng Việt"></label>
+      <label>Thuộc bài<select id="awL">${opt}</select></label>
+    </div>
+    <div class="row" style="gap:8px;margin-top:10px"><button class="btn" id="awSpk">🔊 Nghe</button><a class="btn" id="awGg" target="_blank" rel="noopener">🌐 Tra Google Dịch</a>
+      <span class="spacer"></span><button class="btn primary" id="awSave">💾 Lưu từ</button></div>
+    ${customWords().length?`<h4>Từ đã thêm (${customWords().length})</h4><div id="awList">${customWords().slice().reverse().map(w=>`<div class="logrow"><span><b class="hzs">${esc(w.hz)}</b> ${esc(w.py)} <span class="muted small">${meanInline(w)} · Bài ${w.lesson}</span></span><button class="btn" data-awdel="${w.id}" title="Xoá từ này">🗑</button></div>`).join('')}</div>`:''}`);
+  const hz=$('#awHz'),py=$('#awPy'),en=$('#awEn'),vi=$('#awVi'),info=$('#awInfo'),gg=$('#awGg');let auto={};
+  const fill=()=>{const t=hz.value.trim();gg.href=`https://translate.google.com/?sl=zh-TW&tl=vi&text=${encodeURIComponent(t)}`;
+    const s=t&&suggest(t);
+    // chỉ ghi đè ô người dùng chưa sửa tay
+    [[py,'py'],[en,'en'],[vi,'vi']].forEach(([el,k])=>{if(!el.value||el.value===auto[k])el.value=s?s[k]||'':''});auto=s||{};
+    info.innerHTML=!s?'':s.known?`Từ này đã có: <b>${esc(DATA.books[s.known.book].short||'')} · Bài ${s.known.lesson}</b> (${esc(s.known.vi)}) — vẫn lưu được nếu muốn gắn thêm vào bài khác.`
+      :s.guess?(s.py.includes('?')?'Có chữ chưa có trong từ điển gợi ý (dấu ?) — gõ pinyin tay nhé.':'Pinyin ghép từng chữ — kiểm tra lại thanh điệu nhé.'):'';
+  };
+  hz.oninput=fill;hz.focus();
+  $('#awSpk').onclick=()=>{const t=hz.value.trim();if(!t)return;if(navigator.onLine){const a=new Audio(gTTS(t));a.play().catch(()=>speakTTS(t))}else speakTTS(t)};
+  $('#awSave').onclick=()=>{
+    const t=hz.value.trim(),p=py.value.trim(),v=vi.value.trim(),e=en.value.trim(),[b,n]=$('#awL').value.split(':').map(Number);
+    if(!t||!/[㐀-鿿]/.test(t)){toast('Gõ chữ Hán trước nha');hz.focus();return}
+    if(!p||p.includes('?')){toast('Thiếu pinyin');py.focus();return}
+    if(!v&&!e){toast('Gõ nghĩa (Việt hoặc Anh) nha');vi.focus();return}
+    const c={id:'c'+Date.now().toString(36),hz:t,py:p,vi:v||e,en:e,b,n};store.cw.push(c);cwLoad(c);save();
+    toast(plain(`Đã thêm ${t} vào Bài ${n} ♥`));m.remove();showAddWord();
+  };
+  m.querySelectorAll('[data-awdel]').forEach(x=>x.onclick=()=>{const w=ALL.find(y=>y.id===x.dataset.awdel);if(w&&confirm(`Xoá từ ${w.hz}? (tiến độ học của từ này cũng mất)`)){cwDelete(w.id);m.remove();showAddWord()}});
+}

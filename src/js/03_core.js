@@ -86,6 +86,10 @@ function speak(t,manual,rate){
     const tts=()=>{if(fb||curAud!==a)return;fb=true;speakTTS(t,rate)};   // máy chưa có file (chưa cập nhật) → giọng máy
     a.onerror=tts;a.play().catch(e=>{if(e&&e.name!=='AbortError')tts()});return;
   }
+  if(navigator.onLine&&(store.cw||[]).some(c=>c.hz===t)){   // từ tự thêm: giọng Google Dịch khi có mạng
+    if('speechSynthesis' in window)speechSynthesis.cancel();if(curAud)curAud.pause();
+    const a=curAud=new Audio(gTTS(t));a.playbackRate=rate&&rate<.8?.75:1;a.onerror=()=>{if(curAud===a)speakTTS(t,rate)};a.play().catch(()=>{if(curAud===a)speakTTS(t,rate)});return;
+  }
   speakTTS(t,rate);
 }
 function speakTTS(t,rate){

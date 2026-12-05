@@ -38,6 +38,7 @@ function home(){
     <div class="books">${DATA.books.map((x,i)=>{const t=ALL.filter(w=>w.book===i),k=t.filter(w=>P(w.id).k).length;
       return `<button class="bk ${i==S.book?'on':''}" data-b="${i}" title="${esc(x.name)}">${coverHTML(x)}<span class="bk-n">${esc(x.name)}</span><span class="bk-p"><i style="width:${t.length?Math.round(k*100/t.length):0}%"></i></span><span class="bk-s">${k}/${t.length} từ thuộc</span></button>`}).join('')}</div>
     <div class="spacer"></div>
+    <button class="btn" id="bAdd" title="Thêm từ giáo viên dạy thêm">＋ Thêm từ</button>
     ${stars?`<button class="btn" id="bStar">★ Đánh dấu (${stars})</button>`:''}
     ${hard?`<button class="btn" id="bHard">💔 Từ yếu (${hard})</button>`:''}
     ${knownN>=4?`<button class="btn" id="bListen" title="Nghe rồi chọn nghĩa / thanh điệu / gõ pinyin, chỉ với từ đã thuộc">🎧 Luyện nghe (${knownN} từ)</button>`:''}
@@ -65,7 +66,7 @@ function home(){
     S.last={b:S.book,n:l.n,name:`Bài ${l.n}`};save();
     openDeck(l._w,`${b.short||b.name} · Bài ${l.n} ${l.title||''}`,[l]);
   });
-  const bp=$('#bPlan');if(bp)bp.onclick=planStart;
+  const bp=$('#bPlan');if(bp)bp.onclick=planStart;$('#bAdd').onclick=showAddWord;
   const g=$('#bGo');if(g)g.onclick=()=>openDeck(selWords(),`Ôn ${sel.size} bài`,selLessons());
   const c=$('#bClr');if(c)c.onclick=()=>{sel.clear();home()};
   const bs=$('#bStar');if(bs)bs.onclick=()=>openDeck(UNI.filter(w=>P(w.id).st),'★ Từ đánh dấu');
