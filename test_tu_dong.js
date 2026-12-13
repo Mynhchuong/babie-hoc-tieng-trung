@@ -32,13 +32,13 @@ ok('Trang chủ hiển thị 15 bài',(await p.$$('.lesson')).length===15);
 const counts=await p.evaluate(()=>DATA.books[0].lessons.map(l=>l.words.length));
 ok('Tổng số từ',counts.reduce((a,b)=>a+b,0)===726,counts.join(','));
 const bk=await p.evaluate(()=>DATA.books.map(b=>({id:b.id,n:b.lessons.length,w:b.lessons.reduce((a,l)=>a+l.words.length,0),r:b.lessons.reduce((a,l)=>a+(l.readings||[]).length,0)})));
-ok('3 cuốn theo thứ tự 時代華語1 → 當代中文1 → 當代中文2 (ID giữ nguyên 1,3,2)',bk.map(x=>x.id).join()==='1,3,2',JSON.stringify(bk));
+ok('3 cuốn theo thứ tự 時代華語1 → 當代中文1 → 當代中文2 (ID giữ nguyên 1,3,2) + "Từ của mình" cuối',bk.map(x=>x.id).join()==='1,3,2,my',JSON.stringify(bk));
 ok('Sách 3 (當代中文 1): 15 bài, 569 từ, 60 mục nghe (đối thoại + đọc từ vựng)',bk[1].n===15&&bk[1].w===569&&bk[1].r===60);
 ok('Sách 2 (當代中文 2): 15 bài, 657 từ',bk[2].n===15&&bk[2].w===657);
 ok('Từ sách 2, 3: không thiếu hán/pinyin/nghĩa, ID đúng tiền tố',await p.evaluate(()=>ALL.filter(w=>w.book>=1).every(w=>w.hz&&w.py&&w.vi&&(w.book===1?w.id.startsWith('3-'):w.id.startsWith('2-')))));
 const dlg=await p.evaluate(()=>DATA.books[1].lessons.flatMap(l=>l.readings).filter(r=>/^對話/.test(r.kind)));
 ok('Sách 3: 30 đối thoại, dòng nào cũng đủ Hán/pinyin/nghĩa; mã nghe dạng d1-LL-TT',dlg.length===30&&dlg.every(r=>/^d1-\d\d-0[13]$/.test(r.id)&&r.lines.length>=5&&r.lines.every(x=>x.length===4&&x[1]&&x[2]&&x[3])));
-ok('Trang chủ: chọn sách bằng thẻ bìa (3 bìa, có tiến độ)',await p.$$eval('.books .bk',t=>t.length===3&&t.every(b=>b.querySelector('.cover')&&b.querySelector('.bk-s'))));
+ok('Trang chủ: chọn sách bằng thẻ bìa (3 sách + Từ của mình, có tiến độ)',await p.$$eval('.books .bk',t=>t.length===4&&t.every(b=>b.querySelector('.cover')&&b.querySelector('.bk-s'))));
 // dữ liệu: trùng/rỗng
 const bad=await p.evaluate(()=>ALL.filter(w=>!w.hz||!w.py||!w.vi).length);ok('Không có từ thiếu dữ liệu',bad===0,bad+' lỗi');
 // --- flashcard full run
@@ -171,6 +171,23 @@ const dlp=p.waitForEvent('download');await p.click('#tfXls');const dlf=await dlp
 ok('Tải Excel: file CSV có tiêu đề + đúng số dòng',csv.startsWith('\ufeffID,Sách,Bài,Chữ Hán')&&csv.trim().split('\r\n').length===await p.evaluate(()=>tfRows().length)+1,dlf.suggestedFilename());
 await p.click('#tfLearn');await p.waitForTimeout(300);ok('Học bộ này: mở bộ thẻ đúng các từ đang lọc',await p.evaluate(()=>view==='study'&&deck.length===tfRows().length));
 await p.evaluate(()=>{S.tf={b:'',l:'',t:'',st:'',q:''};UNI.slice(0,10).concat(deck).forEach(w=>delete store.p[w.id]);save();home()});await p.waitForTimeout(200);
+// 📝 Bộ từ riêng (từ vựng ngoài sách): tạo bộ, dán danh sách (Quizlet/Excel), học như bài, gộp khi đồng bộ, xoá
+{const pr=await p.evaluate(()=>parseList('學期\txuéqí\thọc kỳ\n獎學金 | học bổng\n宿舍 (sùshè)\tký túc xá\n申請 apply\n亂七八糟'));
+ ok('Dán danh sách: nhận Tab / | / (pinyin) / nghĩa Anh, tự điền pinyin + nghĩa Anh; dòng thiếu nghĩa bị đánh dấu',pr.length===5&&pr[0].py==='xuéqí'&&pr[0].vi==='học kỳ'&&pr[1].py==='jiǎngxuéjīn'&&/scholarship/i.test(pr[1].en)&&pr[2].py==='sùshè'&&pr[2].vi==='ký túc xá'&&pr[3].en==='apply'&&!pr[3].bad&&pr[4].bad==='thiếu nghĩa',JSON.stringify(pr.map(r=>[r.hz,r.py,r.vi,r.en,r.bad])));
+ await p.evaluate(()=>{S.book=MY_BI;home()});await p.waitForTimeout(200);
+ ok('Có "cuốn" Từ của mình + thẻ Tạo bộ từ mới',!!await p.$('.books .bk >> text=Từ của mình')&&!!await p.$('#dkNew'));
+ p.once('dialog',d=>d.accept('Từ lớp cô Lâm'));await p.click('#dkNew');await p.waitForTimeout(300);
+ await p.fill('#dkPaste','學期\txuéqí\thọc kỳ\n獎學金 | học bổng\n宿舍 (sùshè)\tký túc xá');await p.click('#dkPrev');await p.waitForTimeout(150);await p.click('#dkSave');await p.waitForTimeout(300);
+ const dk=await p.evaluate(()=>{const l=MYB.lessons[0];return {name:l.title,n:l._w.length,uni:UNI.filter(w=>w.custom&&w.book===MY_BI).length,ids:l._w.map(w=>w.id)}});
+ ok('Tạo bộ + lưu 3 từ: bộ có đủ từ, đếm vào từ vựng',dk.name==='Từ lớp cô Lâm'&&dk.n===3&&dk.uni===3,JSON.stringify(dk));
+ await p.evaluate(()=>{document.querySelectorAll('.modal').forEach(m=>m.remove());home()});await p.waitForTimeout(200);
+ await p.click('.lesson.my');await p.waitForTimeout(300);
+ ok('Bấm bộ từ → học như 1 bài (thẻ/trắc nghiệm/viết/nghe)',await p.evaluate(()=>view==='study'&&deck.length===3&&deckName.includes('Từ lớp cô Lâm'))&&!!await p.$('[data-m=quiz]'));
+ const mg=await p.evaluate(()=>{const o=JSON.parse(JSON.stringify(store));o.decks=[];o.cw=[];const r=mergeStores(o,store,true);return {d:r.m.decks.length,c:r.m.cw.length}});
+ ok('Đồng bộ/khôi phục: gộp được bộ từ riêng + từ của bộ',mg.d===1&&mg.c===3,JSON.stringify(mg));
+ await p.evaluate(()=>{deckDelete(MYB.lessons[0].dk);home()});await p.waitForTimeout(200);
+ ok('Xoá bộ: mất bộ + từ của bộ',await p.evaluate(()=>store.decks.length===0&&!ALL.some(w=>w.book===MY_BI)));
+ await p.evaluate(()=>{S.book=0;home()});await p.waitForTimeout(150)}
 // ☁️ Đồng bộ giữa trình duyệt: học ở "Brave" (ngữ cảnh 1) → mở "Safari" (ngữ cảnh 2, trống) chọn cùng người → có đủ tiến độ
 {FAKE_SYNC.on=true;
  const mk=async()=>{const c=await b.newContext({viewport:{width:1200,height:850}});const pg=await c.newPage();await pg.route('https://script.google.com/**',x=>x.fulfill({status:200,body:'ok'}));
@@ -287,7 +304,7 @@ await r.waitForTimeout(300);
 const dueInfo=await r.evaluate(()=>({b:S.book,d0:srsDueList().filter(w=>w.book===0).length,d1:srsDueList().filter(w=>w.book===1).length,all:srsDueList(true).length}));
 ok('Đang ở tab Sách 2 vẫn thấy từ sách 1 đến hạn (gộp tất cả sách)',dueInfo.b===1&&dueInfo.d0>=3&&dueInfo.d1===2,JSON.stringify(dueInfo));
 ok('Thẻ ôn tập hiện số từ đến hạn theo từng sách',(await r.textContent('.srs-books')).includes('đến hạn')&&(await r.$$('.srs-books span')).length===2);
-ok('Có chip lọc theo sách (Tất cả + 3 sách)',(await r.$$('.srs-chips .tab')).length===4);
+ok('Có chip lọc theo sách (Tất cả + 3 sách + Từ của mình)',(await r.$$('.srs-chips .tab')).length===5);
 ok('Báo cáo cho Ken: đếm đến hạn gộp mọi sách, không bị lọc',await r.evaluate(()=>{S.srsBook=1;const n=reportPayload().due,all=srsDueList(true).length;S.srsBook='';return n===all&&all>2}));
 // 4) phiên ôn: lật thẻ
 await r.evaluate(()=>{S.rvMode='flip';save()});await r.click('#srsGo');await r.waitForTimeout(350);
@@ -459,10 +476,10 @@ await p.evaluate(()=>{S.book=0;save()});
 const tc=await b.newContext({viewport:{width:1200,height:900}});const t=await tc.newPage();const terrs=[];t.on('pageerror',e=>terrs.push(e.message));
 await t.route('https://script.google.com/**',x=>x.fulfill({status:200,body:'ok'}));
 await t.goto(url);await t.waitForTimeout(500);
-const hasReal=await t.evaluate(()=>DATA.books.every(b=>!!b.cover));
-ok('Bìa sách: có ảnh bìa thật (nếu có thư mục bia/) hoặc tự vẽ; luôn hiện đủ 3',await t.$$eval('.books .bk .cover',e=>e.length===3&&e.every(c=>c.querySelector('img')||c.classList.contains('gen'))),hasReal?'ảnh thật':'tự vẽ');
+const hasReal=await t.evaluate(()=>DATA.books.filter(b=>!b.my).every(b=>!!b.cover));
+ok('Bìa sách: có ảnh bìa thật (nếu có thư mục bia/) hoặc tự vẽ; luôn hiện đủ 3 + Từ của mình',await t.$$eval('.books .bk .cover',e=>e.length===4&&e.every(c=>c.querySelector('img')||c.classList.contains('gen'))),hasReal?'ảnh thật':'tự vẽ');
 await t.evaluate(()=>{DATA.books.forEach(b=>{delete b.cover});home()});await t.waitForTimeout(200);
-ok('Bìa tự vẽ khi không có ảnh: có số sách + tên chữ Hán',await t.$$eval('.books .cover.gen',e=>e.length===3&&e[0].textContent.includes('時代華語')&&e[1].querySelector('.cv-no').textContent==='1'));
+ok('Bìa tự vẽ khi không có ảnh: có số sách + tên chữ Hán',await t.$$eval('.books .cover.gen',e=>e.length===4&&e[0].textContent.includes('時代華語')&&e[1].querySelector('.cv-no').textContent==='1'));
 await t.click('.books .bk >> nth=2');await t.waitForTimeout(300);
 ok('Bấm bìa: chọn sách đó (đổi danh sách bài, nhớ lựa chọn)',await t.evaluate(()=>S.book===2&&DATA.books[2].id===2)&&await t.$eval('.books .bk >> nth=2',e=>e.classList.contains('on')));
 await t.click('.lesson >> nth=0');await t.waitForTimeout(250);

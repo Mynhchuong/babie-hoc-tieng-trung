@@ -22,7 +22,7 @@ function suggest(hz){
 }
 // nạp từ thêm vào ALL / UNI / bài học lúc khởi động và khi vừa thêm
 function cwWord(c){
-  const bi=DATA.books.findIndex(b=>b.id===c.b),l=bi>=0&&DATA.books[bi].lessons.find(x=>x.n===c.n);
+  const bi=DATA.books.findIndex(b=>b.id===c.b),l=c.dk?deckOf(c.dk):bi>=0&&DATA.books[bi].lessons.find(x=>x.n===c.n);   // từ của bộ riêng: gắn theo mã bộ dk
   return {id:c.id,hz:c.hz,py:c.py,vi:EDIT[c.id]||c.vi,orig:c.vi,en:c.en||'',book:bi>=0?bi:0,lesson:l?l.n:0,custom:1,_l:l||null};
 }
 function cwLoad(c){const w=cwWord(c);ALL.push(w);UNI.push(w);if(w._l)(w._l._w=w._l._w||[]).push(w);try{BYID[w.id]=w}catch(e){}return w}   // lúc khởi động BYID (13_review) chưa có → nó tự lấy từ ALL
@@ -36,9 +36,10 @@ function cwDelete(id){
 }
 const gTTS=t=>`https://translate.google.com/translate_tts?ie=UTF-8&client=tw-ob&tl=zh-TW&q=${encodeURIComponent(t)}`;
 
-function showAddWord(){
-  const lsn=S.last&&DATA.books[S.last.b]?{b:DATA.books[S.last.b].id,n:S.last.n}:{b:DATA.books[S.book].id,n:1};
-  const opt=DATA.books.map(b=>b.lessons.map(l=>`<option value="${b.id}:${l.n}" ${b.id===lsn.b&&l.n===lsn.n?'selected':''}>${esc(b.short||b.name)} · Bài ${l.n}</option>`).join('')).join('');
+function showAddWord(pre){   // pre = "<ID sách>:<bài>" chọn sẵn (VD "my:2" = bộ từ riêng thứ 2)
+  if(typeof pre!=='string')pre='';
+  const lsn=S.last&&DATA.books[S.last.b]?{b:DATA.books[S.last.b].id,n:S.last.n}:{b:DATA.books[S.book].id,n:1},cur=pre||`${lsn.b}:${lsn.n}`;
+  const opt=DATA.books.map(b=>b.lessons.map(l=>`<option value="${b.id}:${l.n}" ${`${b.id}:${l.n}`===cur?'selected':''}>${b.my?'📝 '+esc(l.title):esc(b.short||b.name)+' · Bài '+l.n}</option>`).join('')).join('');
   const m=modal(`<h3>${ic('wand','',"width:34px;height:34px;vertical-align:-8px")} Thêm từ mới</h3>
     <p class="muted small">Từ giáo viên dạy thêm trên lớp: gõ chữ Hán, app tự điền pinyin + nghĩa Anh; kiểm tra lại rồi bấm Lưu. Từ mới vào bài đã chọn, học và ôn như từ trong sách.</p>
     <div class="aw">
@@ -63,12 +64,12 @@ function showAddWord(){
   hz.oninput=fill;hz.focus();
   $('#awSpk').onclick=()=>{const t=hz.value.trim();if(!t)return;if(navigator.onLine){const a=new Audio(gTTS(t));a.play().catch(()=>speakTTS(t))}else speakTTS(t)};
   $('#awSave').onclick=()=>{
-    const t=hz.value.trim(),p=py.value.trim(),v=vi.value.trim(),e=en.value.trim(),[b,n]=$('#awL').value.split(':').map(Number);
+    const t=hz.value.trim(),p=py.value.trim(),v=vi.value.trim(),e=en.value.trim(),[bs,ns]=$('#awL').value.split(':'),b=bs===MY_ID?MY_ID:+bs,n=+ns,dk=b===MY_ID?(MYB.lessons.find(x=>x.n===n)||{}).dk:undefined;
     if(!t||!/[㐀-鿿]/.test(t)){toast('Gõ chữ Hán trước nha');hz.focus();return}
     if(!p||p.includes('?')){toast('Thiếu pinyin');py.focus();return}
     if(!v&&!e){toast('Gõ nghĩa (Việt hoặc Anh) nha');vi.focus();return}
-    const c={id:'c'+Date.now().toString(36),hz:t,py:p,vi:v||e,en:e,b,n};store.cw.push(c);cwLoad(c);save();
-    toast(plain(`Đã thêm ${t} vào Bài ${n} ♥`));m.remove();showAddWord();
+    const c=dk?{id:'c'+Date.now().toString(36),hz:t,py:p,vi:v||e,en:e,b,dk}:{id:'c'+Date.now().toString(36),hz:t,py:p,vi:v||e,en:e,b,n};store.cw.push(c);cwLoad(c);save();
+    toast(plain(`Đã thêm ${t} ♥`));m.remove();showAddWord($('#awL')?'':`${b}:${n}`);
   };
   m.querySelectorAll('[data-awdel]').forEach(x=>x.onclick=()=>{const w=ALL.find(y=>y.id===x.dataset.awdel);if(w&&confirm(`Xoá từ ${w.hz}? (tiến độ học của từ này cũng mất)`)){cwDelete(w.id);m.remove();showAddWord()}});
 }

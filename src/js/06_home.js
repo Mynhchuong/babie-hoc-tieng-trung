@@ -47,14 +47,14 @@ function home(){
   <p class="lead">Bấm vào bài để học · bấm nút tròn góc phải để chọn nhiều bài ôn chung</p>
   <div class="grid">${b.lessons.map(l=>{
     const ws=l._w||[],dueN=ws.filter(w=>isDue(store.p[w.id])).length,k=ws.filter(w=>P(w.id).k).length,p=ws.length?Math.round(k*100/ws.length):0,key=S.book+':'+l.n;
-    return `<div class="card lesson ${sel.has(key)?'sel':''}" data-l="${l.n}">${ic(LESSON_IC[(l.n-1)%LESSON_IC.length],'lesson-ic')}
-      <div class="chk" data-c="${key}">${sel.has(key)?'✓':''}</div>
-      <div class="num">Bài ${l.n}${p==100?' 🎀':''}</div>
+    return `<div class="card lesson ${sel.has(key)?'sel':''}${b.my?' my':''}" data-l="${l.n}">${ic(LESSON_IC[(l.n-1)%LESSON_IC.length],'lesson-ic')}
+      <div class="chk" data-c="${key}">${sel.has(key)?'✓':''}</div>${b.my?`<button class="dk-ed" data-dk="${l.dk}" title="Sửa bộ: thêm / dán từ, đổi tên, xoá">✏️</button>`:''}
+      <div class="num">${b.my?'📝 Bộ từ':'Bài '+l.n}${p==100?' 🎀':''}</div>
       <div class="tt">${esc(l.title||'')}</div>
       <div class="tv">${esc(l.titleVi||'')}</div>
       <div class="meta"><span>${ws.length} từ</span><span>thuộc ${p}%</span>${dueN?`<span class="duebadge" title="Từ đến hạn ôn lại">🔁 ${dueN}</span>`:''}</div>
       ${(l.exercises||[]).length?`<div class="exbadge">📝 ${(l.exercises||[]).length} bài tập nghe–đọc</div>`:''}
-      <div class="bar"><i style="width:${p}%"></i></div></div>`}).join('')}</div>
+      <div class="bar"><i style="width:${p}%"></i></div></div>`}).join('')}${b.my?`<div class="card lesson dk-new" id="dkNew"><div class="num">＋</div><div class="tt">Tạo bộ từ mới</div><div class="tv">Từ lớp học thêm, du học, phim… — dán cả danh sách được</div></div>`:''}</div>
   ${sel.size?`<div class="card selbar">${ic('heart','',"width:30px;height:30px")}<b>Đã chọn ${sel.size} bài</b><span class="muted small">(${selWords().length} từ)</span><div class="spacer"></div>
     <button class="btn ghost" id="bClr">Bỏ chọn</button><button class="btn primary" id="bGo">Ôn các bài đã chọn →</button></div>`:''}
   <div class="dash2">${duelCard()}${calendar()}</div>
@@ -62,11 +62,14 @@ function home(){
   `;
   document.querySelectorAll('[data-b]').forEach(t=>t.onclick=()=>{S.book=+t.dataset.b;save();home()});
   document.querySelectorAll('.lesson').forEach(el=>el.onclick=e=>{
+    if(el.id==='dkNew'){deckNew();return}
+    const de=e.target.closest('.dk-ed');if(de){deckManage(de.dataset.dk);return}
     const c=e.target.closest('.chk');
     if(c){const k=c.dataset.c;sel.has(k)?sel.delete(k):sel.add(k);home();return}
     const l=b.lessons.find(x=>x.n==el.dataset.l);
-    S.last={b:S.book,n:l.n,name:`Bài ${l.n}`};save();
-    openDeck(l._w,`${b.short||b.name} · Bài ${l.n} ${l.title||''}`,[l]);
+    if(b.my&&!(l._w||[]).length){deckManage(l.dk);return}   // bộ trống → mở phần thêm từ
+    S.last={b:S.book,n:l.n,name:b.my?l.title:`Bài ${l.n}`};save();
+    openDeck(l._w,b.my?`📝 ${l.title}`:`${b.short||b.name} · Bài ${l.n} ${l.title||''}`,[l]);
   });
   const bp=$('#bPlan');if(bp)bp.onclick=planStart;$('#bTab').onclick=()=>vocabTable();$('#bAdd').onclick=showAddWord;
   const g=$('#bGo');if(g)g.onclick=()=>openDeck(selWords(),`Ôn ${sel.size} bài`,selLessons());

@@ -23,7 +23,7 @@ const COVER_COL={1:['#e0567a','#b3305a'],2:['#7c6bd1','#4d3fa6'],3:['#2f93c4','#
 function coverHTML(b){
   if(b.cover)return `<span class="cover"><img src="${b.cover}" alt="" draggable="false"></span>`;
   const m=String(b.name).match(/^(.*?)\s*(\d+)$/),hz=m?m[1]:b.name,no=m?m[2]:'',c=COVER_COL[b.id]||['#6b7785','#3e4856'];
-  return `<span class="cover gen" style="background:linear-gradient(160deg,${c[0]},${c[1]})"><span class="cv-hz">${esc(hz)}</span><span class="cv-no">${esc(no)}</span><span class="cv-sub">${esc(b.short||'')}</span></span>`;
+  return `<span class="cover gen${b.my?' my':''}" style="background:linear-gradient(160deg,${c[0]},${c[1]})"><span class="cv-hz">${esc(hz)}</span><span class="cv-no">${esc(no)}</span><span class="cv-sub">${esc(b.short||'')}</span></span>`;
 }
 
 /* ---------- flatten words ---------- */
