@@ -58,26 +58,42 @@ try {
   }
   if ($can.Count -eq 0) { Log ('Da la ban moi nhat: ' + $man.ver); Hien-ThongBao ('Đang là bản mới nhất rồi ♥' + "`n" + '(' + $man.ver + ')') 'Information'; return }
 
-  # Tai vao thu muc tam + kiem tra ma SHA256 tung file; loi o dau thi bo, KHONG dung toi ban dang dung
-  Remove-Item -LiteralPath $tmp -Recurse -Force -ErrorAction SilentlyContinue
+  # Tai tung file vao thu muc tam, kiem tra ma SHA256. May chu hay ngat ket noi giua chung (da gap khi tai ~700 file)
+  # -> moi file thu lai toi 4 lan; file tam dat ten theo ma SHA256 va GIU LAI giua cac lan chay (lan sau chi tai tiep phan con thieu).
+  # File nao van hong thi bo qua: van thay nhung file da tai dung (app thieu file nghe thi dung giong may), 2 gio sau tu tai tiep.
   New-Item -ItemType Directory -Force -Path $tmp | Out-Null
-  $i = 0
+  $ok = @(); $hong = @()
   foreach ($f in $can) {
-    $i++
-    $t = Join-Path $tmp ('f' + $i + '.tmp')
-    Invoke-WebRequest -Uri ($base + '/' + $f.p + '?v=' + $man.ver) -OutFile $t -UseBasicParsing -TimeoutSec 120
-    if ((Get-FileHash -LiteralPath $t -Algorithm SHA256).Hash -ne $f.h.ToUpper()) { throw ('file tai ve bi loi: ' + $f.p) }
-    $f | Add-Member -NotePropertyName tmpPath -NotePropertyValue $t -Force
+    $t = Join-Path $tmp ($f.h.ToUpper() + '.tmp')
+    $da = (Test-Path -LiteralPath $t) -and ((Get-FileHash -LiteralPath $t -Algorithm SHA256).Hash -eq $f.h.ToUpper())
+    for ($k = 1; (-not $da) -and ($k -le 4); $k++) {
+      try {
+        Invoke-WebRequest -Uri ($base + '/' + $f.p + '?v=' + $man.ver) -OutFile $t -UseBasicParsing -TimeoutSec 120
+        $da = ((Get-FileHash -LiteralPath $t -Algorithm SHA256).Hash -eq $f.h.ToUpper())
+      } catch { Log ('Tai loi (lan ' + $k + '): ' + $f.p + ' - ' + $_.Exception.Message) }
+      if (-not $da) { Start-Sleep -Seconds (3 * $k) }
+    }
+    if ($da) { $f | Add-Member -NotePropertyName tmpPath -NotePropertyValue $t -Force; $ok += $f }
+    else { Remove-Item -LiteralPath $t -Force -ErrorAction SilentlyContinue; $hong += $f.p }
   }
+  if ($ok.Count -eq 0) { throw ('khong tai duoc file nao (' + $hong.Count + ' file loi)') }
 
   # Thay file: file nghe truoc, trang app sau cung (giu .bak ban cu cua trang app)
-  $thuTu = @($can | Where-Object { $_.p -ne 'On_Tieng_Trung.html' }) + @($can | Where-Object { $_.p -eq 'On_Tieng_Trung.html' })
+  $thuTu = @($ok | Where-Object { $_.p -ne 'On_Tieng_Trung.html' }) + @($ok | Where-Object { $_.p -eq 'On_Tieng_Trung.html' })
   foreach ($f in $thuTu) {
     $lp = Join-Path $dest ($f.p -replace '/', '\')
     New-Item -ItemType Directory -Force -Path (Split-Path -Parent $lp) | Out-Null
     if ($f.p -eq 'On_Tieng_Trung.html' -and (Test-Path -LiteralPath $lp)) { Copy-Item -LiteralPath $lp -Destination ($lp + '.bak') -Force }
     Move-Item -LiteralPath $f.tmpPath -Destination $lp -Force
   }
+
+  # Con file chua tai duoc -> bao 1 dong, lan chay sau (2 gio) tu tai tiep; CHUA ghi manifest / chua xoa file cu
+  if ($hong.Count -gt 0) {
+    Log ('Cap nhat do dang: xong ' + $ok.Count + ' file, con ' + $hong.Count + ' file loi: ' + (($hong | Select-Object -First 5) -join ', '))
+    Hien-ThongBao ('Đã cập nhật một phần (' + $ok.Count + ' file). Còn ' + $hong.Count + ' file chưa tải được do mạng chập chờn — máy sẽ tự tải tiếp sau ít giờ, app vẫn dùng bình thường nha.') 'Information'
+    return
+  }
+  Remove-Item -LiteralPath $tmp -Recurse -Force -ErrorAction SilentlyContinue
 
   # Xoa file nghe cu da bi go khoi ban moi (chi trong thu muc audio)
   $localMan = Join-Path $here 'manifest_local.json'
