@@ -23,6 +23,7 @@ du_lieu.py                          Đọc/ghi Excel + đọc định dạng .tx
 kiem_tra_du_lieu.py                 Rà dữ liệu → điền cột TOCFL / Giọng thật / Cảnh báo (tô vàng) của sheet Từ vựng + sheet Rà soát (đóng Excel trước khi chạy)
   (các file data/*.txt, data/bai_doc|bai_tap|ngu_phap/*.txt cũ đã gộp vào Excel và bị xoá 04/12/2026 — còn trong lịch sử git)
   Nội dung: 時代華語 1 (sách ID 1, 15 bài, 726 từ, 44 bài đọc) · 當代中文課程 1 (ID 3, 569 từ, bài đọc + bài tập 作業本 + ngữ pháp) · 當代中文課程 2 (ID 2, 657 từ, chưa có bài đọc). Nghĩa Việt phần lớn do Claude dịch → cột "Đã rà".
+ui_kit_babie/                       Bộ UI kit giao diện hồng cho TOOL KHÁC của Babie: QUY_TAC_THIET_KE.md (viết tay) + babie-ui.css/fonts.css/icons.svg/babie-ui.js/demo.html (tự xuất từ src bằng `python3 cong_cu/tao_ui_kit.py` — chạy lại khi đổi CSS/icon)
 cat_tu_audio.py                     Cắt giọng thật TỪNG TỪ từ track Từ vựng (02/04) → audio/w<ID từ>.mp3 (xem mục Học hôm nay…)
 data/tocfl/tocfl_202307.txt         Danh sách TOCFL 華語八千詞 2023 (cấp|chữ Hán|pinyin) — build gắn cấp cho từ
 audio/                              File nghe <mã nghe>.mp3 — build chép vào dist/audio + bộ cài + dist/update; thiếu thì dùng giọng máy. ⚠️ NẰM TRONG .gitignore (bản quyền sách, repo public) — không commit/push. Tạo bằng `python3 nen_audio.py "<thư mục nguồn>" d1` (ffmpeg, mono 48kbps, ~27MB cho 60 file)
