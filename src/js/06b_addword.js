@@ -21,15 +21,35 @@ function suggest(hz){
   return {py:py.join(' '),en:'',vi:'',known:null,guess:true};
 }
 // nạp từ thêm vào ALL / UNI / bài học lúc khởi động và khi vừa thêm
+// TỪ ĐÃ CÓ TRONG SÁCH (theo ý Ken: "trùng thì lấy từ trong sách, khỏi học lại"): cùng chữ Hán (+ cùng pinyin nếu có gõ) → dùng chung 1 thẻ tiến độ
+// với từ trong sách (giống từ trùng giữa các bài: ALIAS/SIB), hiện pinyin + nghĩa của sách; không tính là từ mới, không đếm / ôn 2 lần.
+// Nhiều từ trong sách cùng chữ (會 biết / sẽ) → ưu tiên từ có nghĩa Việt trùng chữ với nghĩa đã gõ.
+const _tk=s=>new Set(String(s||'').toLowerCase().split(/[\s,;()/.…:\-–!?"']+/).filter(t=>t.length>1));
+function bookMatch(hz,py,vi){
+  const h=String(hz||'').replace(/\s/g,'');if(!h)return null;
+  let c=UNI.filter(w=>!w.custom&&(w.hz===h||w.hz.split('/').includes(h)));
+  if(py){const k=normPy(py);c=c.filter(w=>pyVariants(w.py).has(k))}
+  if(!c.length)return null;
+  const t=_tk(vi);return c.find(w=>[..._tk(w.vi)].some(x=>t.has(x)))||c[0];
+}
 function cwWord(c){
   const bi=DATA.books.findIndex(b=>b.id===c.b),l=c.dk?deckOf(c.dk):bi>=0&&DATA.books[bi].lessons.find(x=>x.n===c.n);   // từ của bộ riêng: gắn theo mã bộ dk
-  return {id:c.id,hz:c.hz,py:c.py,vi:EDIT[c.id]||c.vi,orig:c.vi,en:c.en||'',book:bi>=0?bi:0,lesson:l?l.n:0,custom:1,_l:l||null};
+  const r=bookMatch(c.hz,c.py,c.vi);
+  return r?{id:c.id,hz:r.hz,py:r.py,vi:EDIT[c.id]||r.vi,orig:r.vi,en:r.en||c.en||'',book:bi>=0?bi:0,lesson:l?l.n:0,custom:1,ref:r.id,_l:l||null}
+          :{id:c.id,hz:c.hz,py:c.py,vi:EDIT[c.id]||c.vi,orig:c.vi,en:c.en||'',book:bi>=0?bi:0,lesson:l?l.n:0,custom:1,_l:l||null};
 }
-function cwLoad(c){const w=cwWord(c);ALL.push(w);UNI.push(w);if(w._l)(w._l._w=w._l._w||[]).push(w);try{BYID[w.id]=w}catch(e){}return w}   // lúc khởi động BYID (13_review) chưa có → nó tự lấy từ ALL
+// nối tiến độ từ tự thêm vào từ trong sách (nhóm SIB dùng chung object store.p)
+function cwLink(id,ref){
+  const c0=ALIAS[ref]||ref;ALIAS[id]=c0;
+  const g=SIB[c0]||(SIB[c0]=[c0]);if(!g.includes(id))g.push(id);g.forEach(x=>{SIB[x]=g});
+  const os=g.map(x=>store.p[x]).filter(Boolean);if(os.length){const best=os.reduce((a,b)=>cardWt(b)>cardWt(a)?b:a);linkP(c0,best)}
+}
+function cwLoad(c){const w=cwWord(c);ALL.push(w);if(w.ref)cwLink(w.id,w.ref);else UNI.push(w);if(w._l)(w._l._w=w._l._w||[]).push(w);try{BYID[w.id]=w}catch(e){}return w}   // lúc khởi động BYID (13_review) chưa có → nó tự lấy từ ALL
 (store.cw=store.cw||[]).forEach(cwLoad);
 const customWords=()=>ALL.filter(w=>w.custom);
 function cwDelete(id){
-  store.cw=store.cw.filter(c=>c.id!==id);delete store.p[id];
+  store.cw=store.cw.filter(c=>c.id!==id);delete store.p[id];   // từ nối với sách: chỉ gỡ khỏi bộ, tiến độ của từ trong sách vẫn giữ
+  if(ALIAS[id]){const g=SIB[ALIAS[id]];if(g){const i=g.indexOf(id);if(i>=0)g.splice(i,1)}delete SIB[id];delete ALIAS[id]}
   const w=ALL.find(x=>x.id===id);if(!w)return;
   [ALL,UNI,w._l?w._l._w:null].forEach(a=>{if(a){const i=a.indexOf(w);if(i>=0)a.splice(i,1)}});
   try{delete BYID[id]}catch(e){}save();
@@ -58,7 +78,7 @@ function showAddWord(pre){   // pre = "<ID sách>:<bài>" chọn sẵn (VD "my:2
     const s=t&&suggest(t);
     // chỉ ghi đè ô người dùng chưa sửa tay
     [[py,'py'],[en,'en'],[vi,'vi']].forEach(([el,k])=>{if(!el.value||el.value===auto[k])el.value=s?s[k]||'':''});auto=s||{};
-    info.innerHTML=!s?'':s.known?`Từ này đã có: <b>${esc(DATA.books[s.known.book].short||'')} · Bài ${s.known.lesson}</b> (${esc(s.known.vi)}) — vẫn lưu được nếu muốn gắn thêm vào bài khác.`
+    info.innerHTML=!s?'':s.known?`📚 Từ này đã có trong sách: <b>${esc(DATA.books[s.known.book].short||'')} · Bài ${s.known.lesson}</b> (${esc(s.known.vi)}) — lưu vào đây sẽ <b>dùng chung tiến độ</b>, không phải học lại.`
       :s.guess?(s.py.includes('?')?'Có chữ chưa có trong từ điển gợi ý (dấu ?) — gõ pinyin tay nhé.':'Pinyin ghép từng chữ — kiểm tra lại thanh điệu nhé.'):'';
   };
   hz.oninput=fill;hz.focus();

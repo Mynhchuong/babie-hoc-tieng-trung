@@ -36,6 +36,8 @@ function parseList(txt){
     const s=suggest(hz)||{};let vi='',en='';
     mean.forEach(x=>{if(VI_MARK.test(x)||!/^[\x20-\x7e’–—]+$/.test(x))vi=vi?vi+'; '+x:x;else en=en?en+'; '+x:x});
     if(!py)py=s.py||'';if(!en)en=s.en||'';if(!vi&&s.vi)vi=s.vi;
+    const bk=bookMatch(hz,py,vi);   // đã có trong sách → dùng chung tiến độ, lấy pinyin + nghĩa của sách
+    if(bk)return {hz:bk.hz,py:bk.py,vi:bk.vi,en:bk.en||en,book:bk,bad:''};
     return {hz,py,vi,en,bad:!hz||!py||py.includes('?')?'thiếu pinyin':!vi&&!en?'thiếu nghĩa':''};
   });
 }
@@ -58,7 +60,8 @@ function deckManage(dk){
   $('#dkOne').onclick=()=>{m.remove();showAddWord(`${MY_ID}:${l.n}`)};
   let rows=[];
   $('#dkPrev').onclick=()=>{rows=parseList($('#dkPaste').value);const ok=rows.filter(r=>!r.bad);
-    $('#dkOut').innerHTML=rows.length?`<div class="dk-prev">${rows.map(r=>`<div class="logrow ${r.bad?'bad':''}"><span><b class="hzs">${esc(r.hz)}</b> ${esc(r.py)} <span class="muted small">${esc(r.en)}${r.en&&r.vi?' · ':''}${esc(r.vi)}</span></span><span class="small">${r.bad?'⚠️ '+r.bad:'✓'}</span></div>`).join('')}</div>
+    $('#dkOut').innerHTML=rows.length?`<div class="dk-prev">${rows.map(r=>`<div class="logrow ${r.bad?'bad':''}"><span><b class="hzs">${esc(r.hz)}</b> ${esc(r.py)} <span class="muted small">${esc(r.en)}${r.en&&r.vi?' · ':''}${esc(r.vi)}</span></span><span class="small">${r.bad?'⚠️ '+r.bad:r.book?`📚 đã có ở ${esc(DATA.books[r.book.book].short||'')} · Bài ${r.book.lesson} → dùng chung tiến độ`:'✓ từ mới'}</span></div>`).join('')}</div>
+      ${rows.some(r=>r.book)?`<p class="muted small">📚 ${rows.filter(r=>r.book).length} từ đã có trong sách: học ở đâu cũng tính chung, đã thuộc ở sách thì ở đây cũng thuộc — khỏi học lại.</p>`:''}
       <div class="row" style="gap:8px;margin-top:8px"><button class="btn primary" id="dkSave" ${ok.length?'':'disabled'}>💾 Lưu ${ok.length} từ vào bộ</button>${rows.length>ok.length?`<span class="muted small">${rows.length-ok.length} dòng thiếu pinyin/nghĩa sẽ bỏ qua — sửa trong ô dán rồi xem trước lại.</span>`:''}</div>`
       :'<p class="muted small">Không thấy dòng nào có chữ Hán.</p>';
     const sv=$('#dkSave');if(sv)sv.onclick=()=>{let n=0;const have=new Set(ws().map(w=>w.hz));

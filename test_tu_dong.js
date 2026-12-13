@@ -144,8 +144,8 @@ await p.click('#bAdd');await p.waitForTimeout(200);await p.fill('#awHz','學期'
 const aw=await p.evaluate(()=>({py:$('#awPy').value,en:$('#awEn').value}));
 ok('Thêm từ: gõ 學期 → tự điền pinyin xuéqí + nghĩa Anh',aw.py==='xuéqí'&&/semester|term/i.test(aw.en),JSON.stringify(aw));
 await p.fill('#awVi','học kỳ');await p.selectOption('#awL','3:2');await p.click('#awSave');await p.waitForTimeout(250);
-const aw2=await p.evaluate(()=>{const w=ALL.find(x=>x.custom&&x.hz==='學期');const l=DATA.books.find(b=>b.id===3).lessons.find(x=>x.n===2);return {w:!!w,inLesson:l._w.includes(w),cw:(store.cw||[]).length,uni:UNI.includes(w)}});
-ok('Thêm từ: lưu xong có trong Bài 2 sách 當代中文1, học/ôn như từ thường',aw2.w&&aw2.inLesson&&aw2.cw===1&&aw2.uni,JSON.stringify(aw2));
+const aw2=await p.evaluate(()=>{const w=ALL.find(x=>x.custom&&x.hz==='學期');const l=DATA.books.find(b=>b.id===3).lessons.find(x=>x.n===2);return {w:!!w,inLesson:l._w.includes(w),cw:(store.cw||[]).length,uni:UNI.includes(w),ref:!!w.ref}});
+ok('Thêm từ: lưu xong có trong Bài 2 sách 當代中文1, học/ôn như từ thường (學期 đã có trong sách → nối tiến độ, không đếm 2 lần)',aw2.w&&aw2.inLesson&&aw2.cw===1&&aw2.ref&&!aw2.uni,JSON.stringify(aw2));
 await p.evaluate(()=>{document.querySelectorAll('.modal').forEach(m=>m.remove())});await p.reload();await p.waitForTimeout(700);
 ok('Thêm từ: tải lại trang vẫn còn từ đã thêm',await p.evaluate(()=>ALL.some(x=>x.custom&&x.hz==='學期')));
 await p.evaluate(()=>{document.querySelectorAll('.modal').forEach(m=>m.remove());const w=ALL.find(x=>x.custom);cwDelete(w.id)});
@@ -178,8 +178,15 @@ await p.evaluate(()=>{S.tf={b:'',l:'',t:'',st:'',q:''};UNI.slice(0,10).concat(de
  ok('Có "cuốn" Từ của mình + thẻ Tạo bộ từ mới',!!await p.$('.books .bk >> text=Từ của mình')&&!!await p.$('#dkNew'));
  p.once('dialog',d=>d.accept('Từ lớp cô Lâm'));await p.click('#dkNew');await p.waitForTimeout(300);
  await p.fill('#dkPaste','學期\txuéqí\thọc kỳ\n獎學金 | học bổng\n宿舍 (sùshè)\tký túc xá');await p.click('#dkPrev');await p.waitForTimeout(150);await p.click('#dkSave');await p.waitForTimeout(300);
- const dk=await p.evaluate(()=>{const l=MYB.lessons[0];return {name:l.title,n:l._w.length,uni:UNI.filter(w=>w.custom&&w.book===MY_BI).length,ids:l._w.map(w=>w.id)}});
- ok('Tạo bộ + lưu 3 từ: bộ có đủ từ, đếm vào từ vựng',dk.name==='Từ lớp cô Lâm'&&dk.n===3&&dk.uni===3,JSON.stringify(dk));
+ const dk=await p.evaluate(()=>{const l=MYB.lessons[0];return {name:l.title,n:l._w.length,uni:UNI.filter(w=>w.custom&&w.book===MY_BI).length,linked:l._w.filter(w=>w.ref).length}});
+ ok('Tạo bộ + lưu 3 từ: bộ có đủ từ (từ đã có trong sách thì nối tiến độ, từ mới thật thì đếm riêng)',dk.name==='Từ lớp cô Lâm'&&dk.n===3&&dk.uni+dk.linked===3,JSON.stringify(dk));
+ // từ đã có trong sách → dùng chung tiến độ, không học lại
+ const du=await p.evaluate(()=>{const bw=UNI.find(w=>!w.custom&&w.hz==='學生'&&!ALIAS[w.id]);Object.assign(P(bw.id),{s:'r',k:1,iv:5,ef:2.5,ls:0,rp:2,lp:0,due:Date.now()+3*864e5});
+   const pr=parseList('學生 | học sinh')[0];const l=MYB.lessons[0],c={id:'ctestdup',hz:pr.hz,py:pr.py,vi:pr.vi,en:pr.en,b:MY_ID,dk:l.dk};store.cw.push(c);const w=cwLoad(c);
+   return {prBook:!!pr.book,ref:w.ref===bw.id,shared:P(w.id)===P(bw.id),known:!!P(w.id).k,inUni:UNI.includes(w),inDeck:l._w.includes(w),isNew:newWords(l._w,99).some(x=>x.id===w.id)}});
+ ok('Từ đã có trong sách: xem trước báo 📚, dùng chung tiến độ (đã thuộc ở sách → ở bộ cũng thuộc), không tính từ mới / không đếm 2 lần',du.prBook&&du.ref&&du.shared&&du.known&&!du.inUni&&du.inDeck&&!du.isNew,JSON.stringify(du));
+ await p.evaluate(()=>{cwDelete('ctestdup')});
+ ok('Xoá từ nối với sách khỏi bộ: tiến độ của từ trong sách vẫn còn',await p.evaluate(()=>{const bw=UNI.find(w=>!w.custom&&w.hz==='學生');return !!P(bw.id).k&&!ALIAS.ctestdup}));
  await p.evaluate(()=>{document.querySelectorAll('.modal').forEach(m=>m.remove());home()});await p.waitForTimeout(200);
  await p.click('.lesson.my');await p.waitForTimeout(300);
  ok('Bấm bộ từ → học như 1 bài (thẻ/trắc nghiệm/viết/nghe)',await p.evaluate(()=>view==='study'&&deck.length===3&&deckName.includes('Từ lớp cô Lâm'))&&!!await p.$('[data-m=quiz]'));
@@ -352,7 +359,7 @@ await r.click('#ahead');await r.waitForTimeout(250);ok('Ôn sớm: bấm "Ôn s�
 ok('Ôn tập không giới hạn số từ (như Anki)',await r.evaluate(()=>{const ws=UNI.slice(100,160);ws.forEach(w=>Object.assign(P(w.id),{s:'r',iv:3,ef:2.5,ls:0,rp:1,lp:0,due:Date.now()-1000}));S.srsBook='';reviewStart();const n=+(document.querySelector('.studyhead').textContent.match(/(\d+) từ/)||[])[1];ws.forEach(w=>delete store.p[w.id]);return n>=60}));
 await r.evaluate(()=>home());await r.waitForTimeout(200)}
 // 8) Luyện nghe: 4 kiểu, chữ Hán không lộ trước khi trả lời, ghi vào báo cáo
-await r.evaluate(()=>{const b=DATA.books.findIndex(x=>x.lessons.some(l=>(l.readings||[]).some(q=>q.lines.length)));const l=DATA.books[b].lessons.find(l=>(l.readings||[]).some(q=>q.lines.length));openDeck(l._w,'t',[l]);mode='listen';study()});await r.waitForTimeout(400);
+await r.evaluate(()=>{const b=DATA.books.findIndex(x=>x.lessons.some(l=>(l.readings||[]).some(q=>q.lines.length)));const l=DATA.books[b].lessons.find(l=>(l.readings||[]).some(q=>q.lines.length));S.shuffle=false;openDeck(l._w,'t',[l]);mode='listen';study()});await r.waitForTimeout(400);   // không trộn: từ đầu có dấu thanh → kiểu Nghe → thanh điệu chạy ổn định
 {const res={};
  for(const k of ['mean','tone','type','sent']){
   await r.click('[data-lk='+k+']').catch(()=>{});await r.waitForTimeout(350);
