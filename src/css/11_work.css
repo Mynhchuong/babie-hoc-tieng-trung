@@ -175,3 +175,4 @@ html[data-theme=work] .tf-bar select,html[data-theme=work] .tf-bar .search{borde
 html[data-theme=work] table.tf th{font-family:var(--ui);color:var(--ink);border-bottom:1px solid var(--line)} html[data-theme=work] table.tf td{border-bottom:1px solid #eef1f5}
 html[data-theme=work] .lesson .dk-ed{box-shadow:none;border:1px solid var(--line)} html[data-theme=work] .lesson.dk-new{border:2px dashed var(--line);background:#fafbfc}
 html[data-theme=work] .modal textarea{border:1px solid var(--line);border-radius:8px} html[data-theme=work] .dk-prev{border-color:var(--line)}
+html[data-theme=work] .card.pick h3{font-family:var(--ui);color:var(--ink)} html[data-theme=work] .bar>i.lrn{background:#cfe3d6}

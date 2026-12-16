@@ -47,14 +47,15 @@ function home(){
   <p class="lead">Bấm vào bài để học · bấm nút tròn góc phải để chọn nhiều bài ôn chung</p>
   <div class="grid">${b.lessons.map(l=>{
     const ws=l._w||[],dueN=ws.filter(w=>isDue(store.p[w.id])).length,k=ws.filter(w=>P(w.id).k).length,p=ws.length?Math.round(k*100/ws.length):0,key=S.book+':'+l.n;
+    const st=ws.filter(w=>inSrs(store.p[w.id])).length,ps=ws.length?Math.round(st*100/ws.length):0;   // đã học (vào sổ ôn) ≥ đã thuộc
     return `<div class="card lesson ${sel.has(key)?'sel':''}${b.my?' my':''}" data-l="${l.n}">${ic(LESSON_IC[(l.n-1)%LESSON_IC.length],'lesson-ic')}
       <div class="chk" data-c="${key}">${sel.has(key)?'✓':''}</div>${b.my?`<button class="dk-ed" data-dk="${l.dk}" title="Sửa bộ: thêm / dán từ, đổi tên, xoá">✏️</button>`:''}
       <div class="num">${b.my?'📝 Bộ từ':'Bài '+l.n}${p==100?' 🎀':''}</div>
       <div class="tt">${esc(l.title||'')}</div>
       <div class="tv">${esc(l.titleVi||'')}</div>
-      <div class="meta"><span>${ws.length} từ</span><span>thuộc ${p}%</span>${dueN?`<span class="duebadge" title="Từ đến hạn ôn lại">🔁 ${dueN}</span>`:''}</div>
+      <div class="meta"><span>${st?`đã học ${st}/${ws.length}`:`${ws.length} từ`}</span><span>thuộc ${p}%</span>${dueN?`<span class="duebadge" title="Từ đến hạn ôn lại">🔁 ${dueN}</span>`:''}</div>
       ${(l.exercises||[]).length?`<div class="exbadge">📝 ${(l.exercises||[]).length} bài tập nghe–đọc</div>`:''}
-      <div class="bar"><i style="width:${p}%"></i></div></div>`}).join('')}${b.my?`<div class="card lesson dk-new" id="dkNew"><div class="num">＋</div><div class="tt">Tạo bộ từ mới</div><div class="tv">Từ lớp học thêm, du học, phim… — dán cả danh sách được</div></div>`:''}</div>
+      <div class="bar" title="Xanh đậm: đã thuộc · xanh nhạt: đã học, đang chờ ôn"><i style="width:${p}%"></i><i class="lrn" style="width:${ps-p}%"></i></div></div>`}).join('')}${b.my?`<div class="card lesson dk-new" id="dkNew"><div class="num">＋</div><div class="tt">Tạo bộ từ mới</div><div class="tv">Từ lớp học thêm, du học, phim… — dán cả danh sách được</div></div>`:''}</div>
   ${sel.size?`<div class="card selbar">${ic('heart','',"width:30px;height:30px")}<b>Đã chọn ${sel.size} bài</b><span class="muted small">(${selWords().length} từ)</span><div class="spacer"></div>
     <button class="btn ghost" id="bClr">Bỏ chọn</button><button class="btn primary" id="bGo">Ôn các bài đã chọn →</button></div>`:''}
   <div class="dash2">${duelCard()}${calendar()}</div>
@@ -69,10 +70,10 @@ function home(){
     const l=b.lessons.find(x=>x.n==el.dataset.l);
     if(b.my&&!(l._w||[]).length){deckManage(l.dk);return}   // bộ trống → mở phần thêm từ
     S.last={b:S.book,n:l.n,name:b.my?l.title:`Bài ${l.n}`};save();
-    openDeck(l._w,b.my?`📝 ${l.title}`:`${b.short||b.name} · Bài ${l.n} ${l.title||''}`,[l]);
+    openDeck(l._w,b.my?`📝 ${l.title}`:`${b.short||b.name} · Bài ${l.n} ${l.title||''}`,[l],true);
   });
   const bp=$('#bPlan');if(bp)bp.onclick=planStart;$('#bTab').onclick=()=>vocabTable();$('#bAdd').onclick=showAddWord;
-  const g=$('#bGo');if(g)g.onclick=()=>openDeck(selWords(),`Ôn ${sel.size} bài`,selLessons());
+  const g=$('#bGo');if(g)g.onclick=()=>openDeck(selWords(),`Ôn ${sel.size} bài`,selLessons(),true);
   const c=$('#bClr');if(c)c.onclick=()=>{sel.clear();home()};
   const bs=$('#bStar');if(bs)bs.onclick=()=>openDeck(UNI.filter(w=>P(w.id).st),'★ Từ đánh dấu');
   const bl=$('#bListen');if(bl)bl.onclick=()=>{openDeck(UNI.filter(w=>P(w.id).k),'🎧 Luyện nghe từ đã thuộc');mode='listen';study()};

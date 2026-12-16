@@ -70,3 +70,8 @@
 .bk-mini .cover.gen{padding:2px}.bk-mini .cv-hz{font-size:5px}.bk-mini .cv-no{font-size:17px}.bk-mini .cv-sub,.bk-mini .cover.gen::before{display:none}
 @media (max-width:640px){.bk{width:86px}.cv-no{font-size:38px}}
 .lesson .exbadge{margin-top:8px;font-family:var(--fun);font-weight:800;font-size:12px;color:var(--deep);background:var(--soft);border-radius:8px;padding:3px 8px;display:inline-block}
+.bar{display:flex;gap:0}.bar>i.lrn{background:linear-gradient(180deg,#e6ffd4,#b5ec9c);box-shadow:none;border-radius:0 999px 999px 0}
+.bar>i:first-child:not([style*="width:0%"])+i.lrn{margin-left:-6px;padding-left:6px}
+/* hỏi học tiếp / ôn lại / học lại khi vào bài đã học dở */
+.card.pick{padding:22px 24px;text-align:center}.card.pick h3{font-family:var(--fun);color:var(--hot);margin:0 0 6px;font-size:22px}
+.pick-b{display:flex;flex-wrap:wrap;gap:10px;justify-content:center;margin:16px 0 6px}

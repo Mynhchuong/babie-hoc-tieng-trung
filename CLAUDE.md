@@ -178,6 +178,11 @@ Biến toàn cục (script thường, không module): `DATA` (thay `/*__DATA__*/
 - **Từ tự thêm / từ trong bộ riêng mà ĐÃ CÓ trong sách** (theo ý Ken: "trùng thì lấy từ trong sách, khỏi học lại"): `bookMatch(hz,py,vi)` (06b_addword.js) — cùng chữ Hán (+ cùng pinyin nếu có gõ, so bằng `pyVariants`; nhiều từ sách cùng chữ thì ưu tiên nghĩa Việt trùng chữ) → `cwWord` lấy pinyin/nghĩa của sách + `ref`, `cwLink` cho id từ tự thêm vào nhóm `ALIAS/SIB` của từ sách (chung object tiến độ, KHÔNG vào UNI → không đếm/ôn 2 lần, `newWords` bỏ qua). Xem trước khi dán danh sách báo "📚 đã có ở … → dùng chung tiến độ". Xoá từ nối khỏi bộ chỉ gỡ khỏi nhóm, tiến độ của từ sách giữ nguyên. Tính lại mỗi lần tải (không lưu ref).
 - Test đếm sách giờ là 3 sách + "Từ của mình" (bìa 4, chip lọc 5).
 
+## Vào lại bài đã học dở (sửa lỗi 16/12/2026)
+- Lỗi Ken báo: học 11 từ của 1 bài, thoát ra vào lại thì thẻ ghi nhớ bắt học lại cả bài từ thẻ 1 (tiến độ vẫn lưu, chỉ không dùng); thẻ bài còn ghi "thuộc 0%" (luật mới: phải nhớ lại ở Ôn tập mới thuộc) → tưởng mất tiến độ.
+- Sửa (`07_study.js`): `openDeck(words,name,lessons,ask)` — `ask=true` CHỈ khi người học tự bấm thẻ bài / "Ôn các bài đã chọn"; khi đó nếu bài đã có từ trong sổ ôn thì `pickScreen()` hỏi: ▶ Học tiếp N từ chưa học (Enter) · 🔁 Ôn lại các từ đã học · ↺ Học lại cả bài. `deckPick` ('new'/'studied'/'all') giữ suốt lúc ở trong bài (đổi Thẻ/Trắc nghiệm/Viết/Nghe không hỏi lại); `order()` lấy `deckView()`. App tự mở bộ thẻ (Học hôm nay, Luyện nghe từ đã thuộc, 📊, TOCFL…) → `deckPick='all'`, không hỏi.
+- Thẻ bài ở trang chủ: "đã học N/M · thuộc X%" + thanh 2 màu (xanh đậm = thuộc, xanh nhạt `.bar>i.lrn` = đã học chờ ôn).
+
 ## Việc còn mở
 1. **Repo đang PUBLIC** mà có `config.json` chứa URL Apps Script → Ken chưa trả lời có chuyển Private không. Hỏi lại / nhắc.
 2. **Sách 2 đã có từ vựng** (xem `data/sach2_…`). Còn thiếu: bài đọc (`data/bai_doc/`) và file nghe của sách 2 nếu bồ cần. Cách đã dùng để đọc PDF: pdftoppm 100dpi, cắt cột (số · Hán · pinyin · nghĩa Anh, bỏ cột chú âm) rồi đọc ảnh; mục "People in the Dialogue" nằm TRÊN bảng Vocabulary ở một số bài (4, 6, 10, 13) — dễ sót.

@@ -1,6 +1,11 @@
 /* ================= STUDY ================= */
 const deckReads=()=>deckLessons.flatMap(l=>(l.readings||[]).map(r=>({r,l})));
-function openDeck(words,name,lessons){deck=words.slice();deckLessons=lessons||[];deckName=name;combo=0;{const d=day(today());d.l=d.l||[];if(!d.l.includes(name))d.l.push(name);}mode='flash';search='';study()}
+// deckPick: bộ con của deck khi vào bài đã học dở — 'new' chưa học · 'studied' đã học (ôn lại) · 'all' cả bài · null = chưa chọn (hỏi)
+var deckPick=null;
+const studied_=w=>inSrs(store.p[w.id]);
+const deckView=()=>deckPick==='new'?deck.filter(w=>!studied_(w)):deckPick==='studied'?deck.filter(studied_):deck;
+// ask: chỉ hỏi Học tiếp / Ôn lại / Học lại khi người học tự bấm vào bài (thẻ bài / chọn nhiều bài); app tự mở bộ thẻ thì học cả bộ
+function openDeck(words,name,lessons,ask){deck=words.slice();deckLessons=lessons||[];deckName=name;combo=0;deckPick=ask?null:'all';{const d=day(today());d.l=d.l||[];if(!d.l.includes(name))d.l.push(name);}mode='flash';search='';study()}
 function study(){
   if(view!=='study')window.scrollTo(0,0);   // vào bài từ trang chủ đã cuộn xuống → về đầu trang
   view='study';gen++;if(typeof duelPushSoon==='function')duelPushSoon();
@@ -38,8 +43,28 @@ function study(){
   $('#oSnd').onchange=e=>{S.sound=e.target.checked;save()};
   const oSpk=$('#oSpk');if(oSpk)oSpk.onchange=e=>{S.workMute=e.target.checked;save();if(!e.target.checked)speak('你好')};
   if(!deck.length){$('#stage').innerHTML='<div class="card gold done muted">Chưa có từ nào ở đây.</div>';return}
-  ({flash,quiz,write,listen,list,read:reading,ex:()=>exercise(),gr:grammar})[mode]();
+  const run=()=>({flash,quiz,write,listen,list,read:reading,ex:()=>exercise(),gr:grammar})[mode]();
+  if(['flash','quiz','write','listen'].includes(mode)&&deckPick===null){
+    if(deck.some(studied_)){pickScreen(run);return}   // vào lại bài đã học dở → hỏi học tiếp / ôn lại / học lại
+    deckPick='all';   // bài mới tinh: học cả bài, đổi chế độ giữa chừng không hỏi nữa
+  }
+  run();
 }
-const order=()=>S.shuffle?shuffle(deck):deck.slice();
+const order=()=>{const d=deckView();return S.shuffle?shuffle(d):d.slice()};
+// màn hỏi khi vào bài đã học dở (theo ý Ken: lấy tiến độ đã lưu, hỏi học lại hay không — trước đây vào lại là bắt học cả bài từ thẻ 1)
+function pickScreen(run){
+  const nNew=deck.filter(w=>!studied_(w)).length,nSt=deck.length-nNew,nK=deck.filter(w=>(store.p[w.id]||{}).k).length,nDue=deck.filter(w=>isDue(store.p[w.id])).length;
+  const go=k=>{deckPick=k;run()};
+  $('#stage').innerHTML=`<div class="card pick">
+    <h3>Bài này bạn đã học ${nSt}/${deck.length} từ</h3>
+    <p class="muted">Đã thuộc <b>${nK}</b> · đang học <b>${nSt-nK}</b> · chưa học <b>${nNew}</b>${nDue?` · <b>${nDue}</b> từ đến hạn ôn`:''}</p>
+    <div class="pick-b">
+      ${nNew?`<button class="btn primary big-l" data-pk="new">▶ Học tiếp ${nNew} từ chưa học</button>`:''}
+      <button class="btn ${nNew?'':'primary'} big-l" data-pk="studied">🔁 Ôn lại ${nSt} từ đã học</button>
+      <button class="btn big-l" data-pk="all">↺ Học lại cả bài (${deck.length})</button></div>
+    ${nDue?`<p class="muted small">Muốn ôn đúng lịch (kiểu Anki) thì về trang chủ bấm "🔁 Ôn tập".</p>`:''}</div>`;
+  document.querySelectorAll('[data-pk]').forEach(b=>b.onclick=()=>go(b.dataset.pk));
+  keyHandler=e=>{if(e.key==='Enter'){e.preventDefault();go(nNew?'new':'studied')}};
+}
 const pyHtml=w=>S.showPy?`<div class="py">${esc(w.py)}</div>`:'';
 

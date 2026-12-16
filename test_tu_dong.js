@@ -171,6 +171,18 @@ const dlp=p.waitForEvent('download');await p.click('#tfXls');const dlf=await dlp
 ok('Tải Excel: file CSV có tiêu đề + đúng số dòng',csv.startsWith('\ufeffID,Sách,Bài,Chữ Hán')&&csv.trim().split('\r\n').length===await p.evaluate(()=>tfRows().length)+1,dlf.suggestedFilename());
 await p.click('#tfLearn');await p.waitForTimeout(300);ok('Học bộ này: mở bộ thẻ đúng các từ đang lọc',await p.evaluate(()=>view==='study'&&deck.length===tfRows().length));
 await p.evaluate(()=>{S.tf={b:'',l:'',t:'',st:'',q:''};UNI.slice(0,10).concat(deck).forEach(w=>delete store.p[w.id]);save();home()});await p.waitForTimeout(200);
+// Vào lại bài đã học dở: hỏi Học tiếp / Ôn lại / Học lại cả bài (lỗi cũ: vào lại là bắt học cả bài từ thẻ 1)
+{await p.evaluate(()=>{S.book=1;home()});await p.waitForTimeout(200);
+ const l0=await p.evaluate(()=>{const l=DATA.books[1].lessons[4];l._w.slice(0,6).forEach(w=>{if(!inSrs(store.p[w.id]))srsPractice(w.id,true,'flash')});openDeck(l._w,'t',[l],true);return {n:l._w.length,st:l._w.filter(w=>inSrs(store.p[w.id])).length}});
+ await p.waitForTimeout(250);
+ ok('Vào lại bài đã học dở → hỏi Học tiếp / Ôn lại / Học lại cả bài',!!await p.$('.card.pick')&&(await p.$$('[data-pk]')).length>=2,JSON.stringify(l0));
+ await p.click('[data-pk=new]');await p.waitForTimeout(250);
+ const a=await p.evaluate(()=>({len:deckView().length,allNew:deckView().every(w=>!inSrs(store.p[w.id])),card:document.querySelector('.progress span').textContent}));
+ ok('Học tiếp: chỉ ra từ chưa học, bắt đầu đúng chỗ',a.allNew&&a.len===l0.n-l0.st&&a.card.includes('/ '+(l0.n-l0.st)),JSON.stringify(a));
+ await p.click('[data-m=quiz]');await p.waitForTimeout(250);ok('Đổi chế độ trong bài: không hỏi lại, giữ bộ đã chọn',!await p.$('.card.pick')&&await p.evaluate(()=>deckPick==='new'));
+ await p.click('#bBack');await p.waitForTimeout(200);
+ ok('Thẻ bài ở trang chủ hiện "đã học N/M" (không chỉ "thuộc 0%")',(await p.textContent('.lesson >> nth=4')).includes('đã học'));
+ await p.evaluate(()=>{S.book=0;home()});await p.waitForTimeout(150)}
 // 📝 Bộ từ riêng (từ vựng ngoài sách): tạo bộ, dán danh sách (Quizlet/Excel), học như bài, gộp khi đồng bộ, xoá
 {const pr=await p.evaluate(()=>parseList('學期\txuéqí\thọc kỳ\n獎學金 | học bổng\n宿舍 (sùshè)\tký túc xá\n申請 apply\n亂七八糟'));
  ok('Dán danh sách: nhận Tab / | / (pinyin) / nghĩa Anh, tự điền pinyin + nghĩa Anh; dòng thiếu nghĩa bị đánh dấu',pr.length===5&&pr[0].py==='xuéqí'&&pr[0].vi==='học kỳ'&&pr[1].py==='jiǎngxuéjīn'&&/scholarship/i.test(pr[1].en)&&pr[2].py==='sùshè'&&pr[2].vi==='ký túc xá'&&pr[3].en==='apply'&&!pr[3].bad&&pr[4].bad==='thiếu nghĩa',JSON.stringify(pr.map(r=>[r.hz,r.py,r.vi,r.en,r.bad])));
@@ -255,6 +267,7 @@ ok('Bài đọc: không lỗi JS (bỏ qua báo thiếu file nghe)',jsErrs.lengt
 // --- combo tiết chế: x3 hiện chữ nhỏ; chuỗi dài (x5) thì búp bê nhảy; sai thì dừng
 await p.evaluate(()=>{home()});await p.waitForTimeout(250);
 await p.click('.lesson >> nth=3');await p.waitForTimeout(300);
+if(await p.$('[data-pk=all]')){await p.click('[data-pk=all]');await p.waitForTimeout(250)}   // bài đã học dở → chọn học cả bài
 for(let i=1;i<=5;i++){await p.keyboard.press('2');await p.waitForTimeout(60);
   if(i===3)ok('Combo x3: hiện chữ Combo (kiểu tiết chế, không viền/pháo/huy hiệu)',!!await p.$('.combo')&&!await p.$('.glow')&&!await p.$('#cmbfix'));
   if(i===4)ok('x4: búp bê chưa nhảy',!await p.$('#mascot.dance'));
