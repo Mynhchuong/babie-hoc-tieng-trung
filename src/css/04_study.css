@@ -57,7 +57,7 @@ table.list td,table.list th{padding:9px 8px;border-bottom:2px dashed #ffd6ea;tex
 table.list th{font-family:var(--fun);font-weight:800;font-size:14px;color:var(--hot)}
 table.list .hz{font-family:var(--hz);font-size:23px;white-space:nowrap;font-weight:700}
 table.list .py{font-size:16px;margin:0;color:var(--hot)}
-.vi-ed{width:100%;min-width:150px;border:2px solid transparent;background:transparent;border-radius:12px;padding:6px 10px;font:inherit;color:var(--ink)}
+.vi-ed{display:block;resize:none;overflow:hidden;line-height:1.35;width:100%;min-width:150px;border:2px solid transparent;background:transparent;border-radius:12px;padding:6px 10px;font:inherit;color:var(--ink)}
 .vi-ed:hover{border-color:#ffc4df;background:#fff}
 .vi-ed:focus{outline:none;border-color:var(--hot);background:#fff}
 .vi-ed.edited{background:#fff3f9;border-color:#ffa6d1}

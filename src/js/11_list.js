@@ -11,7 +11,7 @@ function list(){
   <div class="card" style="padding:4px 12px;overflow-x:auto"><table class="list">
     <tr><th></th><th>Chữ Hán</th><th>Pinyin</th><th>Tiếng Anh</th><th>Tiếng Việt</th><th></th><th></th></tr>
     ${rows.map(w=>`<tr><td><button class="star ${P(w.id).st?'on':''}" data-st="${w.id}">★</button></td>
-      <td class="hz">${esc(w.hz)}</td><td class="py">${esc(w.py)}</td><td class="en-c">${esc(w.en||'')}</td><td><input class="vi-ed ${w.vi!==w.orig?'edited':''}" data-ed="${w.id}" value="${esc(w.vi)}" title="Bấm để sửa nghĩa"></td>
+      <td class="hz">${esc(w.hz)}</td><td class="py">${esc(w.py)}</td><td class="en-c">${esc(w.en||'')}</td><td><textarea rows="1" class="vi-ed ${w.vi!==w.orig?'edited':''}" data-ed="${w.id}" title="Bấm để sửa nghĩa">${esc(w.vi)}</textarea></td>
       <td>${P(w.id).k?'<span class="pill">thuộc</span>':P(w.id).w?'<span class="pill r">sai '+P(w.id).w+'</span>':''}</td>
       <td><button class="star" style="color:var(--muted)" data-sp="${esc(w.hz)}">🔊</button></td></tr>`).join('')}
   </table></div>
@@ -22,8 +22,9 @@ function list(){
   document.querySelectorAll('[data-st]').forEach(b=>b.onclick=()=>{const p=P(b.dataset.st);p.st^=1;save();b.classList.toggle('on')});
   document.querySelectorAll('[data-sp]').forEach(b=>b.onclick=()=>speak(b.dataset.sp,true));
   document.querySelectorAll('[data-ed]').forEach(inp=>{
+    const fit=()=>{inp.style.height='auto';inp.style.height=inp.scrollHeight+'px'};fit();inp.oninput=fit;   // nghĩa dài xuống dòng, không bị cắt
     const commit=()=>{const w=ALL.find(x=>x.id===inp.dataset.ed);let v=inp.value.trim();
-      if(!v)v=w.orig;if(v===w.vi){inp.value=v;return}
+      if(!v)v=w.orig;if(v===w.vi){inp.value=v;fit();return}
       w.vi=v;inp.value=v;if(v===w.orig)delete EDIT[w.id];else EDIT[w.id]=v;save();
       inp.classList.toggle('edited',v!==w.orig);toast(v===w.orig?'Đã trả về nghĩa gốc':'Đã lưu nghĩa mới ♡')};
     inp.onchange=commit;inp.onkeydown=e=>{if(e.key==='Enter'){e.preventDefault();inp.blur()}};

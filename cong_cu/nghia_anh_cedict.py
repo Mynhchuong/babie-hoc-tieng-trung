@@ -29,16 +29,19 @@ def ced_num(p):   # "xue2 sheng5" -> ("xuesheng", "2") (thanh nhẹ 5 bỏ)
     letters = re.sub(r'[\d\s·,]', '', p).replace('u:', 'v'); tones = ''.join(t for t in re.findall(r'\d', p) if t != '5')
     return letters, tones
 
-BAD = re.compile(r'^(variant of|old variant|archaic variant|see also|surname |CL:|Japanese variant|abbr\. for|used in|\(old\)|\(archaic\)|\(dialect\))', re.I)
+BAD = re.compile(r'^(variant of|old variant|archaic variant|erhua variant|see also|see (?=[^\x00-\x7f])|surname |CL:|Japanese variant|abbr\. for|used in|\(old\)|\(archaic\)|\(dialect\))', re.I)
+RUDE = re.compile(r'slang|vulgar|lewd|porn|prostitut|homosexual|obscene|derog|offensive', re.I)   # app cho người học → bỏ nghĩa tục/lóng của từ điển
 def gloss(senses, n=3):
     out = []
     for s in senses:
-        s = re.sub(r'\s*\[[^\]]*\]', '', re.sub(r'\|\S+', '', s)).strip()   # bỏ chú pinyin/giản thể
-        if not s or BAD.match(s): continue
+        s = re.sub(r'\|[^\[\s,;)]+', '', s)   # bỏ chữ giản thể "繁|简[...]" (KHÔNG ăn lố dấu ")" và pinyin)
+        s = re.sub(r'\s*\[[^\]]*\]', '', s)   # bỏ chú pinyin
+        s = re.sub(r'\s*\(?CL:[^)]*\)?', '', s).strip()   # bỏ lượng từ (CL:...)
+        if not s or BAD.match(s) or RUDE.search(s): continue
         if len(s) > 45: s = re.sub(r'\s+', ' ', re.sub(r'\([^)]*\)', '', s)).strip(' ;,')   # nghĩa dài: bỏ phần giải thích trong ngoặc
         if len(s) > 45: s = s.split(';')[0].strip()
         if not s or len(s) > 60: continue
-        for part in (x.strip() for x in s.split(';')):   # gom từng nghĩa nhỏ tới ~50 ký tự cho gọn như bảng từ của sách
+        for part in (x.strip() for x in s.split(';') if not RUDE.search(x)):   # gom từng nghĩa nhỏ tới ~50 ký tự cho gọn như bảng từ của sách
             if part and part not in out and (not out or len('; '.join(out + [part])) <= 50): out.append(part)
         if len('; '.join(out)) >= 40: break
     return '; '.join(out)

@@ -48,6 +48,8 @@ function planBox(){
   const p=planCur();
   if(p&&p.done)return `<div class="plan-box ok"><div><b>✓ Đã xong "Học hôm nay"</b><span>Muốn học thêm thì bấm nút bên cạnh hoặc chọn bài ở dưới.</span></div><button class="btn" id="bPlan">Học thêm</button></div>`;
   const q=p||planMake();
+  if(!q.steps.length&&!newLeft()&&newWords(undefined,1).length)   // chỉ là đủ giới hạn từ mới/ngày, sách vẫn còn từ → đừng báo "hết từ"
+    return `<div class="plan-box ok"><div><b>Hôm nay đã học đủ ${S.newPer} từ mới 🎉</b><span>Từ đang học sẽ tự quay lại ở phần Ôn tập. Muốn học thêm thì bấm nút bên cạnh.</span></div><button class="btn" id="bMore">✨ Học thêm ${S.newPer} từ</button></div>`;
   if(!q.steps.length)return `<div class="plan-box ok"><div><b>Không còn từ mới và không có từ cần ôn 🎉</b><span>Có thể luyện nghe, bài đọc hoặc bài tập ở các bài bên dưới.</span></div></div>`;
   return `<div class="plan-box"><div><b>${p&&p.i?`Đang học dở: bước ${p.i+1}/${p.steps.length}`:'Kế hoạch hôm nay'}</b><span>${planDesc(q).map((t,j)=>`<i class="${p&&j<p.i?'ok':''}">${p&&j<p.i?'✓ ':''}${esc(t)}</i>`).join('<em>→</em>')}</span></div>
     <button class="btn primary big-l" id="bPlan">▶ ${p&&p.i?'Học tiếp':'Học hôm nay'}</button></div>`;

@@ -72,7 +72,8 @@ function home(){
     S.last={b:S.book,n:l.n,name:b.my?l.title:`Bài ${l.n}`};save();
     openDeck(l._w,b.my?`📝 ${l.title}`:`${b.short||b.name} · Bài ${l.n} ${l.title||''}`,[l],true);
   });
-  const bp=$('#bPlan');if(bp)bp.onclick=planStart;$('#bTab').onclick=()=>vocabTable();$('#bAdd').onclick=showAddWord;
+  const bp=$('#bPlan');if(bp)bp.onclick=planStart;
+  const bm=$('#bMore');if(bm)bm.onclick=()=>{const ws=newWords(undefined,S.newPer),l=planLesson();if(!ws.length)return;if(l)S.last={b:l._bi,n:l.n,name:`Bài ${l.n}`};openDeck(ws,'✨ Học thêm từ mới',l?[l]:[])};$('#bTab').onclick=()=>vocabTable();$('#bAdd').onclick=showAddWord;
   const g=$('#bGo');if(g)g.onclick=()=>openDeck(selWords(),`Ôn ${sel.size} bài`,selLessons(),true);
   const c=$('#bClr');if(c)c.onclick=()=>{sel.clear();home()};
   const bs=$('#bStar');if(bs)bs.onclick=()=>openDeck(UNI.filter(w=>P(w.id).st),'★ Từ đánh dấu');
