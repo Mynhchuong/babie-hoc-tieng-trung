@@ -37,8 +37,9 @@ function listen(){
   const done=()=>{
     celebrate();keyHandler=null;if('speechSynthesis' in window)speechSynthesis.cancel();
     $('#stage').innerHTML=`${head()}<div class="card gold done">${ic('doll-cheer','done-doll')}<div class="score">${right}/${qs.length}</div><p>câu nghe đúng</p>
-      <div class="actions">${wrongs.length?`<button class="btn primary" id="again">Nghe lại ${wrongs.length} câu sai</button>`:''}<button class="btn" id="restart">Làm lại tất cả</button></div></div>`;
+      <div class="actions">${wrongs.length?`<button class="btn primary" id="again">Nghe lại ${wrongs.length} câu sai</button>`:''}${kind==='sent'?'':learnBtn(qs)}<button class="btn" id="restart">Làm lại tất cả</button></div></div>`;
     bindHead();const a=$('#again');if(a)a.onclick=()=>{qs=shuffle(wrongs);wrongs=[];i=0;right=0;draw()};
+    if(kind!=='sent')bindLearnBtn(qs);
     $('#restart').onclick=()=>listen();
   };
   const record=(w,ok,typed,kk)=>{

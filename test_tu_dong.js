@@ -752,4 +752,14 @@ ok('Chạy hết bài có xen kẽ → màn tổng kết, có cả câu trắc n
 ok('Câu xen kẽ được ghi vào báo cáo theo kiểu Trắc nghiệm / Viết',await q.evaluate(()=>{const m=LOG[today()].m||{};return (m.quiz||m.quizv||[0,0])[0]+(m.write||[0,0])[0]>0}));
 await q.evaluate(()=>{S.mix=false;study()});ok('Tắt "Xen trắc nghiệm / gõ pinyin" → toàn thẻ lật',await q.evaluate(()=>deck.every(w=>mixKind(w)==='flip'))&&!!await q.$('#fc'));
 ok('Xen kẽ: không lỗi JS',qe.length===0,qe.join('|'));await c.close()}
+// --- học xong: nút ôn ngay các từ vừa học (hẹn 1/10 phút)
+{const c=await b.newContext({viewport:{width:1300,height:850}}),q=await c.newPage(),qe=[];q.on('pageerror',e=>qe.push(e.message));
+await q.goto(url);await q.waitForTimeout(400);await q.click('.lesson >> nth=2');await q.waitForTimeout(300);
+const n=await q.evaluate(()=>deck.length);for(let i=0;i<n;i++){await q.keyboard.press(i%4?'2':'1');await q.waitForTimeout(330)}
+await q.waitForTimeout(300);
+ok('Học xong bài: có nút "⏳ Ôn N từ vừa học"',(await q.textContent('#lrnRv').catch(()=>'')).includes(`Ôn ${n} từ vừa học`),await q.textContent('#lrnRv').catch(()=>'-'));
+await q.click('#lrnRv');await q.waitForTimeout(300);
+ok('Bấm → phiên Ôn tập chỉ gồm các từ đó (từ sai 1 phút / đúng 10 phút → màn đếm ngược)',await q.evaluate(n=>mode==='review'&&!!document.querySelector('#wT')&&document.querySelector('.studyhead').textContent.includes(n+' từ'),n));
+await q.click('#ahead');await q.waitForTimeout(300);ok('…"Ôn sớm luôn" ra thẻ ôn',!!await q.$('#fc'));
+ok('Nút ôn từ vừa học: không lỗi JS',qe.length===0,qe.join('|'));await c.close()}
 console.log(results.join('\n'));await b.close();})();

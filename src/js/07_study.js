@@ -53,6 +53,12 @@ function study(){
   }
   run();
 }
+// học xong 1 lượt: nút ôn ngay các từ VỪA HỌC đang hẹn quay lại (1 / 10 phút) — mở phiên Ôn tập chỉ với các từ đó (tới giờ thì hỏi, chưa tới thì đếm ngược)
+const learningOf=ws=>[...new Set(ws)].filter(w=>{const c=store.p[w.id];return inSrs(c)&&c.s==='l'});
+function learnBtn(ws){const l=learningOf(ws);if(!l.length)return '';
+  const m=Math.max(0,Math.ceil((Math.min(...l.map(w=>store.p[w.id].due))-Date.now())/6e4));
+  return `<button class="btn big-l" id="lrnRv" title="Ôn đúng giờ hẹn như Anki: từ đúng quay lại sau 10 phút, từ sai sau 1 phút">⏳ Ôn ${l.length} từ vừa học${m?` (từ đầu tiên sau ${m} phút)`:''}</button>`}
+function bindLearnBtn(ws){const b=$('#lrnRv');if(b)b.onclick=()=>{if('speechSynthesis' in window)speechSynthesis.cancel();reviewStart(learningOf(ws).map(w=>w.id))}}
 const order=()=>{const d=deckView();return S.shuffle?shuffle(d):d.slice()};
 // màn hỏi khi vào bài đã học dở (theo ý Ken: lấy tiến độ đã lưu, hỏi học lại hay không — trước đây vào lại là bắt học cả bài từ thẻ 1)
 function pickScreen(run){

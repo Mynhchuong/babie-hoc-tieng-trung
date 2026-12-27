@@ -12,9 +12,9 @@ function write(){
   const draw=()=>{
     if(i>=qs.length){
       keyHandler=null;celebrate();$('#stage').innerHTML=`<div class="card gold done">${ic('doll-cheer','done-doll')}<div class="score">${right}/${qs.length}</div><p>từ viết đúng pinyin</p>
-      <div class="actions">${wrongs.length?`<button class="btn primary" id="again">Viết lại ${wrongs.length} từ sai</button>`:''}<button class="btn" id="restart">Làm lại tất cả</button></div></div>`;
+      <div class="actions">${wrongs.length?`<button class="btn primary" id="again">Viết lại ${wrongs.length} từ sai</button>`:''}${learnBtn(qs)}<button class="btn" id="restart">Làm lại tất cả</button></div></div>`;
       const a=$('#again');if(a)a.onclick=()=>{qs=shuffle(wrongs);wrongs=[];i=0;right=0;draw()};
-      $('#restart').onclick=()=>write();return}
+      bindLearnBtn(qs);$('#restart').onclick=()=>write();return}
     state=0;const w=qs[i];
     $('#stage').innerHTML=`
     <div class="progress"><span>${i+1} / ${qs.length}</span><div class="bar"><i style="width:${i*100/qs.length}%"></i></div><span>Đúng ${right}</span></div>

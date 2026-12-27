@@ -10,8 +10,8 @@ function flash(q){
       $('#stage').innerHTML=`<div class="card gold done">${ic('doll-cheer','done-doll')}<div class="score">${cards.length-unknown.length}/${cards.length}</div>
       <p>từ nhớ được trong lượt này</p><div class="actions">
       ${unknown.length?`<button class="btn primary big-l" id="again">🔁 Ôn lại ${unknown.length} từ chưa nhớ</button>`:''}
-      <button class="btn big-l" id="restart">↺ Học lại từ đầu</button></div></div>`;
-      const a=$('#again');if(a)a.onclick=()=>flash(shuffle(unknown));$('#restart').onclick=()=>flash();return}
+      ${learnBtn(cards)}<button class="btn big-l" id="restart">↺ Học lại từ đầu</button></div></div>`;
+      bindLearnBtn(cards);const a=$('#again');if(a)a.onclick=()=>flash(shuffle(unknown));$('#restart').onclick=()=>flash();return}
     const w=cards[i];flipped=false;busy=false;
     if(kinds[i]==='quiz')return drawQuiz(w);if(kinds[i]==='write')return drawWrite(w);
     keyHandler=flipKeys;

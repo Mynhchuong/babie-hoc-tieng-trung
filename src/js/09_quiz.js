@@ -5,9 +5,9 @@ function quiz(){
   const draw=()=>{
     if(i>=qs.length){
       keyHandler=null;celebrate();$('#stage').innerHTML=`<div class="card gold done">${ic('doll-cheer','done-doll')}<div class="score">${right}/${qs.length}</div><p>câu đúng</p>
-      <div class="actions">${wrongs.length?`<button class="btn primary" id="again">Làm lại ${wrongs.length} câu sai</button>`:''}<button class="btn" id="restart">Làm lại tất cả</button></div></div>`;
+      <div class="actions">${wrongs.length?`<button class="btn primary" id="again">Làm lại ${wrongs.length} câu sai</button>`:''}${learnBtn(qs)}<button class="btn" id="restart">Làm lại tất cả</button></div></div>`;
       const a=$('#again');if(a)a.onclick=()=>{qs=shuffle(wrongs);wrongs=[];i=0;right=0;draw()};
-      $('#restart').onclick=()=>quiz();return}
+      bindLearnBtn(qs);$('#restart').onclick=()=>quiz();return}
     locked=false;const w=qs[i];
     const okOpt=x=>x.id!==w.id&&x.vi!==w.vi&&x.hz!==w.hz;
     let others=shuffle(pool.filter(okOpt)).slice(0,3);
