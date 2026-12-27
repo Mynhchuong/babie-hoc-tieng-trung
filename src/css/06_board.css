@@ -42,6 +42,9 @@
 .btn.big-l{padding:12px 24px;font-size:16px}
 .tabs.modes .tab{display:flex;align-items:center;gap:8px;padding:10px 20px 9px 12px;font-size:16px}
 .tab-ic{width:32px;height:32px}
+/* điện thoại: 7 tab chế độ thành 1 hàng cuộn ngang (trước xuống 4 hàng, đẩy nút Nhớ/Chưa nhớ ra khỏi màn hình) */
+@media (max-width:760px){.tabs.modes{flex-wrap:nowrap;overflow-x:auto;scrollbar-width:none;padding:2px 2px 8px;margin:0 -2px;-webkit-overflow-scrolling:touch}.tabs.modes::-webkit-scrollbar{display:none}
+  .tabs.modes .tab{flex:0 0 auto;padding:7px 14px 6px 8px;font-size:14px;gap:5px}.tabs.modes .tab-ic{width:22px;height:22px}}
 header.top .btn,.studyhead .btn{font-size:15px}
 
 /* nghĩa Anh + Việt (S.lang) */

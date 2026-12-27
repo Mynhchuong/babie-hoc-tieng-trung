@@ -9,7 +9,7 @@ const planCur=()=>S.plan&&S.plan.d===today()?S.plan:null;
 const lessonOf=x=>x&&DATA.books[x.b]&&DATA.books[x.b].lessons.find(l=>l.n==x.n);
 // bài đang học: bài vừa học (S.last) nếu còn từ chưa học; không thì bài đầu tiên còn từ mới (ưu tiên sách đang chọn)
 function planLesson(){
-  const fresh=l=>(l._w||[]).some(w=>!inSrs(store.p[w.id]));
+  const fresh=l=>(l._w||[]).some(w=>!ALIAS[w.id]&&!inSrs(store.p[w.id]));   // từ trùng không bao giờ là từ mới (newWords bỏ qua) → bài chỉ còn từ trùng thì coi như xong
   const ll=S.last&&lessonOf(S.last);if(ll&&fresh(ll))return ll;
   for(const b of [DATA.books[S.book],...DATA.books.filter((_,i)=>i!==S.book)])for(const l of b.lessons)if(fresh(l))return l;
   return null;

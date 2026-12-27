@@ -141,6 +141,7 @@ function reviewStart(ids){   // ids: chỉ ôn trong bộ từ này (màn 📊)
   const list=shuffle(srsDueList(!!only).filter(inB)),isL=w=>store.p[w.id].s==='l',dk=w=>Math.floor((store.p[w.id].due-dayStart(0))/DAY_MS);
   const q=[...list.filter(isL).sort((a,b)=>store.p[a.id].due-store.p[b.id].due),...list.filter(w=>!isL(w)).sort((a,b)=>dk(a)-dk(b))].map(w=>w.id);
   q.pend=srsSoonList(!!only).filter(inB).map(w=>({id:w.id,due:store.p[w.id].due}));
+  q.scope=only?'trong bộ đã lọc':S.srsBook!==''&&DATA.books[S.srsBook]?esc(DATA.books[S.srsBook].short||DATA.books[S.srsBook].name):'';
   if(!q.length&&!q.pend.length){toast('Chưa có từ nào cần ôn ♡');return}
   const d=day(today());d.l=d.l||[];if(!d.l.includes('🔁 Ôn tập'))d.l.push('🔁 Ôn tập');
   view='study';gen++;deck=[];deckLessons=[];deckName='🔁 Ôn tập';mode='review';combo=0;
@@ -153,7 +154,7 @@ function review(queue){
   $('#app').innerHTML=`
   <div class="studyhead">
     <button class="btn" id="bBack">← Trang chủ</button>
-    ${ic('tiara','',"width:42px;height:42px")}<h2>🔁 Ôn tập</h2><span class="muted small" style="font-weight:600">${queue.length+queue.pend.length} từ · gộp mọi sách</span>
+    ${ic('tiara','',"width:42px;height:42px")}<h2>🔁 Ôn tập</h2><span class="muted small" style="font-weight:600">${queue.length+queue.pend.length} từ · ${queue.scope||'gộp mọi sách'}</span>
     <span class="timer" id="tmr">⏱ Hôm nay: ${fmt((LOG[today()]||{s:0}).s)}</span>
   </div>
   ${planBar()}
@@ -224,7 +225,7 @@ function review(queue){
       setTimeout(()=>{if(gen===my)draw()},300);
     };
     const doFlip=()=>{if(flipped)return;flipped=true;fc.classList.add('flip');sfx('flip');setTimeout(()=>speak(w.hz),250);
-      const lab=g=>{const n=srsNext(pp,g);return n.s==='l'?Math.max(1,Math.round((n.due-Date.now())/60e3))+' phút':fmtIv(n.iv)};
+      const lab=g=>{const n=srsNext(pp,g,true);return n.s==='l'?Math.max(1,Math.round((n.due-Date.now())/60e3))+' phút':fmtIv(n.iv)};
       $('#acts').innerHTML=[['Quên','no','✗'],['Khó','','…'],['Nhớ','yes','✓'],['Dễ','primary','★']].map(([t,c,i],g)=>
         `<button class="btn big ${c}" id="g${g}"><span class="i">${i}</span><b>${t}</b><small>${lab(g)}</small><kbd>${g+1}</kbd></button>`).join('');
       [0,1,2,3].forEach(g=>$('#g'+g).onclick=()=>grade(g))};

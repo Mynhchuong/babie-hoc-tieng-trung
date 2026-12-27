@@ -63,6 +63,7 @@ table.list .py{font-size:16px;margin:0;color:var(--hot)}
 .vi-ed.edited{background:#fff3f9;border-color:#ffa6d1}
 .pill{display:inline-block;font-size:11px;padding:2px 10px;border-radius:99px;font-family:var(--fun);font-weight:800;color:#fff;background:linear-gradient(180deg,#8be66f,#2fb12b)}
 .pill.r{background:linear-gradient(180deg,#ff8a8a,#d1222e)}
+.pill.mix{background:linear-gradient(180deg,#c9a2ff,#8a4fe0)}
 
 
 

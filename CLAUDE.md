@@ -72,6 +72,7 @@ Biến toàn cục (script thường, không module): `DATA` (thay `/*__DATA__*/
 - `study()` → tabs + tùy chọn (⚙️: mặt trước Hán/Việt, hiện pinyin, trộn, âm thanh) + `#stage` + búp bê. Gọi `flash/quiz/write/list`.
 - **Quy tắc timer**: mọi `setTimeout` vẽ lại màn hình phải kiểm tra `gen===my` (gen tăng mỗi lần `home()`/`study()`), nếu không đổi chế độ sẽ bị vẽ đè.
 - Phím tắt qua `keyHandler` (global keydown bỏ qua INPUT trừ Enter; bỏ qua ô sửa nghĩa).
+- **Tab Trắc nghiệm / Viết pinyin đã ẩn** (12/2026, Ken ít dùng): trộn vào Thẻ ghi nhớ (`mixKind` ở 08_flash.js) — từ chưa học luôn là thẻ lật, từ đã học ⅓ lật · ⅓ trắc nghiệm · ⅓ gõ pinyin; ô ⚙️ "Xen trắc nghiệm / gõ pinyin" (`S.mix`). Hàm `quiz()`/`write()` vẫn còn (mở bằng `mode='quiz';study()`); bản test đặt `S.mix=false` mặc định.
 - Thẻ ghi nhớ: mặt trước **im lặng**, chỉ đọc (speechSynthesis zh-TW) **khi lật** ra mặt sau — yêu cầu của Ken.
 - Pinyin **ẩn mặc định** (chỉ hiện khi lật / sau khi trả lời).
 
@@ -181,6 +182,8 @@ Biến toàn cục (script thường, không module): `DATA` (thay `/*__DATA__*/
 ## Vào lại bài đã học dở (sửa lỗi 16/12/2026)
 - Lỗi Ken báo: học 11 từ của 1 bài, thoát ra vào lại thì thẻ ghi nhớ bắt học lại cả bài từ thẻ 1 (tiến độ vẫn lưu, chỉ không dùng); thẻ bài còn ghi "thuộc 0%" (luật mới: phải nhớ lại ở Ôn tập mới thuộc) → tưởng mất tiến độ.
 - Sửa (`07_study.js`): `openDeck(words,name,lessons,ask)` — `ask=true` CHỈ khi người học tự bấm thẻ bài / "Ôn các bài đã chọn"; khi đó nếu bài đã có từ trong sổ ôn thì `pickScreen()` hỏi: ▶ Học tiếp N từ chưa học (Enter) · 🔁 Ôn lại các từ đã học · ↺ Học lại cả bài. `deckPick` ('new'/'studied'/'all') giữ suốt lúc ở trong bài (đổi Thẻ/Trắc nghiệm/Viết/Nghe không hỏi lại); `order()` lấy `deckView()`. App tự mở bộ thẻ (Học hôm nay, Luyện nghe từ đã thuộc, 📊, TOCFL…) → `deckPick='all'`, không hỏi.
+- `deckSub` = danh sách CHỐT lúc chọn Học tiếp / Ôn lại (`deckView()` trả về nó) — đừng lọc lại theo `inSrs` mỗi lần, vì học xong từ mới chúng thành "đã học" → "Học lại từ đầu" ra 0/0 (lỗi sửa 26/12/2026).
+- Đồng bộ: `SYNC.extra` giữ phần máy khác đã gộp lúc đẩy mà máy này chưa nhận; mọi lần đẩy sau đều gộp kèm (trước đây lần đẩy thứ 2 trong phiên đè mất). `syncSoon` phải chịu được `SYNC` chưa nạp (save() lúc khởi động).
 - Thẻ bài ở trang chủ: "đã học N/M · thuộc X%" + thanh 2 màu (xanh đậm = thuộc, xanh nhạt `.bar>i.lrn` = đã học chờ ôn).
 
 ## Việc còn mở

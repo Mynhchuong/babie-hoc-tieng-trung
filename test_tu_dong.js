@@ -2,7 +2,8 @@
 const {chromium}=require('playwright');
 // Test chạy trên BẢN SAO của dist đã tắt cấu hình thật (thi đua Firebase, địa chỉ tự cập nhật) để không gọi mạng thật / không hiện bảng "Bạn là ai?"
 const _html=require('fs').readFileSync(require('path').resolve(__dirname,'dist/On_Tieng_Trung.html'),'utf8')
-  .replace(/const DUEL = \{[^}]*\};/,"const DUEL = {url:'',room:''};").replace(/let UPDATE_URL = "[^"]*";/,'let UPDATE_URL = "";');
+  .replace(/const DUEL = \{[^}]*\};/,"const DUEL = {url:'',room:''};").replace(/let UPDATE_URL = "[^"]*";/,'let UPDATE_URL = "";')
+  .replace('const S=store.s; // settings','const S=store.s;if(S.mix===undefined)S.mix=false; // settings');   // test thẻ lật cần thẻ cố định → tắt xen kẽ; test "Xen kẽ" bật lại riêng
 require('fs').writeFileSync(require('path').resolve(__dirname,'dist/_test.html'),_html);
 const url='file://'+require('path').resolve(__dirname,'dist/_test.html');
 // bản sao riêng cho test đồng bộ: trỏ tới Firebase GIẢ (route fakeFb bên dưới trả lời thay)
@@ -57,7 +58,7 @@ await p.keyboard.press('s');ok('Phím S bỏ đánh dấu',!await p.$eval('#st',
 // flip by tap
 await p.click('#fc .face.front');await p.waitForTimeout(500);ok('Bấm vào thẻ để lật',await p.$eval('#fc',e=>e.classList.contains('flip')));
 // --- quiz full run correct
-await p.click('[data-m=quiz]');await p.waitForTimeout(300);
+await p.evaluate(()=>{mode='quiz';study()});await p.waitForTimeout(300);
 const qn=await p.evaluate(()=>deck.length);
 for(let i=0;i<qn;i++){
   const idx=await p.evaluate(()=>{const h=document.querySelector('.board .big-hz').textContent;const w=ALL.find(x=>x.hz===h&&deck.includes(x));return [...document.querySelectorAll('.choice')].findIndex(c=>c.querySelector('span:last-child').firstChild.textContent===w.vi)});
@@ -70,7 +71,7 @@ ok('Trắc nghiệm: trả lời đúng hết → điểm tối đa',(await p.te
 const dup=await p.evaluate(()=>{let c=0;for(const w of ALL){const same=ALL.filter(x=>x.vi===w.vi&&x.hz!==w.hz);if(same.length)c++}return c});
 ok('Từ khác chữ Hán nhưng trùng nghĩa (có thể gây nhầm trong trắc nghiệm)',true,dup+' từ (trắc nghiệm đã loại trùng nghĩa khỏi đáp án nhiễu)');
 // --- write full run
-await p.click('[data-m=write]');await p.waitForTimeout(300);
+await p.evaluate(()=>{mode='write';study()});await p.waitForTimeout(300);
 for(let i=0;i<qn;i++){
   const py=await p.evaluate(()=>{const h=document.querySelector('.board .big-hz').textContent;return ALL.find(x=>x.hz===h&&deck.includes(x)).py.split('/')[0]});
   await p.fill('#ans',py.normalize('NFD').replace(/[̀-ͯ]/g,''));await p.keyboard.press('Enter');await p.waitForTimeout(450);await p.keyboard.press('Enter');await p.waitForTimeout(60);
@@ -87,9 +88,9 @@ await p.fill('#q','');await p.waitForTimeout(100);
 // --- mode switch mid-animation (stale timer)
 await p.click('[data-m=flash]');await p.waitForTimeout(300);await p.keyboard.press('2');await p.click('[data-m=list]');await p.waitForTimeout(600);
 ok('Đổi chế độ khi thẻ đang bay: không bị nhảy lại thẻ',!!await p.$('table.list'));
-await p.click('[data-m=quiz]');await p.waitForTimeout(200);
+await p.evaluate(()=>{mode='quiz';study()});await p.waitForTimeout(200);
 const idx0=await p.evaluate(()=>{const h=document.querySelector('.board .big-hz').textContent;const w=ALL.find(x=>x.hz===h&&deck.includes(x));return [...document.querySelectorAll('.choice')].findIndex(c=>c.querySelector('span:last-child').firstChild.textContent===w.vi)});
-await p.keyboard.press(String(idx0+1));await p.click('[data-m=write]');await p.waitForTimeout(1100);
+await p.keyboard.press(String(idx0+1));await p.evaluate(()=>{mode='write';study()});await p.waitForTimeout(1100);
 ok('Đổi chế độ khi trắc nghiệm đang tự chuyển câu',!!await p.$('#ans'));
 // --- home features
 await p.click('#bBack');await p.waitForTimeout(400);
@@ -108,7 +109,7 @@ await p.click('#bBack');
 // front = vi
 await p.click('.lesson >> nth=2');await p.click('#bOpt');await p.click('[data-f=vi]');await p.waitForTimeout(300);
 ok('Mặt trước tiếng Việt',!!await p.$('#fc .face.front .vi'));
-await p.click('[data-m=quiz]');ok('Trắc nghiệm Việt→Hán: đáp án là chữ Hán',!!await p.$('.choice.hzc'));
+await p.evaluate(()=>{mode='quiz';study()});ok('Trắc nghiệm Việt→Hán: đáp án là chữ Hán',!!await p.$('.choice.hzc'));
 await p.click('[data-f=hz]');
 // reload persistence
 const known1=await p.evaluate(()=>ALL.filter(w=>inSrs(store.p[w.id])).length);
@@ -179,7 +180,7 @@ await p.evaluate(()=>{S.tf={b:'',l:'',t:'',st:'',q:''};UNI.slice(0,10).concat(de
  await p.click('[data-pk=new]');await p.waitForTimeout(250);
  const a=await p.evaluate(()=>({len:deckView().length,allNew:deckView().every(w=>!inSrs(store.p[w.id])),card:document.querySelector('.progress span').textContent}));
  ok('Học tiếp: chỉ ra từ chưa học, bắt đầu đúng chỗ',a.allNew&&a.len===l0.n-l0.st&&a.card.includes('/ '+(l0.n-l0.st)),JSON.stringify(a));
- await p.click('[data-m=quiz]');await p.waitForTimeout(250);ok('Đổi chế độ trong bài: không hỏi lại, giữ bộ đã chọn',!await p.$('.card.pick')&&await p.evaluate(()=>deckPick==='new'));
+ await p.evaluate(()=>{mode='quiz';study()});await p.waitForTimeout(250);ok('Đổi chế độ trong bài: không hỏi lại, giữ bộ đã chọn',!await p.$('.card.pick')&&await p.evaluate(()=>deckPick==='new'));
  await p.click('#bBack');await p.waitForTimeout(200);
  ok('Thẻ bài ở trang chủ hiện "đã học N/M" (không chỉ "thuộc 0%")',(await p.textContent('.lesson >> nth=4')).includes('đã học'));
  await p.evaluate(()=>{S.book=0;home()});await p.waitForTimeout(150)}
@@ -201,7 +202,7 @@ await p.evaluate(()=>{S.tf={b:'',l:'',t:'',st:'',q:''};UNI.slice(0,10).concat(de
  ok('Xoá từ nối với sách khỏi bộ: tiến độ của từ trong sách vẫn còn',await p.evaluate(()=>{const bw=UNI.find(w=>!w.custom&&w.hz==='學生');return !!P(bw.id).k&&!ALIAS.ctestdup}));
  await p.evaluate(()=>{document.querySelectorAll('.modal').forEach(m=>m.remove());home()});await p.waitForTimeout(200);
  await p.click('.lesson.my');await p.waitForTimeout(300);
- ok('Bấm bộ từ → học như 1 bài (thẻ/trắc nghiệm/viết/nghe)',await p.evaluate(()=>view==='study'&&deck.length===3&&deckName.includes('Từ lớp cô Lâm'))&&!!await p.$('[data-m=quiz]'));
+ ok('Bấm bộ từ → học như 1 bài (thẻ/trắc nghiệm/viết/nghe)',await p.evaluate(()=>view==='study'&&deck.length===3&&deckName.includes('Từ lớp cô Lâm'))&&!!await p.$('[data-m=listen]'));
  const mg=await p.evaluate(()=>{const o=JSON.parse(JSON.stringify(store));o.decks=[];o.cw=[];const r=mergeStores(o,store,true);return {d:r.m.decks.length,c:r.m.cw.length}});
  ok('Đồng bộ/khôi phục: gộp được bộ từ riêng + từ của bộ',mg.d===1&&mg.c===3,JSON.stringify(mg));
  await p.evaluate(()=>{deckDelete(MYB.lessons[0].dk);home()});await p.waitForTimeout(200);
@@ -709,4 +710,46 @@ const overlap=await m.evaluate(()=>{const a=document.querySelector('#mascot').ge
 ok('Điện thoại: búp bê không che nút',!overlap);
 const hscroll=await m.evaluate(()=>document.documentElement.scrollWidth>innerWidth+1);ok('Điện thoại: không bị tràn ngang',!hscroll);
 ok('Điện thoại: không lỗi JS',merrs.length===0,merrs.join('|'));
+ok('Điện thoại: nút Chưa nhớ / Nhớ rồi nằm trong màn hình (tab chế độ 1 hàng cuộn ngang)',await m.evaluate(()=>{const y=document.querySelector('#yes').getBoundingClientRect();return y.bottom<=innerHeight}));
+// --- các lỗi sửa 26/12/2026
+{const c=await b.newContext({viewport:{width:1300,height:850}}),q=await c.newPage(),qe=[];q.on('pageerror',e=>qe.push(e.message));
+await q.goto(url);await q.waitForTimeout(400);
+await q.click('.lesson >> nth=0');await q.waitForTimeout(300);for(let i=0;i<3;i++){await q.keyboard.press('2');await q.waitForTimeout(340)}
+await q.click('#bBack');await q.waitForTimeout(200);await q.click('.lesson >> nth=0');await q.waitForTimeout(300);await q.click('[data-pk=new]');await q.waitForTimeout(300);
+const nn=await q.evaluate(()=>deckView().length);for(let i=0;i<nn;i++){await q.keyboard.press('2');await q.waitForTimeout(340)}
+await q.waitForTimeout(300);await q.click('#restart');await q.waitForTimeout(300);
+ok('Học tiếp từ chưa học → xong → "Học lại từ đầu": vẫn đủ các từ đó (trước đây ra 0/0)',(await q.textContent('.progress span'))===`Thẻ 1 / ${nn}`,await q.textContent('.progress span').catch(()=>'-'));
+await q.evaluate(()=>{mode='quiz';study()});await q.waitForTimeout(300);ok('…đổi sang Trắc nghiệm cũng đủ từ',(await q.textContent('.progress span')).includes(`/ ${nn}`));
+await q.evaluate(()=>{home();deckCreate('A');deckCreate('B');S.book=MY_BI;home()});await q.click('.lesson >> nth=1 >> .chk');await q.waitForTimeout(200);
+await q.evaluate(()=>{deckDelete(MYB.lessons[1].dk);home()});ok('Xoá bộ từ đang được chọn: trang chủ vẫn hiện (trước đây trắng trang)',(await q.$$('.lesson')).length>=1&&await q.evaluate(()=>sel.size===0));
+ok('Nút Quên/Khó/Nhớ/Dễ hiện số cố định (không lệch ngẫu nhiên)',await q.evaluate(()=>{const c={s:'r',iv:10,ef:2.5,due:Date.now()-1,rp:3,lp:0,ls:0};return new Set(Array.from({length:20},()=>srsNext(c,2,true).iv)).size===1}));
+ok('save() lúc khởi động khi đã chọn "mình là ai" không làm lỗi (SYNC chưa nạp)',await q.evaluate(()=>{const o=SYNC;SYNC=undefined;try{syncSoon();return true}catch(e){return false}finally{SYNC=o}}));
+await q.evaluate(()=>{S.book=1;home()});await q.click('.lesson >> nth=0');await q.waitForTimeout(300);await q.click('[data-m=ex]');await q.waitForTimeout(300);
+const ec=q.locator('.card.ex').filter({has:q.locator('.ex-q:not(.so)')}).first(),eqn=await ec.locator('.ex-q').count();
+for(let i=0;i<eqn;i++)await ec.locator('.ex-q').nth(i).locator('.ex-b').first().click();
+await ec.locator('[data-redo]').click();await q.waitForTimeout(200);
+ok('Bài tập: làm xong có nút "Làm lại bài này", bấm thì làm lại được',await q.locator('.card.ex').first().evaluate(el=>el.querySelectorAll('.ex-q').length>0&&[...el.querySelectorAll('.ex-q')].every(x=>!x.dataset.done)));
+ok('Các lỗi sửa 26/12: không lỗi JS',qe.length===0,qe.join('|'));await c.close()}
+// --- Xen kẽ trắc nghiệm / gõ pinyin trong Thẻ ghi nhớ (tab riêng đã ẩn)
+{const c=await b.newContext({viewport:{width:1300,height:850}}),q=await c.newPage(),qe=[];q.on('pageerror',e=>qe.push(e.message));
+await q.goto(url);await q.waitForTimeout(400);
+ok('Bài học: không còn tab Trắc nghiệm / Viết pinyin',await q.evaluate(()=>{openDeck(DATA.books[0].lessons[1]._w,'x',[DATA.books[0].lessons[1]]);return !document.querySelector('[data-m=quiz]')&&!document.querySelector('[data-m=write]')&&!!document.querySelector('[data-m=listen]')}));
+await q.evaluate(()=>{S.mix=true;study()});
+ok('Từ chưa học lần nào: luôn là thẻ lật',await q.evaluate(()=>deck.every(w=>mixKind(w)==='flip')));
+await q.evaluate(()=>{deck.forEach(w=>srsPractice(w.id,true,'flash'));save()});
+const ks=await q.evaluate(()=>{const c={};for(let i=0;i<300;i++){const k=mixKind(deck[i%deck.length]);c[k]=(c[k]||0)+1}return c});
+ok('Từ đã học: trộn đủ 3 kiểu lật / trắc nghiệm / gõ pinyin',ks.flip>50&&ks.quiz>50&&ks.write>50,JSON.stringify(ks));
+await q.evaluate(()=>{deckPick='all';deckSub=null;mode='flash';study()});await q.waitForTimeout(200);
+const n2=await q.evaluate(()=>deck.length);let seen={flip:0,quiz:0,write:0};
+for(let i=0;i<n2;i++){const k=await q.evaluate(()=>document.querySelector('#fc')?'flip':document.querySelector('.choice')?'quiz':document.querySelector('#ans')?'write':'?');seen[k]=(seen[k]||0)+1;
+  if(k==='flip'){await q.keyboard.press('2');await q.waitForTimeout(340)}
+  else if(k==='quiz'){await q.keyboard.press('1');await q.waitForTimeout(80);await q.keyboard.press('Enter');await q.waitForTimeout(120)}
+  else if(k==='write'){const py=await q.evaluate(()=>{const h=document.querySelector('.board .big-hz').textContent;return deck.find(x=>x.hz===h).py.split('/')[0]});
+    await q.fill('#ans',py.normalize('NFD').replace(/[̀-ͯ]/g,''));await q.keyboard.press('Enter');await q.waitForTimeout(450);await q.keyboard.press('Enter');await q.waitForTimeout(120)}
+  else break}
+await q.waitForTimeout(300);
+ok('Chạy hết bài có xen kẽ → màn tổng kết, có cả câu trắc nghiệm/gõ pinyin',!!await q.$('.done')&&seen.quiz+seen.write>0,JSON.stringify(seen)+' '+(await q.textContent('.done .score').catch(()=>'-')));
+ok('Câu xen kẽ được ghi vào báo cáo theo kiểu Trắc nghiệm / Viết',await q.evaluate(()=>{const m=LOG[today()].m||{};return (m.quiz||m.quizv||[0,0])[0]+(m.write||[0,0])[0]>0}));
+await q.evaluate(()=>{S.mix=false;study()});ok('Tắt "Xen trắc nghiệm / gõ pinyin" → toàn thẻ lật',await q.evaluate(()=>deck.every(w=>mixKind(w)==='flip'))&&!!await q.$('#fc'));
+ok('Xen kẽ: không lỗi JS',qe.length===0,qe.join('|'));await c.close()}
 console.log(results.join('\n'));await b.close();})();

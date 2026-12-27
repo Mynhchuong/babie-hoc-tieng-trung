@@ -3,7 +3,7 @@ function home(){
   if(view==='study')setTimeout(()=>sendReport(true),300);
   if(view==='study')window.scrollTo(0,0);
   view='home';gen++;PLAN_ON=false;save();if(typeof syncAdoptOnHome==='function')setTimeout(syncAdoptOnHome,0);
-  const b=DATA.books[S.book];
+  if(!DATA.books[S.book])S.book=0;const b=DATA.books[S.book];
   const stars=UNI.filter(w=>P(w.id).st).length, hard=weakWords().length, knownN=UNI.filter(w=>P(w.id).k).length;
   const td=LOG[today()]||{s:0,a:0},pct=Math.min(100,Math.round(td.s*100/(S.goal*60)));
   const st=streak(),days=studied(),total=Object.values(LOG).reduce((x,d)=>x+d.s,0),known=UNI.filter(w=>P(w.id).k).length;
@@ -113,7 +113,7 @@ function showSettings(){
   <div class="field" style="margin-top:10px">✨ "Học hôm nay": mỗi ngày học <input type="number" id="newPer" min="1" max="30" value="${S.newPer}"> từ mới</div>
   <div class="field" style="margin-top:12px">🔊 Giọng đọc: <select id="vSel"></select> <button class="btn" id="vTry">▶ Nghe thử</button></div>
   <div class="muted small">Mặc định tự chọn giọng nam tiếng Đài Loan nếu máy có (Windows: Zhiwei · Edge: YunJhe · Mac: Eddy, Reed…).</div>
-  <div class="field" style="margin-top:10px">📚 Đã học sẵn: sách <select id="preBk">${DATA.books.map((x,i)=>`<option value="${i}">${esc(x.name)}</option>`).join('')}</select> tới bài <select id="preLs"></select> <button class="btn" id="preGo">Đánh dấu</button></div>
+  <div class="field" style="margin-top:10px">📚 Đã học sẵn: sách <select id="preBk">${DATA.books.map((x,i)=>x.my?'':`<option value="${i}">${esc(x.name)}</option>`).join('')}</select> tới bài <select id="preLs"></select> <button class="btn" id="preGo">Đánh dấu</button></div>
   <div class="muted small">Dùng khi đã tự học ngoài app: từ trong các bài đó được đánh dấu "đã thuộc" và đưa dần vào lịch ôn. Không tính vào điểm thi đua.</div>
   <h3 class="set-h">⏰ Nhắc học trên máy tính</h3>
   <div class="note">Máy tự chào trong ngày (T2–T6: <b>10:30</b> sáng, <b>12:00</b> trưa, <b>13:40</b> chiều, <b>18:00</b> lúc về — im lặng, chỉ hiện chữ) và <b>22:00</b> nhắc học tiếng Trung (nút <b>"Học ngay"</b> mở trang này 🎀). Mỗi mốc chỉ hiện <b>1 lần</b>, không nhắc đi nhắc lại.<br>
@@ -171,6 +171,6 @@ function showSettings(){
   $('#rs').onchange=e=>{const f=e.target.files[0];if(!f)return;f.text().then(t=>{try{const o=JSON.parse(t);if(!o.p||!o.s)throw 0;
     const r=mergeStores(store,o);toast('Đã khôi phục, đang tải lại…');setTimeout(()=>replaceStoreAndReload(JSON.stringify(r.m)),800)}catch(x){toast('File không đúng định dạng')}})};
 }
-function selLessons(){const out=[];sel.forEach(k=>{const [bi,n]=k.split(':');out.push(DATA.books[bi].lessons.find(x=>x.n==n))});return out}
-function selWords(){const out=[];sel.forEach(k=>{const [bi,n]=k.split(':');const l=DATA.books[bi].lessons.find(x=>x.n==n);out.push(...l._w)});return out}
+function selLessons(){const out=[];sel.forEach(k=>{const [bi,n]=k.split(':'),l=DATA.books[bi]&&DATA.books[bi].lessons.find(x=>x.n==n);if(l)out.push(l);else sel.delete(k)});return out}
+function selWords(){return selLessons().flatMap(l=>l._w||[])}
 

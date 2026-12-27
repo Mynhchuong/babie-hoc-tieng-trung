@@ -6,7 +6,7 @@
      (trình duyệt mới trống không bao giờ đè mất dữ liệu trên mạng).
    • Lưu: gom 15 giây rồi đẩy; trước khi đẩy đọc mốc "at" (vài byte) — máy khác vừa đẩy thì tải bản đó gộp vào rồi mới đẩy.
    • Cần Rules cho nhánh sync (xem huong_dan_dong_bo.md). var/function: save() gọi syncSoon() lúc khởi động trước khi file này nạp. */
-var SYNC={ready:false,busy:false,t:null,seenAt:0,at:0,err:'',pending:false};
+var SYNC={ready:false,busy:false,t:null,seenAt:0,at:0,err:'',pending:false,extra:null};   // extra: phần của máy khác đã gộp lúc đẩy nhưng máy này chưa nhận (chưa về trang chủ) → các lần đẩy sau vẫn phải kèm, không thì đè mất
 function syncOn(){return !!(DUEL.url&&DUEL.room&&S.who&&S.syncOn!==false)}
 function syncUrl(sub){return `${DUEL.url.replace(/\/+$/,'')}/sync/${DUEL.room}/${S.who}${sub||''}.json`}
 function syncDev(){try{let d=localStorage.getItem(KEY+'_dev');if(!d){d=Math.random().toString(36).slice(2,10);localStorage.setItem(KEY+'_dev',d)}return d}catch(e){return 'x'}}
@@ -27,7 +27,7 @@ async function syncPull(){
         replaceStoreAndReload(JSON.stringify(r.m));return;
       }
     }
-    SYNC.ready=true;SYNC.err='';SYNC.busy=false;syncSoon(800);renderSync();
+    SYNC.ready=true;SYNC.err='';SYNC.busy=false;SYNC.extra=null;syncSoon(800);renderSync();
   }catch(e){SYNC.busy=false;SYNC.err=syncErrMsg(e);renderSync();setTimeout(syncPull,/401|403/.test(String(e))?10*60e3:60e3)}
 }
 // đẩy lên (sau khi đã gộp bản mới nhất trên mạng)
@@ -35,10 +35,10 @@ async function syncPush(){
   if(!syncOn()||!SYNC.ready||noSave||!rankOf(store))return;
   if(SYNC.busy){SYNC.pending=true;return}SYNC.busy=true;
   try{
-    let raw=JSON.stringify(store);
+    let raw=JSON.stringify(SYNC.extra?mergeStores(store,SYNC.extra).m:store);
     const ra=await fetch(syncUrl('/at'),{cache:'no-store'});if(!ra.ok)throw new Error('HTTP '+ra.status);const at=await ra.json();
     if(at&&at!==SYNC.seenAt&&at!==SYNC.at){   // máy khác vừa đẩy → gộp bản đó vào (máy này nhận đủ khi mở lại / về trang chủ)
-      const rem=await syncGet();if(rem){const r=mergeStores(store,JSON.parse(rem.raw));raw=JSON.stringify(r.m);SYNC.seenAt=rem.at||0;if(r.add>0)SYNC.otherNew=true}
+      const rem=await syncGet();if(rem){const r=mergeStores(JSON.parse(raw),JSON.parse(rem.raw));raw=JSON.stringify(r.m);SYNC.seenAt=rem.at||0;if(r.add>0){SYNC.otherNew=true;SYNC.extra=r.m}}
     }
     const now=Date.now(),body=JSON.stringify({raw,at:now,dev:syncDev(),ver:APP_VER});
     const rp=await fetch(syncUrl(),{method:'PUT',body});if(!rp.ok)throw new Error('HTTP '+rp.status);
@@ -47,7 +47,8 @@ async function syncPush(){
   SYNC.busy=false;renderSync();
   if(SYNC.pending){SYNC.pending=false;syncSoon(1500)}
 }
-function syncSoon(ms){if(!syncOn()||!SYNC.ready)return;clearTimeout(SYNC.t);SYNC.t=setTimeout(syncPush,ms===undefined?15000:ms)}
+function syncSoon(ms){if(!syncOn()||!SYNC||!SYNC.ready)return;   // !SYNC: save() lúc khởi động (chuyển đổi dữ liệu 1 lần) chạy trước khi file này nạp — trước đây làm trắng cả app
+  clearTimeout(SYNC.t);SYNC.t=setTimeout(syncPush,ms===undefined?15000:ms)}
 function syncStart(){SYNC.ready=false;SYNC.seenAt=0;SYNC.at=0;if(syncOn())syncPull();else renderSync()}
 document.addEventListener('visibilitychange',()=>{if(document.hidden&&SYNC.ready)syncSoon(0)});
 // máy khác có tiến độ mới (phát hiện lúc đẩy) → về trang chủ thì nhận luôn

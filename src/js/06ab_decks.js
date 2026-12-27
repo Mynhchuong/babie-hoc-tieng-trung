@@ -18,7 +18,8 @@ const deckOf=dk=>MYB.lessons.find(l=>l.dk===dk);
 function deckCreate(name){const d={id:'d'+Date.now().toString(36),name:(name||'').trim()||'Bộ từ mới',t:Date.now()};store.decks.push(d);myLessons();save();return deckOf(d.id)}
 function deckDelete(dk){
   (store.cw||[]).filter(c=>c.dk===dk).forEach(c=>cwDelete(c.id));
-  store.decks=store.decks.filter(d=>d.id!==dk);MYB.lessons=MYB.lessons.filter(l=>l.dk!==dk);myLessons();save();
+  store.decks=store.decks.filter(d=>d.id!==dk);[...sel].forEach(k=>{if(k.startsWith(MY_BI+':'))sel.delete(k)});   // số bài của các bộ đánh lại → bỏ chọn bộ riêng
+  MYB.lessons=MYB.lessons.filter(l=>l.dk!==dk);myLessons();save();
 }
 
 // ---- dán cả danh sách: mỗi dòng 1 từ. Nhận: "漢字<Tab>pinyin<Tab>nghĩa", "漢字 | nghĩa", "漢字 (pinyin)<Tab>nghĩa" (Quizlet / bản tải của app), "漢字 nghĩa"…
@@ -65,7 +66,7 @@ function deckManage(dk){
       <div class="row" style="gap:8px;margin-top:8px"><button class="btn primary" id="dkSave" ${ok.length?'':'disabled'}>💾 Lưu ${ok.length} từ vào bộ</button>${rows.length>ok.length?`<span class="muted small">${rows.length-ok.length} dòng thiếu pinyin/nghĩa sẽ bỏ qua — sửa trong ô dán rồi xem trước lại.</span>`:''}</div>`
       :'<p class="muted small">Không thấy dòng nào có chữ Hán.</p>';
     const sv=$('#dkSave');if(sv)sv.onclick=()=>{let n=0;const have=new Set(ws().map(w=>w.hz));
-      ok.forEach((r,i)=>{if(have.has(r.hz))return;const c={id:'c'+Date.now().toString(36)+i,hz:r.hz,py:r.py,vi:r.vi||r.en,en:r.en,b:MY_ID,dk};store.cw.push(c);cwLoad(c);n++});
+      ok.forEach((r,i)=>{if(have.has(r.hz))return;have.add(r.hz);const c={id:'c'+Date.now().toString(36)+i,hz:r.hz,py:r.py,vi:r.vi||r.en,en:r.en,b:MY_ID,dk};store.cw.push(c);cwLoad(c);n++});
       save();toast(plain(`Đã thêm ${n} từ vào bộ ♥`));m.remove();deckManage(dk)}};
   m.querySelectorAll('[data-dkdel]').forEach(x=>x.onclick=()=>{cwDelete(x.dataset.dkdel);m.remove();deckManage(dk)});
   $('#dkDel').onclick=()=>{if(confirm(`Xoá bộ "${l.title}" và ${ws().length} từ trong đó? (tiến độ học các từ này cũng mất)`)){deckDelete(dk);m.remove();home()}};

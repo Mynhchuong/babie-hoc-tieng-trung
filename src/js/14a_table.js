@@ -27,7 +27,7 @@ function vocabTable(){
   view='table';gen++;PLAN_ON=false;if('speechSynthesis' in window)speechSynthesis.cancel();window.scrollTo(0,0);
   const f=S.tf=S.tf||{b:'',l:'',t:'',st:'',q:''},sort=S.tfSort||['les',1];
   let rows=tfRows();rows.sort((a,b)=>{const x=tfSortKey(a,sort[0]),y=tfSortKey(b,sort[0]);return (x<y?-1:x>y?1:0)*sort[1]});
-  const bk=f.b!==''?DATA.books[+f.b]:null,due=rows.filter(w=>isDue(store.p[w.id])||srsSoonList(true).includes(w)).length,nw=newWords(rows,Infinity).length;
+  const bk=f.b!==''?DATA.books[+f.b]:null,soonS=new Set(srsSoonList(true)),due=rows.filter(w=>isDue(store.p[w.id])||soonS.has(w)).length,nw=newWords(rows,Infinity).length;
   const cnt=k=>rows.filter(w=>wStatus(w)===k||(k==='learn'&&wStatus(w)==='relearn')).length;
   const opt=(v,t,cur)=>`<option value="${v}" ${String(cur)===String(v)?'selected':''}>${t}</option>`;
   $('#app').innerHTML=`

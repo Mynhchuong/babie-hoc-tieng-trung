@@ -60,18 +60,24 @@ function exercise(list,host){
   const xp=root.querySelector('#exPy'),xv=root.querySelector('#exVi');
   if(xp)xp.onchange=e=>{S.rdPy=e.target.checked;save();all.classList.toggle('py',S.rdPy)};
   if(xv)xv.onchange=e=>{S.rdVi=e.target.checked;save();all.classList.toggle('vi',S.rdVi)};
-  all.querySelectorAll('audio').forEach(a=>{
+  const bindAudio=el=>el.querySelectorAll('audio').forEach(a=>{
     a.addEventListener('error',e=>{if(e.target===a.lastElementChild){a.hidden=true;a.parentNode.querySelector('.noaud').hidden=false}},true);
     a.addEventListener('play',()=>{if('speechSynthesis' in window)speechSynthesis.cancel();all.querySelectorAll('audio').forEach(o=>{if(o!==a)o.pause()})})});
+  bindAudio(all);
   const finish=(card,e)=>{
     const qs=[...card.querySelectorAll('.ex-q')];if(qs.some(q=>!q.dataset.done))return;
     const s=qs.filter(q=>q.dataset.ok==='1').length,n=qs.length,old=done[e.id];
     done[e.id]={s:old?Math.max(old.s,s):s,n,t:Date.now()};save();
     const sc=card.querySelector('[data-sc]');sc.hidden=false;sc.textContent=`đúng ${done[e.id].s}/${n}`;sc.classList.toggle('r',done[e.id].s!==n);
-    card.querySelector('[data-sum]').innerHTML=`<div class="feedback ${s===n?'ok':'bad'}">${s===n?'Giỏi quá! ':''}Lần này đúng ${s}/${n}${s===n?'':' — nghe lại và thử lại nha'}.</div>`;
+    card.querySelector('[data-sum]').innerHTML=`<div class="feedback ${s===n?'ok':'bad'}">${s===n?'Giỏi quá! ':''}Lần này đúng ${s}/${n}${s===n?'':' — nghe lại và thử lại nha'}. <button class="btn" data-redo>↺ Làm lại bài này</button></div>`;
+    card.querySelector('[data-redo]').onclick=()=>redo(card);
     if(s===n){sfx('win')}
   };
-  all.querySelectorAll('.card.ex').forEach(card=>{
+  // làm lại 1 bài: vẽ lại riêng thẻ đó (điểm cao nhất vẫn giữ)
+  const redo=card=>{const idx=+card.dataset.ex,{e}=items[idx],t=document.createElement('div');
+    t.innerHTML=`<div class="card ex" data-ex="${idx}">${hd(e,+card.querySelector('.ex-no').textContent-1)}${body(e,idx)}<div class="ex-sum" data-sum></div>${e.kind==='theo'?'':script(e)}</div>`;
+    const nc=t.firstElementChild;card.replaceWith(nc);bindCard(nc);bindAudio(nc);nc.scrollIntoView({block:'nearest'})};
+  const bindCard=card=>{
     const idx=+card.dataset.ex,{e}=items[idx];
     if(e.kind==='chon'||e.kind==='tone'){
       card.querySelectorAll('.ex-q').forEach(q=>{const it=e.items[+q.dataset.j];
@@ -98,5 +104,6 @@ function exercise(list,host){
       card.querySelectorAll('.rl[data-j]').forEach(el=>el.onclick=()=>{
         all.querySelectorAll('audio').forEach(a=>a.pause());el.classList.toggle('open');
         if('speechSynthesis' in window){speechSynthesis.cancel();if(el.classList.contains('open'))speakAll([e.items[+el.dataset.j][0]])}})}
-  });
+  };
+  all.querySelectorAll('.card.ex').forEach(bindCard);
 }

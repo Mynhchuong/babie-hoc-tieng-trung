@@ -64,8 +64,8 @@ function insights(){
   let n7=0;for(let i=0;i<7;i++){const d=new Date();d.setDate(d.getDate()-i);if((LOG[dkey(d)]||{}).s>=60)n7++}
   if(n7>=5)strong.push(`Học đều đặn: ${n7}/7 ngày gần đây`);else if(n7<=2&&Object.keys(LOG).length>3)weak.push(`Tuần này mới học ${n7}/7 ngày — học đều mỗi ngày sẽ nhớ lâu hơn`);
   const h=weakWords().length,due=srsDueList(true).length;
-  if(h)tips.push(`Có ${h} từ yếu — bấm "Ôn các từ yếu" bên dưới`);
-  if(due>=10)tips.push(`Có ${due} từ đến hạn ôn lại — vào "Ôn lại từ đã học" trước khi học bài mới`);
+  if(h)tips.push(`Có ${h} từ yếu — bấm "💔 Ôn tất cả từ yếu" bên dưới`);
+  if(due>=10)tips.push(`Có ${due} từ đến hạn ôn lại — bấm "🔁 Ôn tập" ở trang chủ trước khi học bài mới`);
   const fresh=lessonStats().filter(x=>x.n&&!x.att&&!x.k).slice(0,3);if(fresh.length&&fresh.length<lessonStats().length)tips.push(`Chưa học: ${fresh.map(x=>'Bài '+x.l.n).join(', ')}`);
   return {strong,weak,tips};
 }

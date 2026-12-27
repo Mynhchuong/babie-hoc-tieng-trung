@@ -18,7 +18,7 @@ function duelDay(k){
 const duelDayKey=i=>{const o=new Date();o.setDate(o.getDate()-i);return dkey(o)};
 const duelWeek=()=>{const o={};for(let i=0;i<7;i++){const k=duelDayKey(i);o[k]=duelDay(k).pts}return o};
 const duelSum=days=>{if(!days)return 0;const ok=new Set(Array.from({length:7},(_,i)=>duelDayKey(i)));return Object.keys(days).filter(k=>ok.has(k)).reduce((a,k)=>a+(+days[k]||0),0)};
-function duelDoing(){if(view!=='study')return '';const n=mode==='review'?'':({flash:'Thẻ ghi nhớ',quiz:'Trắc nghiệm',write:'Viết pinyin',list:'Danh sách',read:'Bài đọc'}[mode]||'');return String(deckName||'').slice(0,40)+(n?' · '+n:'')}
+function duelDoing(){if(view!=='study')return '';const n=mode==='review'?'':({flash:'Thẻ ghi nhớ',quiz:'Trắc nghiệm',write:'Viết pinyin',listen:'Luyện nghe',list:'Danh sách',read:'Bài đọc',ex:'Bài tập',gr:'Ngữ pháp'}[mode]||'');return String(deckName||'').slice(0,40)+(n?' · '+n:'')}
 function duelPayload(){
   const t=today(),x=duelDay(t),mm=(LOG[t]||{}).m||{};let ok=0,all=0;for(const k in mm){ok+=mm[k][0];all+=mm[k][0]+mm[k][1]}
   return {v:1,n:DUEL_NAMES[S.who],d:t,m:x.m,w:x.w,r:x.r,p:x.pts,k:streak(),a:all?Math.round(ok*100/all):null,
