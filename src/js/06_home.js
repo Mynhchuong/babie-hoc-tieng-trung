@@ -47,7 +47,9 @@ function home(){
   <p class="lead">Bấm vào bài để học · bấm nút tròn góc phải để chọn nhiều bài ôn chung</p>
   <div class="grid">${b.lessons.map(l=>{
     const ws=l._w||[],dueN=ws.filter(w=>isDue(store.p[w.id])).length,k=ws.filter(w=>P(w.id).k).length,p=ws.length?Math.round(k*100/ws.length):0,key=S.book+':'+l.n;
-    const st=ws.filter(w=>inSrs(store.p[w.id])).length,ps=ws.length?Math.round(st*100/ws.length):0;   // đã học (vào sổ ôn) ≥ đã thuộc
+    const st=ws.filter(w=>inSrs(store.p[w.id])).length;   // đã học (vào sổ ôn) ≥ đã thuộc
+    // thanh 3 màu: xanh đậm = thuộc & chưa đến hạn · cam = đến hạn ôn (ôn xong co lại) · xanh nhạt = đang học chờ quay lại
+    const kOk=ws.filter(w=>{const c=store.p[w.id];return c&&c.k&&!isDue(c)}).length,pw=n=>ws.length?(n*100/ws.length).toFixed(2):0;
     return `<div class="card lesson ${sel.has(key)?'sel':''}${b.my?' my':''}" data-l="${l.n}">${ic(LESSON_IC[(l.n-1)%LESSON_IC.length],'lesson-ic')}
       <div class="chk" data-c="${key}">${sel.has(key)?'✓':''}</div>${b.my?`<button class="dk-ed" data-dk="${l.dk}" title="Sửa bộ: thêm / dán từ, đổi tên, xoá">✏️</button>`:''}
       <div class="num">${b.my?'📝 Bộ từ':'Bài '+l.n}${p==100?' 🎀':''}</div>
@@ -55,7 +57,7 @@ function home(){
       <div class="tv">${esc(l.titleVi||'')}</div>
       <div class="meta"><span>${st?`đã học ${st}/${ws.length}`:`${ws.length} từ`}</span><span>thuộc ${p}%</span>${dueN?`<span class="duebadge" title="Từ đến hạn ôn lại">🔁 ${dueN}</span>`:''}</div>
       ${(l.exercises||[]).length?`<div class="exbadge">📝 ${(l.exercises||[]).length} bài tập nghe–đọc</div>`:''}
-      <div class="bar" title="Xanh đậm: đã thuộc · xanh nhạt: đã học, đang chờ ôn"><i style="width:${p}%"></i><i class="lrn" style="width:${ps-p}%"></i></div></div>`}).join('')}${b.my?`<div class="card lesson dk-new" id="dkNew"><div class="num">＋</div><div class="tt">Tạo bộ từ mới</div><div class="tv">Từ lớp học thêm, du học, phim… — dán cả danh sách được</div></div>`:''}</div>
+      <div class="bar bar3" title="Xanh đậm: đã thuộc (${kOk}) · cam: đến hạn ôn (${dueN}) · xanh nhạt: đang học (${st-kOk-dueN})"><span><i style="width:${pw(kOk)}%"></i><i class="due" style="width:${pw(dueN)}%"></i><i class="lrn" style="width:${pw(Math.max(0,st-kOk-dueN))}%"></i></span></div></div>`}).join('')}${b.my?`<div class="card lesson dk-new" id="dkNew"><div class="num">＋</div><div class="tt">Tạo bộ từ mới</div><div class="tv">Từ lớp học thêm, du học, phim… — dán cả danh sách được</div></div>`:''}</div>
   ${sel.size?`<div class="card selbar">${ic('heart','',"width:30px;height:30px")}<b>Đã chọn ${sel.size} bài</b><span class="muted small">(${selWords().length} từ)</span><div class="spacer"></div>
     <button class="btn ghost" id="bClr">Bỏ chọn</button><button class="btn primary" id="bGo">Ôn các bài đã chọn →</button></div>`:''}
   <div class="dash2">${duelCard()}${calendar()}</div>

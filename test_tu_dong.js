@@ -762,4 +762,13 @@ await q.click('#lrnRv');await q.waitForTimeout(300);
 ok('Bấm → phiên Ôn tập chỉ gồm các từ đó (từ sai 1 phút / đúng 10 phút → màn đếm ngược)',await q.evaluate(n=>mode==='review'&&!!document.querySelector('#wT')&&document.querySelector('.studyhead').textContent.includes(n+' từ'),n));
 await q.click('#ahead');await q.waitForTimeout(300);ok('…"Ôn sớm luôn" ra thẻ ôn',!!await q.$('#fc'));
 ok('Nút ôn từ vừa học: không lỗi JS',qe.length===0,qe.join('|'));await c.close()}
+// --- thanh tiến độ thẻ bài: thuộc · đến hạn · đang học
+{const c=await b.newContext({viewport:{width:1300,height:850}}),q=await c.newPage();await q.goto(url);await q.waitForTimeout(400);
+const r=await q.evaluate(()=>{const ws=DATA.books[0].lessons[0]._w;ws.forEach((w,i)=>{srsPractice(w.id,true,'flash');const p=P(w.id);if(i<20){Object.assign(p,{s:'r',k:1,iv:3,due:i<8?Date.now()-1:Date.now()+9e8})}});save();home();
+  const seg=[...document.querySelector('.lesson .bar3').querySelectorAll('i')].map(i=>parseFloat(i.style.width));return {seg,n:ws.length}});
+const pc=x=>+(x*100/r.n).toFixed(2);
+ok('Thanh thẻ bài 3 màu: xanh đậm = thuộc chưa đến hạn, cam = đến hạn, xanh nhạt = đang học',r.seg[0]===pc(12)&&r.seg[1]===pc(8)&&Math.abs(r.seg[2]-pc(r.n-20))<.01,JSON.stringify(r));
+await q.screenshot({path:require('path').join(__dirname,'dist','test_bar3.png'),clip:{x:0,y:0,width:1300,height:850}});
+const r2=await q.evaluate(()=>{const ws=DATA.books[0].lessons[0]._w;ws.slice(0,8).forEach(w=>srsGrade(w.id,2));home();return parseFloat(document.querySelector('.lesson .bar3 i.due').style.width)});
+ok('Ôn xong các từ đến hạn → phần cam co lại',r2===0,String(r2));await c.close()}
 console.log(results.join('\n'));await b.close();})();

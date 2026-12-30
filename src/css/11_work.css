@@ -176,3 +176,4 @@ html[data-theme=work] table.tf th{font-family:var(--ui);color:var(--ink);border-
 html[data-theme=work] .lesson .dk-ed{box-shadow:none;border:1px solid var(--line)} html[data-theme=work] .lesson.dk-new{border:2px dashed var(--line);background:#fafbfc}
 html[data-theme=work] .modal textarea{border:1px solid var(--line);border-radius:8px} html[data-theme=work] .dk-prev{border-color:var(--line)}
 html[data-theme=work] .card.pick h3{font-family:var(--ui);color:var(--ink)} html[data-theme=work] .bar>i.lrn{background:#cfe3d6}
+html[data-theme=work] .bar3>span>i{background:#2e8b57;box-shadow:none} html[data-theme=work] .bar3>span>i.due{background:#e0a030} html[data-theme=work] .bar3>span>i.lrn{background:#cfe3d6}

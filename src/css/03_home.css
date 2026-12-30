@@ -75,3 +75,8 @@
 /* hỏi học tiếp / ôn lại / học lại khi vào bài đã học dở */
 .card.pick{padding:22px 24px;text-align:center}.card.pick h3{font-family:var(--fun);color:var(--hot);margin:0 0 6px;font-size:22px}
 .pick-b{display:flex;flex-wrap:wrap;gap:10px;justify-content:center;margin:16px 0 6px}
+/* thanh 3 màu của thẻ bài: thuộc · đến hạn ôn · đang học */
+.bar3>span{display:flex;flex:1;min-width:0;height:100%;border-radius:999px;overflow:hidden}
+.bar3>span>i{display:block;height:100%;flex:none;background:linear-gradient(180deg,#c9ff9e 0%,#6fdc4b 45%,#34b42c 100%);box-shadow:inset 0 2px 0 rgba(255,255,255,.6)}
+.bar3>span>i.due{background:linear-gradient(180deg,#ffe3a1 0%,#ffb340 55%,#f0911a 100%)}
+.bar3>span>i.lrn{background:linear-gradient(180deg,#e6ffd4,#b5ec9c);box-shadow:none}
